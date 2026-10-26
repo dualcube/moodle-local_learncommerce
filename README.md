@@ -1,1 +1,202 @@
+LearnCommerce for Moodle
+==============================================
 
+# Table of Contents
+
+- [Description](#description)
+- [Features](#features)
+- [Plugin Version](#plugin-version)
+- [Required version of Moodle](#required-version-of-moodle)
+- [Free Software](#free-software)
+- [Support](#support)
+- [Installation](#installation)
+- [Uninstallation](#uninstallation)
+- [Files Information](#files-information)
+- [History](#history)
+- [Author](#author)
+- [Provided by](#provided-by)
+
+# Description
+
+LearnCommerce is a native Moodle store: it lets you sell your Moodle courses from a storefront on
+your own Moodle site, with a cart, checkout, coupons, tax, receipts and sales reports - no
+WordPress or external shop needed.
+
+It takes payments through Moodle's own payment subsystem, so every payment gateway installed on
+your site (PayPal ships with Moodle; community gateways such as Stripe and Razorpay plug in the
+same way) works with the store out of the box. Buyers are enrolled automatically as soon as they
+pay.
+
+This is the free edition. LearnCommerce Pro adds subscriptions, bundles, B2B seat sales,
+instructor revenue sharing, multi-currency pricing and more.
+
+1. <a href="https://github.com/dualcube/moodle-local_learncommerce">LearnCommerce - Moodle Add On</a>
+
+Already selling with WooCommerce? See
+<a href="https://wordpress.org/plugins/moowoodle/">MooWoodle</a>.
+
+[(Back to top)](#table-of-contents)
+
+# Features
+
+* **Storefront** - a shop page with search, category filters and sorting, and a product page per
+  course with its summary, a syllabus preview (sections and activity names), instructors and
+  course image. Works with Boost, Moove, RemUI and other Boost-based themes, in light and dark
+  mode. No limit on products or orders.
+* **Cart and checkout** - a multi-course cart; free and paid courses in one order; visitors can
+  create their Moodle account during checkout; mobile-first layout.
+* **Payments** - every core Moodle payment gateway, through a Moodle payment account; plus bank
+  transfer / offline payment with admin approval. LearnCommerce takes no fee.
+* **Pricing** - one-time price, a scheduled sale price, and free courses through the store.
+* **Enrolment** - automatic enrolment on payment, lifetime or N-day access, an expiry reminder
+  before access ends, and manual grant / remove access from the order.
+* **Coupons** - percentage or fixed amount, start and expiry dates, usage limit, site-wide or for
+  one course.
+* **Tax** - one store-wide rate, with prices shown inclusive or exclusive of tax.
+* **Orders** - order list with status filters and search, approve offline payments, cancel, mark
+  as refunded (optionally removing access), and a branded PDF receipt.
+* **My purchases** - buyers see the courses they bought, their orders and receipts, and their
+  wishlist.
+* **Emails** - order placed (with payment instructions), receipt, enrolment and expiry reminder,
+  each editable with placeholders, sent through Moodle's messaging so users keep control of
+  their notification preferences.
+* **Reports** - revenue, orders, courses sold and average order for a chosen period, revenue by
+  day or month, and sales by course.
+* **Migration** - import courses and prices from core "Enrolment on payment" in one click.
+* **Platform** - Privacy API (export and delete), capability-based permissions for store staff,
+  events in the site logs, and a guided setup wizard.
+
+[(Back to top)](#table-of-contents)
+
+# Plugin Version
+
+v1.0.0 (Build: 2026102700) - Beta
+
+[(Back to top)](#table-of-contents)
+
+# Required version of Moodle
+
+This plugin requires Moodle 4.5 LTS and above, and is tested and supported through the Moodle 5.2
+series, per the `$plugin->requires` and `$plugin->supported` declarations in `version.php`. It
+runs on standard PHP hosting; no Composer step is needed.
+
+[(Back to top)](#table-of-contents)
+
+# Free Software
+
+LearnCommerce is free software under the terms of the GNU General Public License v3, or (at your
+option) any later version - see the license header in any plugin file, or
+http://www.gnu.org/copyleft/gpl.html.
+
+If you are unsure about anything, the FAQ at http://www.gnu.org/licenses/gpl-faq.html is a good
+place to look.
+
+[(Back to top)](#table-of-contents)
+
+# Support
+
+For issues or questions about this plugin, please use the GitHub issue tracker at
+https://github.com/dualcube/moodle-local_learncommerce.
+
+[(Back to top)](#table-of-contents)
+
+# Installation
+
+= Minimum Requirements =
+* Moodle 4.5 or higher (see [Required version of Moodle](#required-version-of-moodle))
+* "Manual enrolments" enabled (it is by default) - buyers are enrolled through it
+* For online payments: a payment gateway plugin enabled under Site administration > Plugins >
+  Payment gateways
+
+= Moodle Plugin Automatic Installation =
+* Go to Site administration > Plugins > Install plugins.
+* Upload the plugin zip file.
+* Click "Install plugin from the ZIP file".
+
+= Moodle Plugin Manual Installation =
+* Unzip the plugin and upload the resulting folder as `local/learncommerce` in your Moodle
+  installation, using the FTP application of your choice.
+* Visit Site administration > Notifications to complete the install.
+
+= Moodle Configuration =
+Right after installation finishes, the next page an admin loads redirects straight into the
+setup wizard at Site administration > Plugins > Local plugins > LearnCommerce > Setup wizard.
+Until the wizard is completed, a reminder also appears on Site administration pages for anyone
+with the `moodle/site:config` capability.
+
+The wizard walks through:
+
+1. **Store** - the store name, currency, and the Moodle payment account that online payments
+   are paid into (set up accounts under Site administration > General > Payments > Payment
+   accounts).
+2. **Checkout** - whether visitors can create an account at checkout, and whether to accept
+   bank transfer / offline payment, with the instructions buyers see.
+3. **Tax** - an optional store-wide tax rate, inclusive or exclusive.
+4. **Import** - add courses that already use "Enrolment on payment" to the store.
+5. **Summary** - a readiness check, with links to fix anything missing.
+
+Then add courses to the store from LearnCommerce > Products (or "Sell in store" in a course's
+More menu). The shop is at `/local/learncommerce/index.php` and linked as "Shop" in the main
+menu.
+
+Store staff who are not site administrators can be given the `local/learncommerce:manageproducts`,
+`manageorders`, `managecoupons` and `viewreports` capabilities; the Manager role has them by default.
+
+[(Back to top)](#table-of-contents)
+
+# Uninstallation
+
+Go to Site administration > Plugins > Plugin overview, find LearnCommerce under Local plugins,
+and click Uninstall. This deletes the store's products, orders, coupons, carts and wishlists;
+enrolments already granted to buyers are kept. Then remove the `local/learncommerce` folder from
+your Moodle installation.
+
+[(Back to top)](#table-of-contents)
+
+# Files Information
+
+Languages
+---------
+`lang/en` contains the language strings for this plugin.
+
+Classes
+-------
+`classes/local` contains the store logic (products, cart, pricing, coupons, orders, enrolment,
+notifications, receipts, reports, import and the setup wizard); `classes/payment` holds the
+callbacks for Moodle's payment subsystem; `classes/form` and `classes/settings` contain the
+Moodle forms; `classes/event`, `classes/task` and `classes/privacy` hold the events, scheduled
+tasks and Privacy API provider.
+
+Pages
+-----
+The storefront pages (`index.php`, `product.php`, `cart.php`, `checkout.php`, `order.php`,
+`purchases.php`) are at the plugin root; store management pages are in `admin/`.
+
+Templates and styles
+--------------------
+`templates` contains the Mustache templates. The storefront's look is defined in `styles.css`,
+scoped under `.local-learncommerce` so it never changes the theme's own pages.
+
+Documentation
+-------------
+`docs` contains the product plan this edition is built from. It is not included in release zips.
+
+[(Back to top)](#table-of-contents)
+
+# History
+
+See the commit history at https://github.com/dualcube/moodle-local_learncommerce/commits.
+
+[(Back to top)](#table-of-contents)
+
+# Author
+
+DualCube
+
+[(Back to top)](#table-of-contents)
+
+# Provided by
+
+DualCube (https://dualcube.com)
+
+[(Back to top)](#table-of-contents)

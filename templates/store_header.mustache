@@ -1,0 +1,66 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template local_learncommerce/store_header
+
+    The store bar shown at the top of every storefront page: store name or logo,
+    and links to the shop, the buyer's purchases and the cart.
+
+    Context variables required for this template:
+    * storename - plain text store name.
+    * logourl - store logo URL, or empty.
+    * shopurl, carturl, purchasesurl - page URLs.
+    * cartcount - number of courses in the cart.
+    * loggedin - whether a real user is signed in.
+    * isshop, iscart, ispurchases - which link is active.
+
+    Example context (json):
+    {
+        "storename": "Acme Academy",
+        "logourl": "",
+        "shopurl": "https://example.com/local/learncommerce/index.php",
+        "carturl": "https://example.com/local/learncommerce/cart.php",
+        "purchasesurl": "https://example.com/local/learncommerce/purchases.php",
+        "cartcount": 2,
+        "loggedin": true,
+        "isshop": true,
+        "iscart": false,
+        "ispurchases": false
+    }
+}}
+<nav class="lc-bar" aria-label="{{#str}} storenavigation, local_learncommerce {{/str}}">
+    <a class="lc-brand" href="{{shopurl}}">
+        {{#logourl}}<img src="{{logourl}}" alt="">{{/logourl}}
+        {{^logourl}}{{#pix}} store, local_learncommerce {{/pix}}{{/logourl}}
+        <span>{{storename}}</span>
+    </a>
+    <div class="lc-bar-nav">
+        <a class="lc-bar-link {{#isshop}}active{{/isshop}}" href="{{shopurl}}" {{#isshop}}aria-current="page"{{/isshop}}>
+            {{#str}} browsecourses, local_learncommerce {{/str}}
+        </a>
+        {{#loggedin}}
+        <a class="lc-bar-link {{#ispurchases}}active{{/ispurchases}}" href="{{purchasesurl}}" {{#ispurchases}}aria-current="page"{{/ispurchases}}>
+            {{#str}} mypurchases, local_learncommerce {{/str}}
+        </a>
+        {{/loggedin}}
+        <a class="lc-bar-link {{#iscart}}active{{/iscart}}" href="{{carturl}}" {{#iscart}}aria-current="page"{{/iscart}}>
+            {{#pix}} cart, local_learncommerce {{/pix}}
+            <span>{{#str}} cart, local_learncommerce {{/str}}</span>
+            <span class="lc-count" aria-label="{{#str}} cartcount, local_learncommerce, {{cartcount}} {{/str}}">{{cartcount}}</span>
+        </a>
+    </div>
+</nav>

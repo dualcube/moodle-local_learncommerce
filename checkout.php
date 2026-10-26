@@ -1,0 +1,150 @@
+<?php
+// This file is part of Moodle - http://moodle.org/
+//
+// Moodle is free software: you can redistribute it and/or modify
+// it under the terms of the GNU General Public License as published by
+// the Free Software Foundation, either version 3 of the License, or
+// (at your option) any later version.
+//
+// Moodle is distributed in the hope that it will be useful,
+// but WITHOUT ANY WARRANTY; without even the implied warranty of
+// MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+// GNU General Public License for more details.
+//
+// You should have received a copy of the GNU General Public License
+// along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+
+/**
+ * Checkout: create an account if needed, choose how to pay and place the order.
+ *
+ * @package    local_learncommerce
+ * @author     DualCube <admin@dualcube.com>
+ * @copyright  2026 DualCube Team(https://dualcube.com)
+ * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ */
+
+// The storefront is public like the site front page; login is only required when the site forces it.
+// phpcs:ignore moodle.Files.RequireLogin.Missing
+require(__DIR__ . '/../../config.php');
+require_once($CFG->dirroot . '/user/lib.php');
+
+use local_learncommerce\form\account_form;
+use local_learncommerce\local\account;
+use local_learncommerce\local\cart;
+use local_learncommerce\local\cart_view;
+use local_learncommerce\local\order_manager;
+use local_learncommerce\local\store;
+use local_learncommerce\local\storefront;
+
+$url = new moodle_url('/local/learncommerce/checkout.php');
+$loggedin = isloggedin() && !isguestuser();
+
+// Visitors may only stay signed out here if the store lets them create an account at checkout.
+if (!empty($CFG->forcelogin) || (!$loggedin && !store::guest_checkout_enabled())) {
+    require_login(null, false);
+}
+
+storefront::setup_page($url, get_string('checkout', 'local_learncommerce'));
+$PAGE->navbar->add(get_string('cart', 'local_learncommerce'), new moodle_url('/local/learncommerce/cart.php'));
+$PAGE->navbar->add(get_string('checkout', 'local_learncommerce'), $url);
+
+$cart = cart::for_current_user();
+
+if (!$cart->count()) {
+    redirect(new moodle_url('/local/learncommerce/cart.php'));
+}
+
+$accountformhtml = '';
+
+if (!$loggedin) {
+    $form = new account_form($url);
+
+    if ($data = $form->get_data()) {
+        $user = (object) [
+            'auth' => 'manual',
+            'confirmed' => 1,
+            'mnethostid' => $CFG->mnet_localhost_id,
+            'username' => account::unique_username($data->email),
+            'email' => $data->email,
+            'firstname' => $data->firstname,
+            'lastname' => $data->lastname,
+            'password' => $data->password,
+            'lang' => current_language(),
+        ];
+        $user->id = user_create_user($user, true, true);
+
+        complete_user_login(get_complete_user_data('id', $user->id));
+
+        // The session cart moves into the new account on the next load.
+        redirect($url);
+    }
+
+    $SESSION->wantsurl = $url->out(false);
+    $accountformhtml = $form->render();
+}
+
+if ($loggedin && optional_param('placeorder', 0, PARAM_BOOL)) {
+    require_sesskey();
+
+    $method = optional_param('method', order_manager::METHOD_ONLINE, PARAM_ALPHA);
+
+    try {
+        $order = order_manager::place_order($cart, $method);
+    } catch (moodle_exception $e) {
+        redirect($url, $e->getMessage(), null, \core\output\notification::NOTIFY_ERROR);
+    }
+
+    $orderurl = new moodle_url('/local/learncommerce/order.php', ['id' => $order->id]);
+
+    if ($order->status === order_manager::STATUS_PENDING) {
+        $orderurl->param('pay', 1);
+    }
+
+    redirect($orderurl);
+}
+
+$summary = $cart->get_summary();
+$isfree = $summary['totals']['total'] <= 0;
+
+$methods = [];
+
+if (!$isfree && store::has_online_payments()) {
+    $methods[] = [
+        'value' => order_manager::METHOD_ONLINE,
+        'title' => get_string('method_online', 'local_learncommerce'),
+        'description' => get_string('method_online_desc', 'local_learncommerce'),
+    ];
+}
+
+if (!$isfree && store::offline_enabled()) {
+    $methods[] = [
+        'value' => order_manager::METHOD_OFFLINE,
+        'title' => get_string('method_offline', 'local_learncommerce'),
+        'description' => get_string('method_offline_desc', 'local_learncommerce'),
+    ];
+}
+
+if ($methods) {
+    $methods[0]['checked'] = true;
+}
+
+echo $OUTPUT->header();
+
+foreach ($summary['removed'] as $name) {
+    echo $OUTPUT->notification(get_string('removedfromcart', 'local_learncommerce', $name), 'info');
+}
+
+$context = storefront::base_context('cart', $cart) + cart_view::export($summary, $url) + [
+    'actionurl' => $url->out(false),
+    'needsaccount' => !$loggedin,
+    'accountformhtml' => $accountformhtml,
+    'loginurl' => (new moodle_url('/login/index.php'))->out(false),
+    'methods' => $methods,
+    'hasmethods' => !empty($methods),
+    'isfree' => $isfree,
+    'cannotpay' => !$isfree && !$methods,
+    'showcoupon' => true,
+];
+
+echo $OUTPUT->render_from_template('local_learncommerce/checkout', $context);
+echo $OUTPUT->footer();

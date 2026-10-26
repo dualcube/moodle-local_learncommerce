@@ -1,0 +1,1176 @@
+/* This file is part of Moodle - http://moodle.org/
+ *
+ * Moodle is free software: you can redistribute it and/or modify
+ * it under the terms of the GNU General Public License as published by
+ * the Free Software Foundation, either version 3 of the License, or
+ * (at your option) any later version.
+ *
+ * Moodle is distributed in the hope that it will be useful,
+ * but WITHOUT ANY WARRANTY; without even the implied warranty of
+ * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+ * GNU General Public License for more details.
+ *
+ * You should have received a copy of the GNU General Public License
+ * along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+ *
+ * Storefront styles for LearnCommerce (local_learncommerce), following the
+ * Educube design language: soft neutral surfaces, one accent colour, 12px
+ * radius cards and hairline borders. Everything is scoped under
+ * .local-learncommerce so the active theme's own chrome is never touched,
+ * and the font is inherited from the theme.
+ *
+ * @package    local_learncommerce
+ * @author     DualCube <admin@dualcube.com>
+ * @copyright  2026 DualCube Team(https://dualcube.com)
+ * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
+ */
+
+/* ---------- Tokens ----------
+ * --lc-accent is set inline from the store's "Accent colour" setting. */
+.local-learncommerce {
+    --lc-accent: #5b4ae6;
+    --lc-accent-hover: color-mix(in srgb, var(--lc-accent) 85%, #000);
+    --lc-accent-soft: color-mix(in srgb, var(--lc-accent) 10%, #fff);
+    --lc-accent-text: var(--lc-accent);
+    --lc-bg: #f6f6f9;
+    --lc-surface: #fff;
+    --lc-surface-muted: #fafafc;
+    --lc-border: #e8e8ef;
+    --lc-border-strong: #d9d9e3;
+    --lc-text: #16151d;
+    --lc-text-2: #4b4a57;
+    --lc-text-3: #6e6d7a;
+    --lc-success: #12804a;
+    --lc-success-soft: #e7f6ee;
+    --lc-error: #c62f2f;
+    --lc-error-soft: #fdeaea;
+    --lc-warning: #b45309;
+    --lc-warning-soft: #fef3c7;
+    --lc-info: #1d6fd6;
+    --lc-info-soft: #e8f1fd;
+    --lc-radius: 12px;
+    --lc-radius-sm: 8px;
+    --lc-shadow-sm: 0 1px 2px rgba(22, 21, 29, 0.05);
+    --lc-shadow-lg: 0 12px 40px rgba(22, 21, 29, 0.18);
+    --lc-focus: 0 0 0 3px color-mix(in srgb, var(--lc-accent) 22%, transparent);
+    --lc-control-h: 40px;
+
+    color: var(--lc-text);
+    font-size: 0.9375rem;
+    line-height: 1.5;
+}
+
+[data-bs-theme="dark"] .local-learncommerce {
+    --lc-accent-soft: color-mix(in srgb, var(--lc-accent) 22%, #18181f);
+    --lc-accent-text: color-mix(in srgb, var(--lc-accent) 55%, #fff);
+    --lc-bg: #0f0f14;
+    --lc-surface: #18181f;
+    --lc-surface-muted: #1e1e26;
+    --lc-border: #2a2a35;
+    --lc-border-strong: #3a3a47;
+    --lc-text: #ececf1;
+    --lc-text-2: #bdbccb;
+    --lc-text-3: #9897a6;
+    --lc-success: #4cc98e;
+    --lc-success-soft: #15301f;
+    --lc-error: #ff8080;
+    --lc-error-soft: #3a1b1e;
+    --lc-warning: #f5b544;
+    --lc-warning-soft: #36290f;
+    --lc-info: #7cb4ff;
+    --lc-info-soft: #172a47;
+    --lc-shadow-sm: 0 1px 2px rgba(0, 0, 0, 0.4);
+    --lc-shadow-lg: 0 12px 40px rgba(0, 0, 0, 0.55);
+}
+
+.local-learncommerce *,
+.local-learncommerce *::before,
+.local-learncommerce *::after {
+    box-sizing: border-box;
+}
+
+.local-learncommerce a {
+    color: var(--lc-accent-text);
+}
+
+.local-learncommerce :focus-visible {
+    outline: none;
+    box-shadow: var(--lc-focus);
+}
+
+.local-learncommerce .icon {
+    margin-right: 0;
+}
+
+/* ---------- Store bar ---------- */
+.local-learncommerce .lc-bar {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 12px 20px;
+    margin-bottom: 20px;
+    padding: 12px 18px;
+    background: var(--lc-surface);
+    border: 1px solid var(--lc-border);
+    border-radius: var(--lc-radius);
+}
+
+.local-learncommerce .lc-brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 10px;
+    margin-right: auto;
+    font-size: 1.0625rem;
+    font-weight: 700;
+    color: var(--lc-text);
+    text-decoration: none;
+}
+
+.local-learncommerce .lc-brand img {
+    max-height: 32px;
+    width: auto;
+}
+
+.local-learncommerce .lc-bar-nav {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.local-learncommerce .lc-bar-link {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 12px;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--lc-text-2);
+    text-decoration: none;
+    border-radius: var(--lc-radius-sm);
+}
+
+.local-learncommerce .lc-bar-link:hover,
+.local-learncommerce .lc-bar-link.active {
+    color: var(--lc-accent-text);
+    background: var(--lc-accent-soft);
+}
+
+.local-learncommerce .lc-count {
+    min-width: 20px;
+    padding: 0 6px;
+    font-size: 0.75rem;
+    line-height: 20px;
+    text-align: center;
+    color: #fff;
+    background: var(--lc-accent);
+    border-radius: 999px;
+}
+
+/* ---------- Buttons ---------- */
+.local-learncommerce .lc-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+    min-height: var(--lc-control-h);
+    padding: 0 16px;
+    font: inherit;
+    font-size: 0.875rem;
+    font-weight: 600;
+    line-height: 1.2;
+    color: var(--lc-text);
+    text-decoration: none;
+    background: var(--lc-surface);
+    border: 1px solid var(--lc-border-strong);
+    border-radius: var(--lc-radius-sm);
+    cursor: pointer;
+    transition: background 0.15s, border-color 0.15s, color 0.15s;
+}
+
+.local-learncommerce .lc-btn:hover {
+    border-color: var(--lc-text-3);
+    text-decoration: none;
+}
+
+.local-learncommerce .lc-btn-primary {
+    color: #fff;
+    background: var(--lc-accent);
+    border-color: var(--lc-accent);
+}
+
+.local-learncommerce .lc-btn-primary:hover {
+    color: #fff;
+    background: var(--lc-accent-hover);
+    border-color: var(--lc-accent-hover);
+}
+
+.local-learncommerce .lc-btn-success {
+    color: #fff;
+    background: var(--lc-success);
+    border-color: var(--lc-success);
+}
+
+.local-learncommerce .lc-btn-success:hover {
+    color: #fff;
+}
+
+.local-learncommerce .lc-btn-link {
+    min-height: auto;
+    padding: 0;
+    color: var(--lc-accent-text);
+    background: none;
+    border: 0;
+}
+
+.local-learncommerce .lc-btn-link:hover {
+    text-decoration: underline;
+}
+
+.local-learncommerce .lc-btn-block {
+    width: 100%;
+}
+
+.local-learncommerce .lc-btn[disabled] {
+    opacity: 0.55;
+    cursor: not-allowed;
+}
+
+.local-learncommerce .lc-iconbtn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--lc-control-h);
+    height: var(--lc-control-h);
+    padding: 0;
+    color: var(--lc-text-3);
+    background: var(--lc-surface);
+    border: 1px solid var(--lc-border-strong);
+    border-radius: var(--lc-radius-sm);
+    cursor: pointer;
+}
+
+.local-learncommerce .lc-iconbtn.active,
+.local-learncommerce .lc-iconbtn:hover {
+    color: var(--lc-error);
+    border-color: var(--lc-error);
+}
+
+.local-learncommerce .lc-inline-form {
+    display: inline;
+    margin: 0;
+}
+
+/* ---------- Page head ---------- */
+.local-learncommerce .lc-head {
+    margin-bottom: 18px;
+}
+
+.local-learncommerce .lc-kicker {
+    font-size: 0.6875rem;
+    font-weight: 700;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+    color: var(--lc-accent-text);
+}
+
+.local-learncommerce .lc-h1 {
+    margin: 4px 0 4px;
+    font-size: 1.75rem;
+    font-weight: 700;
+    line-height: 1.2;
+    letter-spacing: -0.01em;
+    color: var(--lc-text);
+}
+
+.local-learncommerce .lc-h2 {
+    margin: 0 0 12px;
+    font-size: 1.125rem;
+    font-weight: 700;
+    color: var(--lc-text);
+}
+
+.local-learncommerce .lc-muted {
+    font-size: 0.8125rem;
+    color: var(--lc-text-3);
+}
+
+/* ---------- Catalogue toolbar ---------- */
+.local-learncommerce .lc-toolbar {
+    display: flex;
+    gap: 10px;
+    margin-bottom: 14px;
+}
+
+.local-learncommerce .lc-search {
+    position: relative;
+    flex: 1;
+    min-width: 0;
+}
+
+.local-learncommerce .lc-search .icon {
+    position: absolute;
+    top: 50%;
+    left: 14px;
+    color: var(--lc-text-3);
+    transform: translateY(-50%);
+    pointer-events: none;
+}
+
+.local-learncommerce .lc-input,
+.local-learncommerce .lc-select {
+    width: 100%;
+    height: var(--lc-control-h);
+    padding: 0 12px;
+    font: inherit;
+    font-size: 0.875rem;
+    color: var(--lc-text);
+    background: var(--lc-surface);
+    border: 1px solid var(--lc-border-strong);
+    border-radius: var(--lc-radius-sm);
+}
+
+.local-learncommerce .lc-search .lc-input {
+    padding-left: 38px;
+}
+
+.local-learncommerce .lc-select {
+    width: auto;
+    min-width: 160px;
+}
+
+.local-learncommerce .lc-chips {
+    display: flex;
+    gap: 8px;
+    margin-bottom: 18px;
+    padding-bottom: 2px;
+    overflow-x: auto;
+}
+
+.local-learncommerce .lc-chip {
+    flex: none;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 7px 14px;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    color: var(--lc-text-2);
+    text-decoration: none;
+    background: var(--lc-surface);
+    border: 1px solid var(--lc-border);
+    border-radius: 999px;
+    transition: border-color 0.15s, background 0.15s, color 0.15s;
+}
+
+.local-learncommerce .lc-chip:hover {
+    color: var(--lc-text);
+    text-decoration: none;
+    border-color: var(--lc-border-strong);
+}
+
+.local-learncommerce .lc-chip.active {
+    color: var(--lc-surface);
+    background: var(--lc-text);
+    border-color: var(--lc-text);
+}
+
+.local-learncommerce .lc-chip-count {
+    font-size: 0.75rem;
+    opacity: 0.6;
+}
+
+.local-learncommerce .lc-resultcount {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    margin: 0 0 12px;
+    font-size: 0.875rem;
+    color: var(--lc-text-3);
+}
+
+/* ---------- Course cards ---------- */
+.local-learncommerce .lc-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+    gap: 18px;
+}
+
+.local-learncommerce .lc-card {
+    position: relative;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+    background: var(--lc-surface);
+    border: 1px solid var(--lc-border);
+    border-radius: var(--lc-radius);
+    box-shadow: var(--lc-shadow-sm);
+    transition: transform 0.15s, box-shadow 0.15s;
+}
+
+.local-learncommerce .lc-card:hover {
+    transform: translateY(-2px);
+    box-shadow: var(--lc-shadow-lg);
+}
+
+.local-learncommerce .lc-card-link {
+    color: inherit;
+    text-decoration: none;
+}
+
+.local-learncommerce .lc-card-link:hover {
+    color: inherit;
+    text-decoration: none;
+}
+
+/* The title link covers the whole card; the wishlist button sits above it. */
+.local-learncommerce .lc-card-link::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+}
+
+.local-learncommerce .lc-cover {
+    position: relative;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    aspect-ratio: 16 / 9;
+    background-color: var(--lc-surface-muted);
+    background-size: cover;
+    background-position: center;
+}
+
+.local-learncommerce .lc-cover::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: radial-gradient(circle at 85% 15%, rgba(255, 255, 255, 0.14), transparent 55%);
+    pointer-events: none;
+}
+
+.local-learncommerce .lc-cover-mark {
+    font-size: 3.25rem;
+    font-weight: 800;
+    letter-spacing: -0.04em;
+    color: rgba(255, 255, 255, 0.88);
+    text-shadow: 0 1px 8px rgba(0, 0, 0, 0.12);
+}
+
+.local-learncommerce .lc-cover-badge {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    z-index: 2;
+    display: inline-flex;
+    align-items: center;
+    gap: 4px;
+    padding: 3px 10px;
+    font-size: 0.75rem;
+    font-weight: 700;
+    color: var(--lc-success);
+    background: var(--lc-surface);
+    border-radius: 999px;
+}
+
+.local-learncommerce .lc-cover-badge.sale {
+    color: #fff;
+    background: var(--lc-error);
+}
+
+.local-learncommerce .lc-card-wish {
+    position: absolute;
+    top: 10px;
+    right: 10px;
+    z-index: 2;
+}
+
+.local-learncommerce .lc-card-wish .lc-iconbtn {
+    width: 34px;
+    height: 34px;
+    border-color: transparent;
+    border-radius: 999px;
+}
+
+.local-learncommerce .lc-card-body {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    gap: 6px;
+    padding: 14px 16px 16px;
+}
+
+.local-learncommerce .lc-eyebrow {
+    font-size: 0.6875rem;
+    font-weight: 700;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--lc-accent-text);
+}
+
+.local-learncommerce .lc-card-title {
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 600;
+    line-height: 1.35;
+    color: var(--lc-text);
+}
+
+.local-learncommerce .lc-card-desc {
+    display: -webkit-box;
+    margin: 0;
+    overflow: hidden;
+    font-size: 0.8125rem;
+    line-height: 1.5;
+    color: var(--lc-text-3);
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+}
+
+.local-learncommerce .lc-card-by {
+    font-size: 0.75rem;
+    color: var(--lc-text-3);
+}
+
+.local-learncommerce .lc-card-foot {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    margin-top: auto;
+    padding-top: 10px;
+    border-top: 1px solid var(--lc-border);
+}
+
+.local-learncommerce .lc-card-access {
+    font-size: 0.75rem;
+    color: var(--lc-text-3);
+}
+
+/* ---------- Prices ---------- */
+.local-learncommerce .lc-price {
+    display: inline-flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 6px;
+}
+
+.local-learncommerce .lc-price-now {
+    font-size: 1.0625rem;
+    font-weight: 700;
+    color: var(--lc-text);
+    font-variant-numeric: tabular-nums;
+}
+
+.local-learncommerce .lc-price-was {
+    font-size: 0.8125rem;
+    color: var(--lc-text-3);
+    text-decoration: line-through;
+}
+
+.local-learncommerce .lc-price-free {
+    color: var(--lc-success);
+}
+
+.local-learncommerce .lc-price-lg .lc-price-now {
+    font-size: 1.75rem;
+    letter-spacing: -0.02em;
+}
+
+/* ---------- Product page ---------- */
+.local-learncommerce .lc-layout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 340px;
+    grid-template-areas:
+        "hero aside"
+        "main aside";
+    gap: 24px 28px;
+    align-items: start;
+}
+
+.local-learncommerce .lc-hero {
+    grid-area: hero;
+    padding: 32px 36px;
+    color: #fff;
+    background: linear-gradient(135deg, #1e1b4b 0%, #312e81 60%, var(--lc-accent) 100%);
+    border-radius: var(--lc-radius);
+}
+
+.local-learncommerce .lc-hero .lc-eyebrow {
+    color: rgba(255, 255, 255, 0.8);
+}
+
+.local-learncommerce .lc-hero-title {
+    margin: 6px 0 10px;
+    font-size: 2rem;
+    font-weight: 700;
+    line-height: 1.2;
+    color: #fff;
+}
+
+.local-learncommerce .lc-hero-desc {
+    margin: 0 0 16px;
+    font-size: 1.0625rem;
+    line-height: 1.55;
+    color: rgba(255, 255, 255, 0.85);
+}
+
+.local-learncommerce .lc-hero-facts {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px 20px;
+    font-size: 0.875rem;
+    color: rgba(255, 255, 255, 0.85);
+}
+
+.local-learncommerce .lc-hero-facts span {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+}
+
+.local-learncommerce .lc-main {
+    grid-area: main;
+    display: flex;
+    flex-direction: column;
+    gap: 24px;
+    min-width: 0;
+}
+
+.local-learncommerce .lc-aside {
+    grid-area: aside;
+    position: sticky;
+    top: 80px;
+}
+
+.local-learncommerce .lc-buy {
+    overflow: hidden;
+    background: var(--lc-surface);
+    border: 1px solid var(--lc-border);
+    border-radius: var(--lc-radius);
+    box-shadow: var(--lc-shadow-lg);
+}
+
+.local-learncommerce .lc-buy-body {
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+    padding: 20px;
+}
+
+.local-learncommerce .lc-buy-actions {
+    display: flex;
+    gap: 8px;
+}
+
+.local-learncommerce .lc-buy-actions form {
+    flex: 1;
+    margin: 0;
+}
+
+.local-learncommerce .lc-buy-h {
+    margin: 6px 0 0;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--lc-text);
+}
+
+.local-learncommerce .lc-includes {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin: 0;
+    padding: 0;
+    font-size: 0.8125rem;
+    color: var(--lc-text-2);
+    list-style: none;
+}
+
+.local-learncommerce .lc-includes li {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.local-learncommerce .lc-note {
+    display: flex;
+    gap: 8px;
+    margin: 0;
+    padding: 10px 12px;
+    font-size: 0.8125rem;
+    color: var(--lc-text-2);
+    background: var(--lc-surface-muted);
+    border-radius: var(--lc-radius-sm);
+}
+
+.local-learncommerce .lc-note.warn {
+    color: var(--lc-warning);
+    background: var(--lc-warning-soft);
+}
+
+.local-learncommerce .lc-note.success {
+    color: var(--lc-success);
+    background: var(--lc-success-soft);
+}
+
+.local-learncommerce .lc-note.error {
+    color: var(--lc-error);
+    background: var(--lc-error-soft);
+}
+
+.local-learncommerce .lc-panel {
+    padding: 20px 24px;
+    background: var(--lc-surface);
+    border: 1px solid var(--lc-border);
+    border-radius: var(--lc-radius);
+}
+
+.local-learncommerce .lc-prose {
+    font-size: 0.9375rem;
+    color: var(--lc-text-2);
+}
+
+.local-learncommerce .lc-prose img {
+    max-width: 100%;
+    height: auto;
+}
+
+/* Syllabus outline, built on <details> so it works without JavaScript. */
+.local-learncommerce .lc-outline {
+    overflow: hidden;
+    background: var(--lc-surface);
+    border: 1px solid var(--lc-border);
+    border-radius: var(--lc-radius);
+}
+
+.local-learncommerce .lc-outline details + details {
+    border-top: 1px solid var(--lc-border);
+}
+
+.local-learncommerce .lc-outline summary {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 14px 18px;
+    font-weight: 600;
+    color: var(--lc-text);
+    background: var(--lc-surface-muted);
+    cursor: pointer;
+    list-style: none;
+}
+
+.local-learncommerce .lc-outline summary::-webkit-details-marker {
+    display: none;
+}
+
+.local-learncommerce .lc-outline summary .lc-disclosure {
+    display: inline-flex;
+    color: var(--lc-text-3);
+    transition: transform 0.15s ease;
+}
+
+.local-learncommerce .lc-outline details[open] .lc-disclosure {
+    transform: rotate(90deg);
+}
+
+.local-learncommerce .lc-outline-title {
+    flex: 1;
+}
+
+.local-learncommerce .lc-outline ul {
+    margin: 0;
+    padding: 6px 0;
+    list-style: none;
+}
+
+.local-learncommerce .lc-outline li {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    padding: 8px 18px 8px 46px;
+    font-size: 0.875rem;
+    color: var(--lc-text-2);
+}
+
+.local-learncommerce .lc-outline li img {
+    width: 18px;
+    height: 18px;
+}
+
+.local-learncommerce .lc-instructor {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+}
+
+.local-learncommerce .lc-instructor + .lc-instructor {
+    margin-top: 14px;
+}
+
+.local-learncommerce .lc-instructor img {
+    border-radius: 999px;
+}
+
+.local-learncommerce .lc-instructor-name {
+    font-weight: 600;
+    color: var(--lc-text);
+}
+
+/* ---------- Cart, checkout and order ---------- */
+.local-learncommerce .lc-checkout {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr) 360px;
+    gap: 24px;
+    align-items: start;
+}
+
+.local-learncommerce .lc-lines {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.local-learncommerce .lc-line {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    padding: 14px 0;
+}
+
+.local-learncommerce .lc-line + .lc-line {
+    border-top: 1px solid var(--lc-border);
+}
+
+.local-learncommerce .lc-line .lc-cover {
+    flex: none;
+    width: 112px;
+    border-radius: var(--lc-radius-sm);
+}
+
+.local-learncommerce .lc-line .lc-cover-mark {
+    font-size: 1.5rem;
+}
+
+.local-learncommerce .lc-line-body {
+    flex: 1;
+    min-width: 0;
+}
+
+.local-learncommerce .lc-line-title {
+    font-weight: 600;
+    color: var(--lc-text);
+}
+
+.local-learncommerce .lc-line-meta {
+    font-size: 0.8125rem;
+    color: var(--lc-text-3);
+}
+
+.local-learncommerce .lc-line-price {
+    text-align: right;
+    font-weight: 600;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+}
+
+.local-learncommerce .lc-totals {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 8px 0;
+    margin: 0;
+    font-size: 0.875rem;
+}
+
+.local-learncommerce .lc-totals dt {
+    font-weight: 400;
+    color: var(--lc-text-2);
+}
+
+.local-learncommerce .lc-totals dd {
+    margin: 0;
+    padding-left: 16px;
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+}
+
+.local-learncommerce .lc-totals .lc-discount {
+    color: var(--lc-success);
+}
+
+.local-learncommerce .lc-totals .lc-grand {
+    padding-top: 10px;
+    font-size: 1.125rem;
+    font-weight: 700;
+    color: var(--lc-text);
+    border-top: 1px solid var(--lc-border);
+}
+
+.local-learncommerce .lc-coupon {
+    display: flex;
+    gap: 8px;
+    margin: 0;
+}
+
+.local-learncommerce .lc-stack {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+}
+
+.local-learncommerce .lc-methods {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+
+.local-learncommerce .lc-method {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    margin: 0;
+    padding: 14px 16px;
+    border: 1px solid var(--lc-border-strong);
+    border-radius: var(--lc-radius-sm);
+    cursor: pointer;
+}
+
+.local-learncommerce .lc-method:has(input:checked) {
+    background: var(--lc-accent-soft);
+    border-color: var(--lc-accent);
+}
+
+.local-learncommerce .lc-method input {
+    margin-top: 4px;
+}
+
+.local-learncommerce .lc-method-title {
+    display: block;
+    font-weight: 600;
+    color: var(--lc-text);
+}
+
+.local-learncommerce .lc-method-desc {
+    display: block;
+    font-size: 0.8125rem;
+    color: var(--lc-text-3);
+}
+
+.local-learncommerce .lc-badge {
+    display: inline-block;
+    padding: 2px 10px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    border-radius: 999px;
+}
+
+.local-learncommerce .lc-badge.tone-success {
+    color: var(--lc-success);
+    background: var(--lc-success-soft);
+}
+
+.local-learncommerce .lc-badge.tone-warning {
+    color: var(--lc-warning);
+    background: var(--lc-warning-soft);
+}
+
+.local-learncommerce .lc-badge.tone-info {
+    color: var(--lc-info);
+    background: var(--lc-info-soft);
+}
+
+.local-learncommerce .lc-badge.tone-error {
+    color: var(--lc-error);
+    background: var(--lc-error-soft);
+}
+
+.local-learncommerce .lc-badge.tone-muted {
+    color: var(--lc-text-3);
+    background: var(--lc-surface-muted);
+}
+
+.local-learncommerce .lc-banner {
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    margin-bottom: 20px;
+    padding: 20px 24px;
+    background: var(--lc-success-soft);
+    border-radius: var(--lc-radius);
+}
+
+.local-learncommerce .lc-banner.warn {
+    background: var(--lc-warning-soft);
+}
+
+.local-learncommerce .lc-banner-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    width: 44px;
+    height: 44px;
+    color: #fff;
+    background: var(--lc-success);
+    border-radius: 999px;
+}
+
+.local-learncommerce .lc-banner.warn .lc-banner-icon {
+    background: var(--lc-warning);
+}
+
+.local-learncommerce .lc-banner-title {
+    margin: 0;
+    font-size: 1.125rem;
+    font-weight: 700;
+    color: var(--lc-text);
+}
+
+.local-learncommerce .lc-banner p {
+    margin: 2px 0 0;
+    color: var(--lc-text-2);
+}
+
+/* ---------- My purchases ---------- */
+.local-learncommerce .lc-tabs {
+    display: flex;
+    gap: 4px;
+    margin-bottom: 18px;
+    border-bottom: 1px solid var(--lc-border);
+}
+
+.local-learncommerce .lc-tab {
+    padding: 10px 14px;
+    font-weight: 600;
+    color: var(--lc-text-3);
+    text-decoration: none;
+    border-bottom: 2px solid transparent;
+}
+
+.local-learncommerce .lc-tab:hover {
+    color: var(--lc-text);
+    text-decoration: none;
+}
+
+.local-learncommerce .lc-tab.active {
+    color: var(--lc-accent-text);
+    border-bottom-color: var(--lc-accent);
+}
+
+.local-learncommerce .lc-table {
+    width: 100%;
+    font-size: 0.875rem;
+    border-collapse: collapse;
+}
+
+.local-learncommerce .lc-table th {
+    padding: 10px 12px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    letter-spacing: 0.04em;
+    text-align: left;
+    text-transform: uppercase;
+    color: var(--lc-text-3);
+    border-bottom: 1px solid var(--lc-border);
+}
+
+.local-learncommerce .lc-table td {
+    padding: 12px;
+    vertical-align: middle;
+    border-bottom: 1px solid var(--lc-border);
+}
+
+.local-learncommerce .lc-table tr:last-child td {
+    border-bottom: 0;
+}
+
+.local-learncommerce .lc-num {
+    text-align: right;
+    font-variant-numeric: tabular-nums;
+}
+
+/* ---------- Empty state and pager ---------- */
+.local-learncommerce .lc-empty {
+    padding: 48px 24px;
+    text-align: center;
+    background: var(--lc-surface);
+    border: 1px dashed var(--lc-border-strong);
+    border-radius: var(--lc-radius);
+}
+
+.local-learncommerce .lc-empty-icon {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 56px;
+    height: 56px;
+    margin-bottom: 12px;
+    font-size: 1.375rem;
+    color: var(--lc-accent-text);
+    background: var(--lc-accent-soft);
+    border-radius: 999px;
+}
+
+.local-learncommerce .lc-empty-title {
+    margin: 0 0 4px;
+    font-size: 1.0625rem;
+    font-weight: 700;
+}
+
+.local-learncommerce .lc-empty p {
+    margin: 0 0 16px;
+    color: var(--lc-text-3);
+}
+
+.local-learncommerce .lc-pager {
+    margin-top: 20px;
+}
+
+/* ---------- Responsive ---------- */
+@media (max-width: 991.98px) {
+    .local-learncommerce .lc-layout {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-areas:
+            "hero"
+            "aside"
+            "main";
+    }
+
+    .local-learncommerce .lc-aside {
+        position: static;
+    }
+
+    .local-learncommerce .lc-checkout {
+        grid-template-columns: minmax(0, 1fr);
+    }
+}
+
+@media (max-width: 575.98px) {
+    .local-learncommerce .lc-toolbar {
+        flex-wrap: wrap;
+    }
+
+    .local-learncommerce .lc-select {
+        flex: 1;
+    }
+
+    .local-learncommerce .lc-hero {
+        padding: 24px 20px;
+    }
+
+    .local-learncommerce .lc-hero-title {
+        font-size: 1.5rem;
+    }
+
+    .local-learncommerce .lc-line .lc-cover {
+        width: 72px;
+    }
+
+    .local-learncommerce .lc-bar-nav {
+        width: 100%;
+        justify-content: space-between;
+    }
+}

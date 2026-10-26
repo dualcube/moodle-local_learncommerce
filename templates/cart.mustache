@@ -1,0 +1,74 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template local_learncommerce/cart
+
+    The cart page.
+
+    Context variables required for this template:
+    * style, header, sesskey, carturl - page context.
+    * lines, haslines, itemcount - see local_learncommerce/cart_lines.
+    * coupon, couponreturnurl, totals - see local_learncommerce/order_summary.
+    * checkouturl, shopurl - page URLs.
+
+    Example context (json):
+    {
+        "style": "--lc-accent: #5b4ae6;",
+        "header": {"storename": "Acme Academy", "shopurl": "#", "carturl": "#", "purchasesurl": "#", "cartcount": 0, "iscart": true},
+        "sesskey": "abc123",
+        "carturl": "https://example.com/local/learncommerce/cart.php",
+        "haslines": false,
+        "lines": [],
+        "itemcount": "0 courses",
+        "coupon": null,
+        "couponreturnurl": "/local/learncommerce/cart.php",
+        "totals": {"subtotal": "$0.00", "total": "$0.00"},
+        "checkouturl": "https://example.com/local/learncommerce/checkout.php",
+        "shopurl": "https://example.com/local/learncommerce/index.php"
+    }
+}}
+<div class="local-learncommerce lc-cart" style="{{style}}">
+    {{#header}}{{> local_learncommerce/store_header }}{{/header}}
+
+    <div class="lc-head">
+        <h2 class="lc-h1">{{#str}} cart, local_learncommerce {{/str}}</h2>
+        {{#haslines}}<span class="lc-muted">{{itemcount}}</span>{{/haslines}}
+    </div>
+
+    {{#haslines}}
+    <div class="lc-checkout">
+        <section class="lc-panel">
+            {{> local_learncommerce/cart_lines }}
+        </section>
+        <aside class="lc-panel lc-stack">
+            <h3 class="lc-h2">{{#str}} ordersummary, local_learncommerce {{/str}}</h3>
+            {{> local_learncommerce/order_summary }}
+            <a class="lc-btn lc-btn-primary lc-btn-block" href="{{checkouturl}}">{{#str}} proceedtocheckout, local_learncommerce {{/str}}</a>
+            <a class="lc-btn lc-btn-link" href="{{shopurl}}">{{#str}} continueshopping, local_learncommerce {{/str}}</a>
+        </aside>
+    </div>
+    {{/haslines}}
+
+    {{^haslines}}
+    <div class="lc-empty">
+        <span class="lc-empty-icon">{{#pix}} cart, local_learncommerce {{/pix}}</span>
+        <p class="lc-empty-title">{{#str}} cartempty, local_learncommerce {{/str}}</p>
+        <p>{{#str}} cartempty_desc, local_learncommerce {{/str}}</p>
+        <a class="lc-btn lc-btn-primary" href="{{shopurl}}">{{#str}} browsecourses, local_learncommerce {{/str}}</a>
+    </div>
+    {{/haslines}}
+</div>

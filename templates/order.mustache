@@ -1,0 +1,187 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template local_learncommerce/order
+
+    A buyer's order: pay button, offline payment instructions, or the courses bought.
+
+    Context variables required for this template:
+    * style, header, sesskey - page context.
+    * order - from order_manager::export_order().
+    * justpaid - the buyer just came back from a successful payment.
+    * processing - the buyer came back from the gateway but payment isn't confirmed yet.
+    * canpay - show the pay button; payment - {component, paymentarea, itemid, cost, description, successurl}.
+    * cancancel - show the cancel button; actionurl - form URL.
+    * instructions - formatted offline payment instructions, or empty.
+    * canreceipt - show the receipt download.
+    * canmanage, adminurl - link for store managers.
+    * shopurl - shop URL.
+
+    Example context (json):
+    {
+        "style": "--lc-accent: #5b4ae6;",
+        "header": {"storename": "Acme Academy", "shopurl": "#", "carturl": "#", "purchasesurl": "#", "cartcount": 0, "ispurchases": true},
+        "sesskey": "abc123",
+        "order": {
+            "reference": "LC-000042", "date": "27 October 2026, 10:00 AM",
+            "status": {"label": "Completed", "tone": "success"}, "iscompleted": true, "ispending": false, "isonhold": false,
+            "method": "Online payment", "gateway": "PayPal", "subtotal": "$49.00", "hasdiscount": false, "discount": "",
+            "couponcode": "", "hastax": false, "tax": "", "taxlabel": "Tax", "taxrate": "0", "taxinclusive": false, "total": "$49.00",
+            "receipturl": "#",
+            "items": [{"coursename": "Data Analysis with Python", "courseurl": "#", "price": "$49.00", "discount": "",
+                "total": "$49.00", "enrolled": true, "access": "Lifetime access"}]
+        },
+        "justpaid": true,
+        "processing": false,
+        "canpay": false,
+        "payment": null,
+        "cancancel": false,
+        "actionurl": "#",
+        "instructions": "",
+        "canreceipt": true,
+        "canmanage": false,
+        "adminurl": "#",
+        "shopurl": "#"
+    }
+}}
+<div class="local-learncommerce lc-orderpage" style="{{style}}">
+    {{#header}}{{> local_learncommerce/store_header }}{{/header}}
+
+    {{#order}}
+    {{#justpaid}}
+    <div class="lc-banner">
+        <span class="lc-banner-icon">{{#pix}} i/checked, core {{/pix}}</span>
+        <div>
+            <p class="lc-banner-title">{{#str}} thankyou, local_learncommerce {{/str}}</p>
+            <p>{{#str}} thankyou_desc, local_learncommerce {{/str}}</p>
+        </div>
+    </div>
+    {{/justpaid}}
+
+    {{#processing}}
+    <div class="lc-banner warn">
+        <span class="lc-banner-icon">{{#pix}} i/duration, core {{/pix}}</span>
+        <div>
+            <p class="lc-banner-title">{{#str}} paymentprocessing, local_learncommerce {{/str}}</p>
+            <p>{{#str}} paymentprocessing_desc, local_learncommerce {{/str}}</p>
+        </div>
+    </div>
+    {{/processing}}
+
+    {{#isonhold}}
+    <div class="lc-banner warn">
+        <span class="lc-banner-icon">{{#pix}} i/info, core {{/pix}}</span>
+        <div>
+            <p class="lc-banner-title">{{#str}} awaitingpayment, local_learncommerce {{/str}}</p>
+            <p>{{#str}} awaitingpayment_desc, local_learncommerce {{/str}}</p>
+        </div>
+    </div>
+    {{/isonhold}}
+
+    <div class="lc-head">
+        <span class="lc-kicker">{{date}}</span>
+        <h2 class="lc-h1">{{#str}} orderref, local_learncommerce, {{reference}} {{/str}}</h2>
+        <span class="lc-badge tone-{{status.tone}}">{{status.label}}</span>
+    </div>
+
+    <div class="lc-checkout">
+        <div class="lc-stack">
+            {{#instructions}}
+            <section class="lc-panel">
+                <h3 class="lc-h2">{{#str}} howtopay, local_learncommerce {{/str}}</h3>
+                <div class="lc-prose">{{{instructions}}}</div>
+                <p class="lc-muted">{{#str}} quotereference, local_learncommerce, {{reference}} {{/str}}</p>
+            </section>
+            {{/instructions}}
+
+            <section class="lc-panel">
+                <h3 class="lc-h2">{{#str}} courses {{/str}}</h3>
+                <table class="lc-table">
+                    <thead>
+                        <tr>
+                            <th scope="col">{{#str}} course {{/str}}</th>
+                            <th scope="col">{{#str}} access, local_learncommerce {{/str}}</th>
+                            <th scope="col" class="lc-num">{{#str}} total, local_learncommerce {{/str}}</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        {{#items}}
+                        <tr>
+                            <td>
+                                {{#enrolled}}<a href="{{courseurl}}">{{coursename}}</a>{{/enrolled}}
+                                {{^enrolled}}{{coursename}}{{/enrolled}}
+                            </td>
+                            <td>{{access}}{{^access}}&ndash;{{/access}}</td>
+                            <td class="lc-num">{{total}}</td>
+                        </tr>
+                        {{/items}}
+                    </tbody>
+                </table>
+            </section>
+        </div>
+
+        <aside class="lc-panel lc-stack">
+            <h3 class="lc-h2">{{#str}} ordersummary, local_learncommerce {{/str}}</h3>
+            <dl class="lc-totals">
+                <dt>{{#str}} subtotal, local_learncommerce {{/str}}</dt>
+                <dd>{{subtotal}}</dd>
+                {{#hasdiscount}}
+                <dt>{{#str}} discountcode, local_learncommerce, {{couponcode}} {{/str}}</dt>
+                <dd class="lc-discount">&minus;{{discount}}</dd>
+                {{/hasdiscount}}
+                {{#hastax}}
+                <dt>{{taxlabel}} ({{taxrate}}%)</dt>
+                <dd>{{tax}}</dd>
+                {{/hastax}}
+                <dt class="lc-grand">{{#str}} total, local_learncommerce {{/str}}</dt>
+                <dd class="lc-grand">{{total}}</dd>
+            </dl>
+            <p class="lc-muted">{{method}}{{#gateway}} &middot; {{gateway}}{{/gateway}}</p>
+
+            {{#canpay}}{{#payment}}
+            <button type="button" class="lc-btn lc-btn-primary lc-btn-block"
+                id="gateways-modal-trigger-{{uniqid}}"
+                data-action="core_payment/triggerPayment"
+                data-component="{{component}}"
+                data-paymentarea="{{paymentarea}}"
+                data-itemid="{{itemid}}"
+                data-cost="{{cost}}"
+                data-successurl="{{successurl}}"
+                data-description="{{description}}">
+                {{#str}} paynow, local_learncommerce, {{cost}} {{/str}}
+            </button>
+            {{/payment}}{{/canpay}}
+
+            {{#canreceipt}}
+            <a class="lc-btn lc-btn-block" href="{{receipturl}}">{{#pix}} receipt, local_learncommerce {{/pix}} {{#str}} downloadreceipt, local_learncommerce {{/str}}</a>
+            {{/canreceipt}}
+
+            {{#cancancel}}
+            <form method="post" action="{{actionurl}}">
+                <input type="hidden" name="sesskey" value="{{sesskey}}">
+                <input type="hidden" name="cancelorder" value="1">
+                <button type="submit" class="lc-btn lc-btn-link">{{#str}} cancelorder, local_learncommerce {{/str}}</button>
+            </form>
+            {{/cancancel}}
+
+            {{#canmanage}}
+            <a class="lc-btn lc-btn-link" href="{{adminurl}}">{{#str}} manageorder, local_learncommerce {{/str}}</a>
+            {{/canmanage}}
+        </aside>
+    </div>
+    {{/order}}
+</div>

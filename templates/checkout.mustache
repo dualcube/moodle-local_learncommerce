@@ -1,0 +1,114 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template local_learncommerce/checkout
+
+    Checkout: an account form for visitors, then a choice of payment method.
+
+    Context variables required for this template:
+    * style, header, sesskey, carturl - page context.
+    * actionurl - checkout form URL.
+    * needsaccount - the visitor has to create an account or log in first.
+    * accountformhtml - pre-rendered account form.
+    * loginurl - login page URL.
+    * methods - array of {value, title, description, checked}; hasmethods.
+    * isfree - nothing to pay.
+    * cannotpay - something to pay but no payment method is set up.
+    * lines, totals, coupon, couponreturnurl, showcoupon - see the cart partials.
+
+    Example context (json):
+    {
+        "style": "--lc-accent: #5b4ae6;",
+        "header": {"storename": "Acme Academy", "shopurl": "#", "carturl": "#", "purchasesurl": "#", "cartcount": 1, "iscart": true},
+        "sesskey": "abc123",
+        "carturl": "https://example.com/local/learncommerce/cart.php",
+        "actionurl": "https://example.com/local/learncommerce/checkout.php",
+        "needsaccount": false,
+        "accountformhtml": "",
+        "loginurl": "https://example.com/login/index.php",
+        "hasmethods": true,
+        "methods": [{"value": "online", "title": "Pay online", "description": "Card or PayPal.", "checked": true}],
+        "isfree": false,
+        "cannotpay": false,
+        "lines": [],
+        "showcoupon": true,
+        "coupon": null,
+        "couponreturnurl": "/local/learncommerce/checkout.php",
+        "totals": {"subtotal": "$49.00", "total": "$49.00"}
+    }
+}}
+<div class="local-learncommerce lc-checkoutpage" style="{{style}}">
+    {{#header}}{{> local_learncommerce/store_header }}{{/header}}
+
+    <div class="lc-head">
+        <h2 class="lc-h1">{{#str}} checkout, local_learncommerce {{/str}}</h2>
+    </div>
+
+    <div class="lc-checkout">
+        <div class="lc-stack">
+            {{#needsaccount}}
+            <section class="lc-panel">
+                <h3 class="lc-h2">{{#str}} createaccount, local_learncommerce {{/str}}</h3>
+                <p class="lc-muted">{{#str}} haveaccount, local_learncommerce {{/str}} <a href="{{loginurl}}">{{#str}} login {{/str}}</a></p>
+                {{{accountformhtml}}}
+            </section>
+            {{/needsaccount}}
+
+            {{^needsaccount}}
+            <section class="lc-panel">
+                <form method="post" action="{{actionurl}}" class="lc-stack">
+                    <input type="hidden" name="sesskey" value="{{sesskey}}">
+                    <input type="hidden" name="placeorder" value="1">
+
+                    {{#isfree}}
+                    <h3 class="lc-h2">{{#str}} freeorder, local_learncommerce {{/str}}</h3>
+                    <p class="lc-muted">{{#str}} freeorder_desc, local_learncommerce {{/str}}</p>
+                    <button type="submit" class="lc-btn lc-btn-primary">{{#str}} completeenrolment, local_learncommerce {{/str}}</button>
+                    {{/isfree}}
+
+                    {{#hasmethods}}
+                    <fieldset class="lc-methods">
+                        <legend class="lc-h2">{{#str}} paymentmethod, local_learncommerce {{/str}}</legend>
+                        {{#methods}}
+                        <label class="lc-method">
+                            <input type="radio" name="method" value="{{value}}" {{#checked}}checked{{/checked}}>
+                            <span>
+                                <span class="lc-method-title">{{title}}</span>
+                                <span class="lc-method-desc">{{description}}</span>
+                            </span>
+                        </label>
+                        {{/methods}}
+                    </fieldset>
+                    <button type="submit" class="lc-btn lc-btn-primary">{{#str}} placeorder, local_learncommerce {{/str}}</button>
+                    {{/hasmethods}}
+
+                    {{#cannotpay}}
+                    <p class="lc-note warn">{{#str}} errornopaymentmethod, local_learncommerce {{/str}}</p>
+                    {{/cannotpay}}
+                </form>
+            </section>
+            {{/needsaccount}}
+        </div>
+
+        <aside class="lc-panel lc-stack">
+            <h3 class="lc-h2">{{#str}} ordersummary, local_learncommerce {{/str}}</h3>
+            {{> local_learncommerce/cart_lines }}
+            {{> local_learncommerce/order_summary }}
+            <a class="lc-btn lc-btn-link" href="{{carturl}}">{{#str}} editcart, local_learncommerce {{/str}}</a>
+        </aside>
+    </div>
+</div>

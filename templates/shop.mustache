@@ -1,0 +1,107 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template local_learncommerce/shop
+
+    The shop page: search, sort, category chips and the course grid.
+
+    Context variables required for this template:
+    * style - inline style carrying the accent colour.
+    * header - see local_learncommerce/store_header.
+    * actionurl, search, categoryid - the search form.
+    * categories - array of {id, name, count, url, active}; hascategories, allurl, allactive.
+    * sorts - array of {value, label, selected}.
+    * cards - array of local_learncommerce/product_card contexts; hascards.
+    * resultcount - plain text "12 courses"; filtered, clearurl.
+    * pager - pre-rendered paging bar HTML.
+
+    Example context (json):
+    {
+        "style": "--lc-accent: #5b4ae6;",
+        "header": {"storename": "Acme Academy", "shopurl": "#", "carturl": "#", "purchasesurl": "#", "cartcount": 0, "isshop": true},
+        "actionurl": "https://example.com/local/learncommerce/index.php",
+        "search": "",
+        "categoryid": 0,
+        "hascategories": true,
+        "allurl": "#",
+        "allactive": true,
+        "categories": [{"id": 2, "name": "Data science", "count": 4, "url": "#", "active": false}],
+        "sorts": [{"value": "newest", "label": "Newest", "selected": true}],
+        "hascards": false,
+        "cards": [],
+        "resultcount": "0 courses",
+        "filtered": false,
+        "clearurl": "#",
+        "pager": ""
+    }
+}}
+<div class="local-learncommerce lc-shop" style="{{style}}">
+    {{#header}}{{> local_learncommerce/store_header }}{{/header}}
+
+    <div class="lc-head">
+        <span class="lc-kicker">{{#str}} catalogue, local_learncommerce {{/str}}</span>
+        <h2 class="lc-h1">{{#str}} browsecourses, local_learncommerce {{/str}}</h2>
+    </div>
+
+    <form class="lc-toolbar" method="get" action="{{actionurl}}" role="search">
+        {{#categoryid}}<input type="hidden" name="category" value="{{categoryid}}">{{/categoryid}}
+        <label class="lc-search">
+            <span class="visually-hidden sr-only">{{#str}} searchcourses, local_learncommerce {{/str}}</span>
+            {{#pix}} i/search, core {{/pix}}
+            <input class="lc-input" type="search" name="search" value="{{search}}" placeholder="{{#str}} searchcourses, local_learncommerce {{/str}}">
+        </label>
+        <select class="lc-select" name="sort" aria-label="{{#str}} sortby, local_learncommerce {{/str}}">
+            {{#sorts}}<option value="{{value}}" {{#selected}}selected{{/selected}}>{{label}}</option>{{/sorts}}
+        </select>
+        <button type="submit" class="lc-btn">{{#str}} search {{/str}}</button>
+    </form>
+
+    {{#hascategories}}
+    <nav class="lc-chips" aria-label="{{#str}} categories {{/str}}">
+        <a class="lc-chip {{#allactive}}active{{/allactive}}" href="{{allurl}}" {{#allactive}}aria-current="true"{{/allactive}}>{{#str}} allcourses, local_learncommerce {{/str}}</a>
+        {{#categories}}
+        <a class="lc-chip {{#active}}active{{/active}}" href="{{url}}" {{#active}}aria-current="true"{{/active}}>{{name}} <span class="lc-chip-count">{{count}}</span></a>
+        {{/categories}}
+    </nav>
+    {{/hascategories}}
+
+    {{#hascards}}
+    <p class="lc-resultcount">
+        <span>{{resultcount}}</span>
+        {{#filtered}}<a href="{{clearurl}}">{{#str}} clearfilters, local_learncommerce {{/str}}</a>{{/filtered}}
+    </p>
+    <div class="lc-grid">
+        {{#cards}}{{> local_learncommerce/product_card }}{{/cards}}
+    </div>
+    <div class="lc-pager">{{{pager}}}</div>
+    {{/hascards}}
+
+    {{^hascards}}
+    <div class="lc-empty">
+        <span class="lc-empty-icon">{{#pix}} i/search, core {{/pix}}</span>
+        {{#filtered}}
+        <p class="lc-empty-title">{{#str}} nomatches, local_learncommerce {{/str}}</p>
+        <p>{{#str}} nomatches_desc, local_learncommerce {{/str}}</p>
+        <a class="lc-btn" href="{{clearurl}}">{{#str}} clearfilters, local_learncommerce {{/str}}</a>
+        {{/filtered}}
+        {{^filtered}}
+        <p class="lc-empty-title">{{#str}} noproducts, local_learncommerce {{/str}}</p>
+        <p>{{#str}} noproducts_desc, local_learncommerce {{/str}}</p>
+        {{/filtered}}
+    </div>
+    {{/hascards}}
+</div>
