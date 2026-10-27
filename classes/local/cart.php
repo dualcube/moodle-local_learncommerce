@@ -238,6 +238,24 @@ class cart {
      * @return array{lines: array, totals: array, coupon: ?\stdClass, couponerror: string, removed: string[]}
      */
     public function get_summary(): array {
+        [$lines, $removed] = $this->get_lines();
+        [$coupon, $couponerror] = $this->resolve_coupon($lines);
+
+        return [
+            'lines' => $lines,
+            'totals' => pricing::calculate($lines, $coupon, store::get_tax_settings(), store::get_currency()),
+            'coupon' => $coupon,
+            'couponerror' => $couponerror,
+            'removed' => $removed,
+        ];
+    }
+
+    /**
+     * The cart's purchasable lines. Courses that can no longer be bought are taken out.
+     *
+     * @return array{0: array[], 1: string[]} The lines, and the names of the courses removed.
+     */
+    protected function get_lines(): array {
         global $DB;
 
         $courseids = $this->get_courseids();
@@ -270,6 +288,17 @@ class cart {
             ];
         }
 
+        return [$lines, $removed];
+    }
+
+    /**
+     * The coupon applied to the cart, if its code is still valid for these lines.
+     * An invalid code is cleared from the cart.
+     *
+     * @param array[] $lines
+     * @return array{0: ?\stdClass, 1: string} The coupon, and why the code was rejected.
+     */
+    protected function resolve_coupon(array $lines): array {
         $coupon = null;
         $couponerror = '';
         $code = $this->get_coupon_code();
@@ -283,12 +312,6 @@ class cart {
             }
         }
 
-        return [
-            'lines' => $lines,
-            'totals' => pricing::calculate($lines, $coupon, store::get_tax_settings(), store::get_currency()),
-            'coupon' => $coupon,
-            'couponerror' => $couponerror,
-            'removed' => $removed,
-        ];
+        return [$coupon, $couponerror];
     }
 }

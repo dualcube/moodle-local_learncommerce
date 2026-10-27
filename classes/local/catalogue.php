@@ -310,19 +310,13 @@ class catalogue {
         $total = 0;
 
         foreach ($modinfo->get_section_info_all() as $section) {
-            if (!$section->visible || (method_exists($section, 'is_delegated') && $section->is_delegated())) {
+            if (!self::is_listed_section($section)) {
                 continue;
             }
 
             $activities = [];
 
-            foreach ($modinfo->sections[$section->section] ?? [] as $cmid) {
-                $cm = $modinfo->cms[$cmid];
-
-                if (!$cm->visible || $cm->deletioninprogress || !$cm->has_view()) {
-                    continue;
-                }
-
+            foreach (self::get_listed_cms($modinfo, $section) as $cm) {
                 $activities[] = [
                     'name' => $cm->get_formatted_name(),
                     'iconurl' => $cm->get_icon_url()->out(false),
@@ -347,6 +341,52 @@ class catalogue {
             ];
         }
 
+        return ['sections' => $sections, 'activitycount' => $total, 'includes' => self::export_includes($bytype)];
+    }
+
+    /**
+     * Whether a section belongs in the syllabus: visible, and not a subsection
+     * shown inside another section.
+     *
+     * @param \section_info $section
+     * @return bool
+     */
+    protected static function is_listed_section(\section_info $section): bool {
+        if (!$section->visible) {
+            return false;
+        }
+
+        return !method_exists($section, 'is_delegated') || !$section->is_delegated();
+    }
+
+    /**
+     * A section's visible activities that have a page of their own.
+     *
+     * @param \course_modinfo $modinfo
+     * @param \section_info $section
+     * @return \cm_info[]
+     */
+    protected static function get_listed_cms(\course_modinfo $modinfo, \section_info $section): array {
+        $cms = [];
+
+        foreach ($modinfo->sections[$section->section] ?? [] as $cmid) {
+            $cm = $modinfo->cms[$cmid];
+
+            if ($cm->visible && !$cm->deletioninprogress && $cm->has_view()) {
+                $cms[] = $cm;
+            }
+        }
+
+        return $cms;
+    }
+
+    /**
+     * "What's included" list: activity counts by type, most common first.
+     *
+     * @param int[] $bytype Activity count keyed by module name.
+     * @return array[]
+     */
+    protected static function export_includes(array $bytype): array {
         arsort($bytype);
         $includes = [];
 
@@ -357,7 +397,7 @@ class catalogue {
             ];
         }
 
-        return ['sections' => $sections, 'activitycount' => $total, 'includes' => $includes];
+        return $includes;
     }
 
     /**

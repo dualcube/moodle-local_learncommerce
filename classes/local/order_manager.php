@@ -26,10 +26,8 @@
 namespace local_learncommerce\local;
 
 use local_learncommerce\event\order_cancelled;
-use local_learncommerce\event\order_created;
 use local_learncommerce\event\order_paid;
 use local_learncommerce\event\order_refunded;
-use moodle_exception;
 use moodle_url;
 
 /**
@@ -119,104 +117,6 @@ class order_manager {
         global $DB;
 
         return $DB->get_records(self::ITEM_TABLE, ['orderid' => $orderid], 'id');
-    }
-
-    /**
-     * Turn the cart into an order.
-     *
-     * Free orders complete straight away; offline orders go on hold for an admin;
-     * online orders stay pending until the payment gateway calls deliver_order().
-     *
-     * @param cart $cart Must belong to a signed-in user.
-     * @param string $method One of the METHOD_ constants; ignored for free orders.
-     * @return \stdClass The order.
-     * @throws moodle_exception When the cart is empty or the method isn't available.
-     */
-    public static function place_order(cart $cart, string $method): \stdClass {
-        global $DB;
-
-        $userid = $cart->get_userid();
-
-        if (!$userid) {
-            throw new moodle_exception('errorloginrequired', 'local_learncommerce');
-        }
-
-        $summary = $cart->get_summary();
-
-        if (!$summary['lines']) {
-            throw new moodle_exception('errorcartempty', 'local_learncommerce');
-        }
-
-        $totals = $summary['totals'];
-
-        if ($totals['total'] <= 0) {
-            $method = self::METHOD_FREE;
-        } else if ($method === self::METHOD_ONLINE && !store::has_online_payments()) {
-            throw new moodle_exception('errormethodunavailable', 'local_learncommerce');
-        } else if ($method === self::METHOD_OFFLINE && !store::offline_enabled()) {
-            throw new moodle_exception('errormethodunavailable', 'local_learncommerce');
-        } else if (!in_array($method, [self::METHOD_ONLINE, self::METHOD_OFFLINE], true)) {
-            throw new moodle_exception('errormethodunavailable', 'local_learncommerce');
-        }
-
-        $now = time();
-        $transaction = $DB->start_delegated_transaction();
-
-        $order = (object) [
-            'userid' => $userid,
-            'status' => $method === self::METHOD_OFFLINE ? self::STATUS_ONHOLD : self::STATUS_PENDING,
-            'paymentmethod' => $method,
-            'currency' => store::get_currency(),
-            'subtotal' => $totals['subtotal'],
-            'discount' => $totals['discount'],
-            'tax' => $totals['tax'],
-            'total' => $totals['total'],
-            'taxrate' => $totals['taxrate'],
-            'taxinclusive' => $totals['taxinclusive'] ? 1 : 0,
-            'couponid' => $summary['coupon']->id ?? null,
-            'couponcode' => $summary['coupon']->code ?? null,
-            'usermodified' => $userid,
-            'timecreated' => $now,
-            'timemodified' => $now,
-            'timepaid' => 0,
-        ];
-        $order->id = $DB->insert_record(self::TABLE, $order);
-
-        foreach ($totals['lines'] as $line) {
-            $DB->insert_record(self::ITEM_TABLE, (object) [
-                'orderid' => $order->id,
-                'courseid' => $line['courseid'],
-                'coursename' => \core_text::substr($line['coursename'], 0, 255),
-                'price' => $line['price'],
-                'discount' => $line['discount'],
-                'total' => $line['total'],
-                'durationdays' => $line['durationdays'],
-                'enrolled' => 0,
-                'timestart' => 0,
-                'timeend' => 0,
-                'expirynotified' => 0,
-                'timecreated' => $now,
-            ]);
-        }
-
-        $transaction->allow_commit();
-        $cart->clear();
-
-        order_created::create([
-            'objectid' => $order->id,
-            'relateduserid' => $userid,
-            'context' => \core\context\system::instance(),
-            'other' => ['method' => $method, 'total' => (float) $order->total, 'currency' => $order->currency],
-        ])->trigger();
-
-        if ($method === self::METHOD_FREE) {
-            self::complete_order($order);
-        } else if ($method === self::METHOD_OFFLINE) {
-            notifier::order_placed($order);
-            notifier::order_awaiting_approval($order);
-        }
-
-        return self::get($order->id);
     }
 
     /**

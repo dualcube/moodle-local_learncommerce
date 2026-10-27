@@ -91,10 +91,10 @@ class coupon_form extends moodleform {
             $errors['code'] = get_string('errorcouponexists', 'local_learncommerce');
         }
 
-        if ((float) $data['amount'] <= 0) {
-            $errors['amount'] = get_string('errorpositive', 'local_learncommerce');
-        } else if ($data['discounttype'] === coupon::TYPE_PERCENT && (float) $data['amount'] > 100) {
-            $errors['amount'] = get_string('errorpercent', 'local_learncommerce');
+        $amounterror = self::validate_amount($data);
+
+        if ($amounterror !== null) {
+            $errors['amount'] = $amounterror;
         }
 
         if ((int) $data['maxuses'] < 0) {
@@ -106,5 +106,23 @@ class coupon_form extends moodleform {
         }
 
         return $errors;
+    }
+
+    /**
+     * Check the discount amount: positive, and at most 100 for a percentage.
+     *
+     * @param array $data
+     * @return string|null The error, or null when the amount is fine.
+     */
+    protected static function validate_amount(array $data): ?string {
+        if ((float) $data['amount'] <= 0) {
+            return get_string('errorpositive', 'local_learncommerce');
+        }
+
+        if ($data['discounttype'] === coupon::TYPE_PERCENT && (float) $data['amount'] > 100) {
+            return get_string('errorpercent', 'local_learncommerce');
+        }
+
+        return null;
     }
 }

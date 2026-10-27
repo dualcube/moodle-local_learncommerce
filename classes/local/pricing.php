@@ -80,6 +80,22 @@ class pricing {
         $discount = store::round($discount, $currency);
         $taxable = store::round(max(0.0, $subtotal - $discount), $currency);
 
+        return [
+            'lines' => $lines,
+            'subtotal' => $subtotal,
+            'discount' => $discount,
+        ] + self::apply_tax($taxable, $tax, $currency);
+    }
+
+    /**
+     * Tax on the discounted amount, and the total the buyer pays.
+     *
+     * @param float $taxable Subtotal after discounts.
+     * @param array $tax As returned by store::get_tax_settings().
+     * @param string $currency
+     * @return array{tax: float, total: float, taxrate: float, taxinclusive: bool}
+     */
+    protected static function apply_tax(float $taxable, array $tax, string $currency): array {
         $rate = !empty($tax['enabled']) ? (float) $tax['rate'] : 0.0;
         $inclusive = !empty($tax['enabled']) && !empty($tax['inclusive']);
 
@@ -95,9 +111,6 @@ class pricing {
         }
 
         return [
-            'lines' => $lines,
-            'subtotal' => $subtotal,
-            'discount' => $discount,
             'tax' => $taxamount,
             'total' => $total,
             'taxrate' => $rate,

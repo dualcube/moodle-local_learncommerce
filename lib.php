@@ -50,6 +50,7 @@ function local_learncommerce_get_fontawesome_icon_map() {
  * @param bool $forcedownload
  * @param array $options
  * @return bool false if the file was not found.
+ * @SuppressWarnings(PHPMD.UnusedFormalParameter) Signature is fixed by core's pluginfile.php.
  */
 function local_learncommerce_pluginfile($course, $cm, $context, $filearea, $args, $forcedownload, array $options = []) {
     if ($context->contextlevel != CONTEXT_SYSTEM || $filearea !== 'storelogo') {
@@ -74,6 +75,7 @@ function local_learncommerce_pluginfile($course, $cm, $context, $filearea, $args
  * @param navigation_node $navigation
  * @param stdClass $course
  * @param context $context
+ * @SuppressWarnings(PHPMD.UnusedFormalParameter) Signature is fixed by the core navigation callback.
  */
 function local_learncommerce_extend_navigation_course(navigation_node $navigation, stdClass $course, context $context) {
     if ($course->id == SITEID || !has_capability('local/learncommerce:manageproducts', \core\context\system::instance())) {
@@ -97,6 +99,7 @@ function local_learncommerce_extend_navigation_course(navigation_node $navigatio
  * @param stdClass $user
  * @param bool $iscurrentuser
  * @param stdClass|null $course
+ * @SuppressWarnings(PHPMD.UnusedFormalParameter) Signature is fixed by the core myprofile callback.
  */
 function local_learncommerce_myprofile_navigation(\core_user\output\myprofile\tree $tree, $user, $iscurrentuser, $course) {
     if (!$iscurrentuser || isguestuser($user)) {

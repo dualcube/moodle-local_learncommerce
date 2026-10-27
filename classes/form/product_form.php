@@ -90,14 +90,10 @@ class product_form extends moodleform {
             $errors['price'] = get_string('errornegative', 'local_learncommerce');
         }
 
-        if ($data['saleprice'] !== '') {
-            $saleprice = unformat_float($data['saleprice'], true);
+        $salepriceerror = self::validate_saleprice($data);
 
-            if ($saleprice === false || $saleprice === null || $saleprice < 0) {
-                $errors['saleprice'] = get_string('errornegative', 'local_learncommerce');
-            } else if ($saleprice >= (float) $data['price']) {
-                $errors['saleprice'] = get_string('errorsaleprice', 'local_learncommerce');
-            }
+        if ($salepriceerror !== null) {
+            $errors['saleprice'] = $salepriceerror;
         }
 
         if (!empty($data['salestart']) && !empty($data['saleend']) && $data['saleend'] <= $data['salestart']) {
@@ -109,5 +105,29 @@ class product_form extends moodleform {
         }
 
         return $errors;
+    }
+
+    /**
+     * Check the optional sale price: a valid, non-negative number below the regular price.
+     *
+     * @param array $data
+     * @return string|null The error, or null when the sale price is fine or empty.
+     */
+    protected static function validate_saleprice(array $data): ?string {
+        if ($data['saleprice'] === '') {
+            return null;
+        }
+
+        $saleprice = unformat_float($data['saleprice'], true);
+
+        if ($saleprice === false || $saleprice === null || $saleprice < 0) {
+            return get_string('errornegative', 'local_learncommerce');
+        }
+
+        if ($saleprice >= (float) $data['price']) {
+            return get_string('errorsaleprice', 'local_learncommerce');
+        }
+
+        return null;
     }
 }

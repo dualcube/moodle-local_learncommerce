@@ -17,6 +17,7 @@
 namespace local_learncommerce;
 
 use local_learncommerce\local\cart;
+use local_learncommerce\local\checkout;
 use local_learncommerce\local\coupon;
 use local_learncommerce\local\enrolment;
 use local_learncommerce\local\order_manager;
@@ -31,6 +32,7 @@ use local_learncommerce\payment\service_provider;
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  * @covers     \local_learncommerce\local\order_manager
  * @covers     \local_learncommerce\local\cart
+ * @covers     \local_learncommerce\local\checkout
  * @covers     \local_learncommerce\payment\service_provider
  */
 final class order_manager_test extends \advanced_testcase {
@@ -72,7 +74,7 @@ final class order_manager_test extends \advanced_testcase {
         [$user, $cart] = $this->buyer_with_cart([$course->id]);
 
         $sink = $this->redirectMessages();
-        $order = order_manager::place_order($cart, order_manager::METHOD_ONLINE);
+        $order = checkout::place_order($cart, order_manager::METHOD_ONLINE);
         $sink->close();
 
         $this->assertSame(order_manager::STATUS_COMPLETED, $order->status);
@@ -87,7 +89,7 @@ final class order_manager_test extends \advanced_testcase {
         [$user, $cart] = $this->buyer_with_cart([$course->id]);
 
         $sink = $this->redirectMessages();
-        $order = order_manager::place_order($cart, order_manager::METHOD_OFFLINE);
+        $order = checkout::place_order($cart, order_manager::METHOD_OFFLINE);
 
         $this->assertSame(order_manager::STATUS_ONHOLD, $order->status);
         $this->assertFalse(enrolment::is_enrolled($course->id, $user->id));
@@ -111,7 +113,7 @@ final class order_manager_test extends \advanced_testcase {
         $cart->set_coupon_code('half');
 
         $sink = $this->redirectMessages();
-        $order = order_manager::place_order($cart, order_manager::METHOD_OFFLINE);
+        $order = checkout::place_order($cart, order_manager::METHOD_OFFLINE);
         $this->assertEqualsWithDelta(50.0, (float) $order->total, 0.001);
         $this->assertSame('HALF', $order->couponcode);
 
@@ -131,7 +133,7 @@ final class order_manager_test extends \advanced_testcase {
         [$user, $cart] = $this->buyer_with_cart([$course->id]);
 
         $sink = $this->redirectMessages();
-        $order = order_manager::place_order($cart, order_manager::METHOD_OFFLINE);
+        $order = checkout::place_order($cart, order_manager::METHOD_OFFLINE);
         // Treat it as an online order waiting for its gateway.
         $DB->set_field(order_manager::TABLE, 'status', order_manager::STATUS_PENDING, ['id' => $order->id]);
 
@@ -154,7 +156,7 @@ final class order_manager_test extends \advanced_testcase {
         [$user, $cart] = $this->buyer_with_cart([$course->id]);
 
         $sink = $this->redirectMessages();
-        $order = order_manager::place_order($cart, order_manager::METHOD_ONLINE);
+        $order = checkout::place_order($cart, order_manager::METHOD_ONLINE);
         $sink->close();
 
         $this->setAdminUser();

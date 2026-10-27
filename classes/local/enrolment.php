@@ -36,19 +36,30 @@ use moodle_exception;
  */
 class enrolment {
     /**
+     * The course's existing manual enrolment instance.
+     *
+     * @param int $courseid
+     * @return \stdClass|null Null when the course has none.
+     */
+    public static function find_manual_instance(int $courseid): ?\stdClass {
+        global $DB;
+
+        return $DB->get_record('enrol', ['courseid' => $courseid, 'enrol' => 'manual'], '*', IGNORE_MULTIPLE) ?: null;
+    }
+
+    /**
      * The course's manual enrolment instance, created if the course has none.
      *
      * @param int $courseid
-     * @param bool $create Add a manual instance if the course has none.
      * @return \stdClass|null
      */
-    public static function get_manual_instance(int $courseid, bool $create = true): ?\stdClass {
+    public static function get_manual_instance(int $courseid): ?\stdClass {
         global $DB;
 
-        $instance = $DB->get_record('enrol', ['courseid' => $courseid, 'enrol' => 'manual'], '*', IGNORE_MULTIPLE);
+        $instance = self::find_manual_instance($courseid);
 
-        if ($instance || !$create) {
-            return $instance ?: null;
+        if ($instance) {
+            return $instance;
         }
 
         $plugin = enrol_get_plugin('manual');
@@ -74,7 +85,7 @@ class enrolment {
             return false;
         }
 
-        $instance = self::get_manual_instance($courseid, false);
+        $instance = self::find_manual_instance($courseid);
 
         // A missing instance is fine: one is added at the first purchase.
         return !$instance || (int) $instance->status === ENROL_INSTANCE_ENABLED;
@@ -124,7 +135,7 @@ class enrolment {
      * @param int $userid
      */
     public static function unenrol(int $courseid, int $userid): void {
-        $instance = self::get_manual_instance($courseid, false);
+        $instance = self::find_manual_instance($courseid);
         $plugin = enrol_get_plugin('manual');
 
         if ($instance && $plugin) {

@@ -23,6 +23,7 @@ use core_privacy\local\request\userlist;
 use core_privacy\local\request\writer;
 use core_privacy\tests\provider_testcase;
 use local_learncommerce\local\cart;
+use local_learncommerce\local\checkout;
 use local_learncommerce\local\order_manager;
 use local_learncommerce\local\wishlist;
 
@@ -54,7 +55,7 @@ final class provider_test extends provider_testcase {
         $cart = cart::for_current_user();
         $cart->add($free->id);
         $sink = $this->redirectMessages();
-        order_manager::place_order($cart, order_manager::METHOD_ONLINE);
+        checkout::place_order($cart, order_manager::METHOD_ONLINE);
         $sink->close();
 
         $cart->add($paid->id);

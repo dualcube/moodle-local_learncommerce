@@ -85,6 +85,23 @@ class coupon {
             throw new moodle_exception('couponnotfound', 'local_learncommerce');
         }
 
+        self::check_usable($coupon, $now);
+
+        if (!self::applies_to_any($coupon, $courseids)) {
+            throw new moodle_exception('couponnotapplicable', 'local_learncommerce');
+        }
+
+        return $coupon;
+    }
+
+    /**
+     * Check the coupon is within its dates and has uses left.
+     *
+     * @param \stdClass $coupon
+     * @param int $now
+     * @throws moodle_exception With a buyer-facing reason when the coupon can't be used now.
+     */
+    protected static function check_usable(\stdClass $coupon, int $now): void {
         if ($coupon->timestart && $coupon->timestart > $now) {
             throw new moodle_exception('couponnotstarted', 'local_learncommerce');
         }
@@ -96,21 +113,23 @@ class coupon {
         if ($coupon->maxuses && $coupon->usedcount >= $coupon->maxuses) {
             throw new moodle_exception('couponusedup', 'local_learncommerce');
         }
+    }
 
-        $applies = false;
-
+    /**
+     * Whether the coupon discounts at least one of the given courses.
+     *
+     * @param \stdClass $coupon
+     * @param int[] $courseids
+     * @return bool
+     */
+    protected static function applies_to_any(\stdClass $coupon, array $courseids): bool {
         foreach ($courseids as $courseid) {
             if (self::applies_to($coupon, (int) $courseid)) {
-                $applies = true;
-                break;
+                return true;
             }
         }
 
-        if (!$applies) {
-            throw new moodle_exception('couponnotapplicable', 'local_learncommerce');
-        }
-
-        return $coupon;
+        return false;
     }
 
     /**

@@ -126,8 +126,6 @@ class provider implements
      * @param approved_contextlist $contextlist The approved contexts to export information for.
      */
     public static function export_user_data(approved_contextlist $contextlist): void {
-        global $DB;
-
         if (!self::includes_system_context($contextlist)) {
             return;
         }
@@ -136,6 +134,25 @@ class provider implements
         $context = context_system::instance();
         $component = get_string('pluginname', 'local_learncommerce');
 
+        $orders = self::export_orders($userid);
+
+        if ($orders) {
+            writer::with_context($context)->export_data(
+                [$component, get_string('orders', 'local_learncommerce')],
+                (object) ['orders' => $orders]
+            );
+        }
+
+        self::export_course_lists($userid, $context, $component);
+    }
+
+    /**
+     * The user's orders and their items, for export.
+     *
+     * @param int $userid
+     * @return array[]
+     */
+    protected static function export_orders(int $userid): array {
         $orders = [];
 
         foreach (order_manager::get_user_orders($userid) as $order) {
@@ -168,12 +185,18 @@ class provider implements
             ];
         }
 
-        if ($orders) {
-            writer::with_context($context)->export_data(
-                [$component, get_string('orders', 'local_learncommerce')],
-                (object) ['orders' => $orders]
-            );
-        }
+        return $orders;
+    }
+
+    /**
+     * Export the user's cart and wishlist.
+     *
+     * @param int $userid
+     * @param context_system $context
+     * @param string $component Translated plugin name, the top of the export path.
+     */
+    protected static function export_course_lists(int $userid, context_system $context, string $component): void {
+        global $DB;
 
         foreach (['cart' => 'local_learncommerce_cart', 'wishlist' => 'local_learncommerce_wishlist'] as $name => $table) {
             $records = $DB->get_records_sql(

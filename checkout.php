@@ -32,6 +32,7 @@ use local_learncommerce\form\account_form;
 use local_learncommerce\local\account;
 use local_learncommerce\local\cart;
 use local_learncommerce\local\cart_view;
+use local_learncommerce\local\checkout;
 use local_learncommerce\local\order_manager;
 use local_learncommerce\local\store;
 use local_learncommerce\local\storefront;
@@ -89,7 +90,7 @@ if ($loggedin && optional_param('placeorder', 0, PARAM_BOOL)) {
     $method = optional_param('method', order_manager::METHOD_ONLINE, PARAM_ALPHA);
 
     try {
-        $order = order_manager::place_order($cart, $method);
+        $order = checkout::place_order($cart, $method);
     } catch (moodle_exception $e) {
         redirect($url, $e->getMessage(), null, \core\output\notification::NOTIFY_ERROR);
     }
