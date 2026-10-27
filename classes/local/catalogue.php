@@ -285,6 +285,8 @@ class catalogue {
             }
 
             $seen[$user->id] = true;
+            // Course contacts carry only name fields; the picture needs the full record.
+            $user = \core_user::get_user($user->id) ?: $user;
             $instructors[] = [
                 'name' => $contact['username'],
                 'role' => $contact['rolename'],

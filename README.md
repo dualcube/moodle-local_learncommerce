@@ -167,6 +167,14 @@ callbacks for Moodle's payment subsystem; `classes/form` and `classes/settings` 
 Moodle forms; `classes/event`, `classes/task` and `classes/privacy` hold the events, scheduled
 tasks and Privacy API provider.
 
+`classes/hook` holds the hooks other plugins (such as LearnCommerce Pro) use to extend the
+store, through Moodle's hook API: the buyer's currency (`active_currency`), currency conversion
+and the payment account per currency, a course's price (`product_price`), the cart's lines
+before coupons and tax (`cart_lines`), the tax rule for a buyer (`tax_settings`), whether a
+course can be bought (`purchase_check`), delivering a paid line some other way than enrolling
+the buyer (`before_access_granted`), and extra HTML in named slots of the storefront pages
+(`storefront_html`). Without listeners the store behaves exactly as described above.
+
 Pages
 -----
 The storefront pages (`index.php`, `product.php`, `cart.php`, `checkout.php`, `order.php`,

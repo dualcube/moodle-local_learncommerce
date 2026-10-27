@@ -61,7 +61,8 @@ $from = "{course} c LEFT JOIN {local_learncommerce_product} p ON p.courseid = c.
 $wheresql = implode(' AND ', $where);
 $total = $DB->count_records_sql("SELECT COUNT(1) FROM $from WHERE $wheresql", $params);
 $records = $DB->get_records_sql(
-    "SELECT c.id, c.fullname, c.visible, p.id AS productid, p.status, p.price, p.saleprice, p.salestart, p.saleend, p.durationdays
+    "SELECT c.id, c.fullname, c.visible, p.id AS productid, p.courseid, p.status, p.price, p.saleprice, p.salestart,
+            p.saleend, p.durationdays
        FROM $from
       WHERE $wheresql
    ORDER BY c.fullname",

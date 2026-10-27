@@ -168,7 +168,8 @@ class order_manager {
             self::grant_access($current, $item);
         }
 
-        $transaction->allow_commit();
+        // Enrolment can queue welcome messages, which are sent on commit.
+        notifier::commit($transaction);
 
         order_paid::create([
             'objectid' => $current->id,
