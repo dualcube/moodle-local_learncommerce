@@ -187,7 +187,11 @@ scoped under `.local-learncommerce` so it never changes the theme's own pages.
 
 Documentation
 -------------
-`docs` contains the product plan this edition is built from. It is not included in release zips.
+`docs/user` has plain-language guides for site administrators and store staff, starting with
+`docs/user/GETTING-STARTED.md`. `docs/developer` has the code-level documentation (architecture,
+order lifecycle, hooks and events, database, testing), starting with `docs/developer/README.md`.
+`docs` also holds the product plan this edition is built from. The folder is not included in
+release zips.
 
 [(Back to top)](#table-of-contents)
 
