@@ -60,7 +60,6 @@ class service_provider implements \core_payment\local\callback\service_provider 
      * @param string $paymentarea Payment area
      * @param int $itemid Order id
      * @return \moodle_url
-     * @SuppressWarnings(PHPMD.UnusedFormalParameter) Signature is fixed by core_payment\local\callback\service_provider.
      */
     public static function get_success_url(string $paymentarea, int $itemid): \moodle_url {
         return new \moodle_url('/local/learncommerce/order.php', ['id' => $itemid, 'paid' => 1]);
