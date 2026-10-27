@@ -32,4 +32,4 @@ $plugin->requires = 2024100700;
 $plugin->supported = [405, 502];
 $plugin->component = 'local_learncommerce';
 $plugin->maturity = MATURITY_BETA;
-$plugin->release = '1.1.0 (Build: 2026102800)';
+$plugin->release = '1.0.0 (Build: 2026102800)';

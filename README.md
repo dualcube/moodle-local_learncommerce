@@ -70,7 +70,7 @@ Already selling with WooCommerce? See
 
 # Plugin Version
 
-v1.0.0 (Build: 2026102700) - Beta
+v1.0.0 (Build: 2026102800) - Beta
 
 [(Back to top)](#table-of-contents)
 
