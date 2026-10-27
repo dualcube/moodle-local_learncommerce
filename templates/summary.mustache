@@ -1,0 +1,57 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template local_learncommerce/summary
+
+    The setup wizard's final Summary step: a read-only readiness table and the
+    buttons to start selling, open the shop or restart the wizard.
+
+    Context variables required for this template:
+    * heading - plain text step heading.
+    * intro - plain text introduction paragraph.
+    * rows - array of {label, value}; value is pre-rendered HTML (e.g. an icon + text).
+    * productsbutton - pre-rendered HTML for the "Manage products" button.
+    * shopbutton - pre-rendered HTML for the "View shop" button.
+    * restartbutton - pre-rendered HTML for the "Restart wizard" button.
+
+    Example context (json):
+    {
+        "heading": "Summary",
+        "intro": "Review the store setup below.",
+        "rows": [ {"label": "Online payments", "value": "Enabled"} ],
+        "productsbutton": "<div class=\"singlebutton\"><a href=\"#\">Manage products</a></div>",
+        "shopbutton": "<div class=\"singlebutton\"><a href=\"#\">View shop</a></div>",
+        "restartbutton": "<div class=\"singlebutton\"><a href=\"#\">Restart wizard</a></div>"
+    }
+}}
+<h3>{{heading}}</h3>
+<p>{{intro}}</p>
+
+<table class="table table-sm local-learncommerce-summary-table">
+    <tbody>
+        {{#rows}}
+        <tr>
+            <td>{{label}}</td>
+            <td>{{{value}}}</td>
+        </tr>
+        {{/rows}}
+    </tbody>
+</table>
+
+{{{productsbutton}}}
+{{{shopbutton}}}
+{{{restartbutton}}}

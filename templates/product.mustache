@@ -1,0 +1,215 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template local_learncommerce/product
+
+    The product page: a hero with the course facts, the course summary, a syllabus
+    preview and instructors, beside a sticky buy box.
+
+    Context variables required for this template:
+    * style, header, sesskey, loggedin, carturl, wishlisturl, returnurl - page context.
+    * course - a local_learncommerce/product_card context, plus courseurl.
+    * summaryhtml - formatted course summary HTML, or empty.
+    * sections - array of {name, count, countlabel, expanded, activities: [{name, iconurl, modname}]}; hassections.
+    * sectionlabel, activitylabel - plain text counts, e.g. "4 sections", or empty.
+    * includes - array of {count, label}.
+    * instructors - array of {name, role, picture}; hasinstructors.
+    * startdate - formatted start date for courses that haven't started, or empty.
+    * isdraft, canmanage, editurl - store manager preview.
+
+    Example context (json):
+    {
+        "style": "--lc-accent: #5b4ae6;",
+        "header": {"storename": "Acme Academy", "shopurl": "#", "carturl": "#", "purchasesurl": "#", "cartcount": 0},
+        "sesskey": "abc123",
+        "loggedin": true,
+        "carturl": "https://example.com/local/learncommerce/cart.php",
+        "wishlisturl": "https://example.com/local/learncommerce/wishlist.php",
+        "returnurl": "/local/learncommerce/product.php?id=5",
+        "course": {
+            "courseid": 5, "name": "Data Analysis with Python", "category": "Data science",
+            "summary": "Clean, explore and visualise real data sets.", "teachers": "Ada Lovelace",
+            "courseurl": "https://example.com/course/view.php?id=5",
+            "cover": {"imageurl": "", "hasimage": false, "style": "background: #5b4ae6;", "monogram": "DA"},
+            "pricing": {"price": "$49.00", "regularprice": "$79.00", "onsale": true, "isfree": false,
+                "access": "Lifetime access", "saleends": "31/12/26"},
+            "enrolled": false, "incart": false, "inwishlist": false
+        },
+        "summaryhtml": "<p>Learn pandas from scratch.</p>",
+        "hassections": true,
+        "sectionlabel": "1 section",
+        "activitylabel": "1 activity",
+        "sections": [{"name": "Getting started", "count": 1, "countlabel": "1 activity", "expanded": true,
+            "activities": [{"name": "Welcome", "iconurl": "https://example.com/icon.svg", "modname": "Page"}]}],
+        "includes": [{"count": 1, "label": "Page"}],
+        "hasinstructors": true,
+        "instructors": [{"name": "Ada Lovelace", "role": "Teacher", "picture": ""}],
+        "startdate": "",
+        "isdraft": false,
+        "canmanage": false,
+        "editurl": "#"
+    }
+}}
+<div class="local-learncommerce lc-product" style="{{style}}">
+    {{#header}}{{> local_learncommerce/store_header }}{{/header}}
+
+    {{#isdraft}}
+    <p class="lc-note warn">{{#str}} draftpreview, local_learncommerce {{/str}}</p>
+    {{/isdraft}}
+
+    {{#course}}
+    <div class="lc-layout">
+        <section class="lc-hero">
+            {{#category}}<span class="lc-eyebrow">{{category}}</span>{{/category}}
+            <h2 class="lc-hero-title">{{name}}</h2>
+            {{#summary}}<p class="lc-hero-desc">{{summary}}</p>{{/summary}}
+            <div class="lc-hero-facts">
+                {{#teachers}}<span>{{#pix}} i/user, core {{/pix}} {{teachers}}</span>{{/teachers}}
+                {{#sectionlabel}}<span>{{#pix}} i/section, core {{/pix}} {{sectionlabel}}</span>{{/sectionlabel}}
+                {{#activitylabel}}<span>{{#pix}} i/course, core {{/pix}} {{activitylabel}}</span>{{/activitylabel}}
+                <span>{{#pix}} i/duration, core {{/pix}} {{pricing.access}}</span>
+                {{#startdate}}<span>{{#pix}} i/calendar, core {{/pix}} {{#str}} startson, local_learncommerce, {{startdate}} {{/str}}</span>{{/startdate}}
+            </div>
+        </section>
+
+        <aside class="lc-aside">
+            <div class="lc-buy">
+                <div class="lc-cover" {{#cover.hasimage}}style="background-image: url('{{cover.imageurl}}');"{{/cover.hasimage}}{{^cover.hasimage}}style="{{cover.style}}"{{/cover.hasimage}}>
+                    {{^cover.hasimage}}<span class="lc-cover-mark" aria-hidden="true">{{cover.monogram}}</span>{{/cover.hasimage}}
+                </div>
+                <div class="lc-buy-body">
+                    <div class="lc-price lc-price-lg">
+                        <span class="lc-price-now {{#pricing.isfree}}lc-price-free{{/pricing.isfree}}">{{pricing.price}}</span>
+                        {{#pricing.onsale}}<span class="lc-price-was">{{pricing.regularprice}}</span>{{/pricing.onsale}}
+                    </div>
+                    {{#pricing.saleends}}<p class="lc-note warn">{{#str}} saleends, local_learncommerce, {{pricing.saleends}} {{/str}}</p>{{/pricing.saleends}}
+
+                    {{#enrolled}}
+                    <p class="lc-note success">{{#pix}} i/checked, core {{/pix}} {{#str}} alreadyenrolled, local_learncommerce {{/str}}</p>
+                    <a class="lc-btn lc-btn-primary lc-btn-block" href="{{courseurl}}">{{#str}} gotocourse, local_learncommerce {{/str}}</a>
+                    {{/enrolled}}
+
+                    {{^enrolled}}
+                    {{#blockedreason}}
+                    <p class="lc-note warn">{{blockedreason}}</p>
+                    {{/blockedreason}}
+                    {{^blockedreason}}
+                    {{#incart}}
+                    <a class="lc-btn lc-btn-primary lc-btn-block" href="{{carturl}}">{{#str}} viewcart, local_learncommerce {{/str}}</a>
+                    {{/incart}}
+                    {{^incart}}
+                    <form method="post" action="{{carturl}}">
+                        <input type="hidden" name="sesskey" value="{{sesskey}}">
+                        <input type="hidden" name="courseid" value="{{courseid}}">
+                        <input type="hidden" name="action" value="buynow">
+                        <button type="submit" class="lc-btn lc-btn-primary lc-btn-block">
+                            {{#pricing.isfree}}{{#str}} enrolfree, local_learncommerce {{/str}}{{/pricing.isfree}}
+                            {{^pricing.isfree}}{{#str}} buynow, local_learncommerce {{/str}}{{/pricing.isfree}}
+                        </button>
+                    </form>
+                    <div class="lc-buy-actions">
+                        <form method="post" action="{{carturl}}">
+                            <input type="hidden" name="sesskey" value="{{sesskey}}">
+                            <input type="hidden" name="courseid" value="{{courseid}}">
+                            <input type="hidden" name="action" value="add">
+                            <input type="hidden" name="returnurl" value="{{returnurl}}">
+                            <button type="submit" class="lc-btn lc-btn-block">{{#pix}} cart, local_learncommerce {{/pix}} {{#str}} addtocart, local_learncommerce {{/str}}</button>
+                        </form>
+                        {{#loggedin}}
+                        <form method="post" action="{{wishlisturl}}">
+                            <input type="hidden" name="sesskey" value="{{sesskey}}">
+                            <input type="hidden" name="courseid" value="{{courseid}}">
+                            <input type="hidden" name="returnurl" value="{{returnurl}}">
+                            <button type="submit" class="lc-iconbtn {{#inwishlist}}active{{/inwishlist}}" aria-pressed="{{#inwishlist}}true{{/inwishlist}}{{^inwishlist}}false{{/inwishlist}}"
+                                title="{{#inwishlist}}{{#str}} removefromwishlist, local_learncommerce {{/str}}{{/inwishlist}}{{^inwishlist}}{{#str}} addtowishlist, local_learncommerce {{/str}}{{/inwishlist}}">
+                                {{#inwishlist}}{{#pix}} heartfilled, local_learncommerce, {{#str}} removefromwishlist, local_learncommerce {{/str}} {{/pix}}{{/inwishlist}}
+                                {{^inwishlist}}{{#pix}} heart, local_learncommerce, {{#str}} addtowishlist, local_learncommerce {{/str}} {{/pix}}{{/inwishlist}}
+                            </button>
+                        </form>
+                        {{/loggedin}}
+                    </div>
+                    {{/incart}}
+                    {{/blockedreason}}
+                    {{/enrolled}}
+
+                    {{{buyextrahtml}}}
+
+                    <p class="lc-buy-h">{{#str}} thiscourseincludes, local_learncommerce {{/str}}</p>
+                    <ul class="lc-includes">
+                        <li>{{#pix}} i/duration, core {{/pix}} {{pricing.access}}</li>
+                        {{#includes}}<li>{{#pix}} i/checked, core {{/pix}} {{count}} {{label}}</li>{{/includes}}
+                    </ul>
+
+                    {{#canmanage}}
+                    <a class="lc-btn lc-btn-link" href="{{editurl}}">{{#pix}} i/edit, core {{/pix}} {{#str}} editproduct, local_learncommerce {{/str}}</a>
+                    {{/canmanage}}
+                </div>
+            </div>
+        </aside>
+
+        <div class="lc-main">
+            {{#summaryhtml}}
+            <section class="lc-panel">
+                <h3 class="lc-h2">{{#str}} aboutcourse, local_learncommerce {{/str}}</h3>
+                <div class="lc-prose">{{{summaryhtml}}}</div>
+            </section>
+            {{/summaryhtml}}
+
+            {{#hassections}}
+            <section>
+                <h3 class="lc-h2">{{#str}} syllabus, local_learncommerce {{/str}}</h3>
+                <div class="lc-outline">
+                    {{#sections}}
+                    <details {{#expanded}}open{{/expanded}}>
+                        <summary>
+                            <span class="lc-disclosure">{{#pix}} t/collapsed, core {{/pix}}</span>
+                            <span class="lc-outline-title">{{name}}</span>
+                            <span class="lc-muted">{{countlabel}}</span>
+                        </summary>
+                        {{#count}}
+                        <ul>
+                            {{#activities}}
+                            <li><img src="{{iconurl}}" alt="{{modname}}"> {{name}}</li>
+                            {{/activities}}
+                        </ul>
+                        {{/count}}
+                    </details>
+                    {{/sections}}
+                </div>
+            </section>
+            {{/hassections}}
+
+            {{#hasinstructors}}
+            <section class="lc-panel">
+                <h3 class="lc-h2">{{#str}} instructors, local_learncommerce {{/str}}</h3>
+                {{#instructors}}
+                <div class="lc-instructor">
+                    {{{picture}}}
+                    <div>
+                        <div class="lc-instructor-name">{{name}}</div>
+                        <div class="lc-muted">{{role}}</div>
+                    </div>
+                </div>
+                {{/instructors}}
+            </section>
+            {{/hasinstructors}}
+
+            {{{mainextrahtml}}}
+        </div>
+    </div>
+    {{/course}}
+</div>

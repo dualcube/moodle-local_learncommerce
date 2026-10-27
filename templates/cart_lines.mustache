@@ -1,0 +1,62 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template local_learncommerce/cart_lines
+
+    The courses in the cart, shared by the cart and checkout pages.
+
+    Context variables required for this template:
+    * lines - array of {courseid, name, url, cover, access, isfree, price, regularprice, discount}.
+    * removable - show a remove button on each line.
+    * carturl, sesskey - page context.
+
+    Example context (json):
+    {
+        "carturl": "https://example.com/local/learncommerce/cart.php",
+        "sesskey": "abc123",
+        "removable": true,
+        "lines": [{"courseid": 5, "name": "Data Analysis with Python", "url": "#",
+            "cover": {"imageurl": "", "hasimage": false, "style": "background: #5b4ae6;", "monogram": "DA"},
+            "access": "Lifetime access", "isfree": false, "price": "$49.00", "regularprice": "$79.00", "discount": ""}]
+    }
+}}
+<ul class="lc-lines">
+    {{#lines}}
+    <li class="lc-line">
+        <a class="lc-cover" href="{{url}}" tabindex="-1" aria-hidden="true" {{#cover.hasimage}}style="background-image: url('{{cover.imageurl}}');"{{/cover.hasimage}}{{^cover.hasimage}}style="{{cover.style}}"{{/cover.hasimage}}>
+            {{^cover.hasimage}}<span class="lc-cover-mark">{{cover.monogram}}</span>{{/cover.hasimage}}
+        </a>
+        <div class="lc-line-body">
+            <a class="lc-line-title" href="{{url}}">{{name}}</a>
+            <div class="lc-line-meta">{{access}}</div>
+            {{#removable}}
+            <form class="lc-inline-form" method="post" action="{{carturl}}">
+                <input type="hidden" name="sesskey" value="{{sesskey}}">
+                <input type="hidden" name="action" value="remove">
+                <input type="hidden" name="courseid" value="{{courseid}}">
+                <button type="submit" class="lc-btn lc-btn-link">{{#str}} remove {{/str}}<span class="visually-hidden sr-only"> {{name}}</span></button>
+            </form>
+            {{/removable}}
+        </div>
+        <div class="lc-line-price">
+            <div class="{{#isfree}}lc-price-free{{/isfree}}">{{price}}</div>
+            {{#regularprice}}<div class="lc-price-was">{{regularprice}}</div>{{/regularprice}}
+            {{#discount}}<div class="lc-muted">{{#str}} discountline, local_learncommerce, {{discount}} {{/str}}</div>{{/discount}}
+        </div>
+    </li>
+    {{/lines}}
+</ul>

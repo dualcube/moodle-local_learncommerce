@@ -1,0 +1,112 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template local_learncommerce/receipt_pdf
+
+    Receipt body rendered into the PDF by TCPDF, which only understands simple
+    tables and inline styles.
+
+    Context variables required for this template:
+    * storename, storeaddress (HTML, line breaks only), footer, accent.
+    * buyername, buyeremail.
+    * reference, date, datepaid, method, gateway, status.
+    * items - array of {coursename, price, discount, total}.
+    * subtotal, hasdiscount, discount, couponcode, hastax, tax, taxlabel, taxrate, taxinclusive, total.
+
+    Example context (json):
+    {
+        "storename": "Acme Academy", "storeaddress": "1 Main Street<br>Springfield", "footer": "Thank you!", "accent": "#5b4ae6",
+        "buyername": "Grace Hopper", "buyeremail": "grace@example.com",
+        "reference": "LC-000042", "date": "27 October 2026", "datepaid": "27 October 2026",
+        "method": "Online payment", "gateway": "PayPal", "status": {"label": "Completed"},
+        "items": [{"coursename": "Data Analysis with Python", "price": "$49.00", "discount": "", "total": "$49.00"}],
+        "subtotal": "$49.00", "hasdiscount": false, "discount": "", "couponcode": "",
+        "hastax": false, "tax": "", "taxlabel": "Tax", "taxrate": "0", "taxinclusive": false, "total": "$49.00"
+    }
+}}
+<table style="width: 100%; padding: 0; border-spacing: 0;">
+    <tr>
+        <td style="width: 60%;">
+            <span style="font-size: 16pt; font-weight: bold;">{{storename}}</span><br>
+            <span style="color: #6e6d7a;">{{{storeaddress}}}</span>
+        </td>
+        <td style="width: 40%; text-align: right;">
+            <span style="font-size: 18pt; font-weight: bold; color: {{accent}};">{{#str}} receipt, local_learncommerce {{/str}}</span><br>
+            {{reference}}<br>
+            <span style="color: #6e6d7a;">{{datepaid}}{{^datepaid}}{{date}}{{/datepaid}}</span>
+        </td>
+    </tr>
+</table>
+<br><br>
+<table style="width: 100%; padding: 0; border-spacing: 0;">
+    <tr>
+        <td style="width: 50%;">
+            <span style="color: #6e6d7a; font-size: 8pt;">{{#str}} billedto, local_learncommerce {{/str}}</span><br>
+            <b>{{buyername}}</b><br>
+            {{buyeremail}}
+        </td>
+        <td style="width: 50%; text-align: right;">
+            <span style="color: #6e6d7a; font-size: 8pt;">{{#str}} paymentmethod, local_learncommerce {{/str}}</span><br>
+            {{method}}{{#gateway}} ({{gateway}}){{/gateway}}<br>
+            {{status.label}}
+        </td>
+    </tr>
+</table>
+<br><br>
+<table style="width: 100%; padding: 6px; border-spacing: 0;">
+    <tr style="background-color: #f6f6f9;">
+        <th style="width: 55%; font-weight: bold;">{{#str}} course {{/str}}</th>
+        <th style="width: 15%; text-align: right; font-weight: bold;">{{#str}} pricecol, local_learncommerce {{/str}}</th>
+        <th style="width: 15%; text-align: right; font-weight: bold;">{{#str}} discount, local_learncommerce {{/str}}</th>
+        <th style="width: 15%; text-align: right; font-weight: bold;">{{#str}} total, local_learncommerce {{/str}}</th>
+    </tr>
+    {{#items}}
+    <tr>
+        <td style="border-bottom: 0.5px solid #e8e8ef;">{{coursename}}</td>
+        <td style="border-bottom: 0.5px solid #e8e8ef; text-align: right;">{{price}}</td>
+        <td style="border-bottom: 0.5px solid #e8e8ef; text-align: right;">{{discount}}{{^discount}}-{{/discount}}</td>
+        <td style="border-bottom: 0.5px solid #e8e8ef; text-align: right;">{{total}}</td>
+    </tr>
+    {{/items}}
+</table>
+<br><br>
+<table style="width: 100%; padding: 4px; border-spacing: 0;">
+    <tr>
+        <td style="width: 70%; text-align: right;">{{#str}} subtotal, local_learncommerce {{/str}}</td>
+        <td style="width: 30%; text-align: right;">{{subtotal}}</td>
+    </tr>
+    {{#hasdiscount}}
+    <tr>
+        <td style="text-align: right;">{{#str}} discountcode, local_learncommerce, {{couponcode}} {{/str}}</td>
+        <td style="text-align: right;">-{{discount}}</td>
+    </tr>
+    {{/hasdiscount}}
+    {{#hastax}}
+    <tr>
+        <td style="text-align: right;">{{taxlabel}} ({{taxrate}}%){{#taxinclusive}} {{#str}} included, local_learncommerce {{/str}}{{/taxinclusive}}</td>
+        <td style="text-align: right;">{{tax}}</td>
+    </tr>
+    {{/hastax}}
+    <tr>
+        <td style="text-align: right; font-weight: bold; font-size: 12pt;">{{#str}} total, local_learncommerce {{/str}}</td>
+        <td style="text-align: right; font-weight: bold; font-size: 12pt;">{{total}}</td>
+    </tr>
+</table>
+{{#footer}}
+<br><br><br>
+<p style="color: #6e6d7a; text-align: center;">{{footer}}</p>
+{{/footer}}

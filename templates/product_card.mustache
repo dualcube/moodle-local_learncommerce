@@ -1,0 +1,83 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template local_learncommerce/product_card
+
+    A course card in the catalogue grid. The whole card links to the product page;
+    the wishlist heart is a separate form above that link.
+
+    Context variables required for this template:
+    * courseid, name, url, category, summary, teachers - course details.
+    * cover - {imageurl, hasimage, style, monogram}.
+    * pricing - {price, regularprice, onsale, isfree, access}.
+    * enrolled, inwishlist - booleans.
+    * loggedin, sesskey, wishlisturl, returnurl - from the page context.
+
+    Example context (json):
+    {
+        "courseid": 5,
+        "name": "Data Analysis with Python",
+        "url": "https://example.com/local/learncommerce/product.php?id=5",
+        "category": "Data science",
+        "summary": "Clean, explore and visualise real data sets.",
+        "teachers": "Ada Lovelace",
+        "cover": {"imageurl": "", "hasimage": false, "style": "background: #5b4ae6;", "monogram": "DA"},
+        "pricing": {"price": "$49.00", "regularprice": "$79.00", "onsale": true, "isfree": false, "access": "Lifetime access"},
+        "enrolled": false,
+        "inwishlist": false,
+        "loggedin": true,
+        "sesskey": "abc123",
+        "wishlisturl": "https://example.com/local/learncommerce/wishlist.php",
+        "returnurl": "/local/learncommerce/index.php"
+    }
+}}
+<article class="lc-card">
+    <div class="lc-cover" {{#cover.hasimage}}style="background-image: url('{{cover.imageurl}}');"{{/cover.hasimage}}{{^cover.hasimage}}style="{{cover.style}}"{{/cover.hasimage}}>
+        {{^cover.hasimage}}<span class="lc-cover-mark" aria-hidden="true">{{cover.monogram}}</span>{{/cover.hasimage}}
+        {{#enrolled}}
+        <span class="lc-cover-badge">{{#pix}} i/checked, core {{/pix}} {{#str}} enrolled, local_learncommerce {{/str}}</span>
+        {{/enrolled}}
+        {{^enrolled}}{{#pricing.onsale}}
+        <span class="lc-cover-badge sale">{{#str}} onsale, local_learncommerce {{/str}}</span>
+        {{/pricing.onsale}}{{/enrolled}}
+    </div>
+    {{#loggedin}}
+    <form class="lc-card-wish" method="post" action="{{wishlisturl}}">
+        <input type="hidden" name="sesskey" value="{{sesskey}}">
+        <input type="hidden" name="courseid" value="{{courseid}}">
+        <input type="hidden" name="returnurl" value="{{returnurl}}">
+        <button type="submit" class="lc-iconbtn {{#inwishlist}}active{{/inwishlist}}" aria-pressed="{{#inwishlist}}true{{/inwishlist}}{{^inwishlist}}false{{/inwishlist}}"
+            title="{{#inwishlist}}{{#str}} removefromwishlist, local_learncommerce {{/str}}{{/inwishlist}}{{^inwishlist}}{{#str}} addtowishlist, local_learncommerce {{/str}}{{/inwishlist}}">
+            {{#inwishlist}}{{#pix}} heartfilled, local_learncommerce, {{#str}} removefromwishlist, local_learncommerce {{/str}} {{/pix}}{{/inwishlist}}
+            {{^inwishlist}}{{#pix}} heart, local_learncommerce, {{#str}} addtowishlist, local_learncommerce {{/str}} {{/pix}}{{/inwishlist}}
+        </button>
+    </form>
+    {{/loggedin}}
+    <div class="lc-card-body">
+        {{#category}}<span class="lc-eyebrow">{{category}}</span>{{/category}}
+        <h3 class="lc-card-title"><a class="lc-card-link" href="{{url}}">{{name}}</a></h3>
+        {{#summary}}<p class="lc-card-desc">{{summary}}</p>{{/summary}}
+        {{#teachers}}<span class="lc-card-by">{{#str}} byteachers, local_learncommerce, {{teachers}} {{/str}}</span>{{/teachers}}
+        <div class="lc-card-foot">
+            <span class="lc-price">
+                <span class="lc-price-now {{#pricing.isfree}}lc-price-free{{/pricing.isfree}}">{{pricing.price}}</span>
+                {{#pricing.onsale}}<span class="lc-price-was">{{pricing.regularprice}}</span>{{/pricing.onsale}}
+            </span>
+            <span class="lc-card-access">{{pricing.access}}</span>
+        </div>
+    </div>
+</article>

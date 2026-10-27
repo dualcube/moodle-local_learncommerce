@@ -1,0 +1,142 @@
+{{!
+    This file is part of Moodle - http://moodle.org/
+
+    Moodle is free software: you can redistribute it and/or modify
+    it under the terms of the GNU General Public License as published by
+    the Free Software Foundation, either version 3 of the License, or
+    (at your option) any later version.
+
+    Moodle is distributed in the hope that it will be useful,
+    but WITHOUT ANY WARRANTY; without even the implied warranty of
+    MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
+    GNU General Public License for more details.
+
+    You should have received a copy of the GNU General Public License
+    along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
+}}
+{{!
+    @template local_learncommerce/purchases
+
+    My purchases: courses bought, orders and the wishlist, as three tabs.
+
+    Context variables required for this template:
+    * style, header, sesskey, loggedin, wishlisturl, returnurl - page context.
+    * tabs - array of {label, url, active}.
+    * iscourses, isorders, iswishlist - which tab is shown.
+    * courses - array of {name, courseurl, cover, access, active, reference, orderurl}; hascourses.
+    * orders - array of {reference, date, itemcount, total, status, url, receipturl}; hasorders.
+    * cards - wishlist product_card contexts; hascards.
+    * shopurl - shop URL.
+
+    Example context (json):
+    {
+        "style": "--lc-accent: #5b4ae6;",
+        "header": {"storename": "Acme Academy", "shopurl": "#", "carturl": "#", "purchasesurl": "#", "cartcount": 0, "ispurchases": true},
+        "sesskey": "abc123",
+        "loggedin": true,
+        "tabs": [{"label": "My courses", "url": "#", "active": false}, {"label": "Orders", "url": "#", "active": true}],
+        "iscourses": false,
+        "isorders": true,
+        "iswishlist": false,
+        "hasorders": true,
+        "orders": [{"reference": "LC-000042", "date": "27/10/26", "itemcount": 2, "total": "$98.00",
+            "status": {"label": "Completed", "tone": "success"}, "url": "#", "receipturl": "#"}],
+        "shopurl": "#"
+    }
+}}
+<div class="local-learncommerce lc-purchases" style="{{style}}">
+    {{#header}}{{> local_learncommerce/store_header }}{{/header}}
+
+    <div class="lc-head">
+        <h2 class="lc-h1">{{#str}} mypurchases, local_learncommerce {{/str}}</h2>
+    </div>
+
+    <nav class="lc-tabs">
+        {{#tabs}}<a class="lc-tab {{#active}}active{{/active}}" href="{{url}}" {{#active}}aria-current="page"{{/active}}>{{label}}</a>{{/tabs}}
+    </nav>
+
+    {{{mainextrahtml}}}
+
+    {{#iscourses}}
+    {{#hascourses}}
+    <div class="lc-panel">
+        <ul class="lc-lines">
+            {{#courses}}
+            <li class="lc-line">
+                <span class="lc-cover" aria-hidden="true" {{#cover.hasimage}}style="background-image: url('{{cover.imageurl}}');"{{/cover.hasimage}}{{^cover.hasimage}}style="{{cover.style}}"{{/cover.hasimage}}>
+                    {{^cover.hasimage}}<span class="lc-cover-mark">{{cover.monogram}}</span>{{/cover.hasimage}}
+                </span>
+                <div class="lc-line-body">
+                    <div class="lc-line-title">{{name}}</div>
+                    <div class="lc-line-meta">{{access}} &middot; <a href="{{orderurl}}">{{reference}}</a></div>
+                </div>
+                {{#active}}<a class="lc-btn lc-btn-primary" href="{{courseurl}}">{{#str}} gotocourse, local_learncommerce {{/str}}</a>{{/active}}
+            </li>
+            {{/courses}}
+        </ul>
+    </div>
+    {{/hascourses}}
+    {{^hascourses}}
+    <div class="lc-empty">
+        <span class="lc-empty-icon">{{#pix}} i/course, core {{/pix}}</span>
+        <p class="lc-empty-title">{{#str}} nopurchases, local_learncommerce {{/str}}</p>
+        <p>{{#str}} nopurchases_desc, local_learncommerce {{/str}}</p>
+        <a class="lc-btn lc-btn-primary" href="{{shopurl}}">{{#str}} browsecourses, local_learncommerce {{/str}}</a>
+    </div>
+    {{/hascourses}}
+    {{/iscourses}}
+
+    {{#isorders}}
+    {{#hasorders}}
+    <div class="lc-panel">
+        <table class="lc-table">
+            <thead>
+                <tr>
+                    <th scope="col">{{#str}} order, local_learncommerce {{/str}}</th>
+                    <th scope="col">{{#str}} date {{/str}}</th>
+                    <th scope="col">{{#str}} courses {{/str}}</th>
+                    <th scope="col">{{#str}} status {{/str}}</th>
+                    <th scope="col" class="lc-num">{{#str}} total, local_learncommerce {{/str}}</th>
+                    <th scope="col"><span class="visually-hidden sr-only">{{#str}} actions {{/str}}</span></th>
+                </tr>
+            </thead>
+            <tbody>
+                {{#orders}}
+                <tr>
+                    <td><a href="{{url}}">{{reference}}</a></td>
+                    <td>{{date}}</td>
+                    <td>{{itemcount}}</td>
+                    <td><span class="lc-badge tone-{{status.tone}}">{{status.label}}</span></td>
+                    <td class="lc-num">{{total}}</td>
+                    <td class="lc-num">{{#receipturl}}<a href="{{receipturl}}">{{#str}} receipt, local_learncommerce {{/str}}</a>{{/receipturl}}</td>
+                </tr>
+                {{/orders}}
+            </tbody>
+        </table>
+    </div>
+    {{/hasorders}}
+    {{^hasorders}}
+    <div class="lc-empty">
+        <span class="lc-empty-icon">{{#pix}} receipt, local_learncommerce {{/pix}}</span>
+        <p class="lc-empty-title">{{#str}} noorders, local_learncommerce {{/str}}</p>
+        <a class="lc-btn lc-btn-primary" href="{{shopurl}}">{{#str}} browsecourses, local_learncommerce {{/str}}</a>
+    </div>
+    {{/hasorders}}
+    {{/isorders}}
+
+    {{#iswishlist}}
+    {{#hascards}}
+    <div class="lc-grid">
+        {{#cards}}{{> local_learncommerce/product_card }}{{/cards}}
+    </div>
+    {{/hascards}}
+    {{^hascards}}
+    <div class="lc-empty">
+        <span class="lc-empty-icon">{{#pix}} heart, local_learncommerce {{/pix}}</span>
+        <p class="lc-empty-title">{{#str}} wishlistempty, local_learncommerce {{/str}}</p>
+        <p>{{#str}} wishlistempty_desc, local_learncommerce {{/str}}</p>
+        <a class="lc-btn lc-btn-primary" href="{{shopurl}}">{{#str}} browsecourses, local_learncommerce {{/str}}</a>
+    </div>
+    {{/hascards}}
+    {{/iswishlist}}
+</div>

@@ -1,0 +1,13 @@
+learncommerce/.git/*
+learncommerce/.github/*
+learncommerce/composer.json
+learncommerce/composer.lock
+learncommerce/package.json
+learncommerce/package-lock.json
+learncommerce/node_modules/*
+learncommerce/vendor/*
+learncommerce/phpunit.xml
+learncommerce/tests/*
+learncommerce/release/*
+learncommerce/docs/*
+learncommerce/exclude.lst
