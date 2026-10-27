@@ -187,12 +187,17 @@ class store {
     }
 
     /**
-     * Whether visitors without an account can create one during checkout.
+     * Whether visitors can create an account as part of checkout. Needs the store
+     * setting and the site's self-registration, whose sign-up plugin creates the account.
      *
      * @return bool
      */
     public static function guest_checkout_enabled(): bool {
-        return (bool) self::config('guestcheckout', 1);
+        global $CFG;
+
+        require_once($CFG->libdir . '/authlib.php');
+
+        return self::config('guestcheckout', 0) && signup_is_enabled();
     }
 
     /**

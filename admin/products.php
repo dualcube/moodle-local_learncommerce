@@ -120,24 +120,27 @@ foreach ($records as $record) {
     $table->data[] = [$courselink, $price, s($pricing['access']), $status, $editlink . ' ' . $viewlink];
 }
 
-$filters = [];
+$options = [];
 
 foreach (['all', 'instore', 'published', 'notinstore'] as $option) {
-    $filters[$option] = get_string('filter_' . $option, 'local_learncommerce');
+    $options[] = [
+        'value' => $option,
+        'label' => get_string('filter_' . $option, 'local_learncommerce'),
+        'selected' => $option === $filter,
+    ];
 }
 
 echo $OUTPUT->header();
 echo $OUTPUT->heading(get_string('products', 'local_learncommerce'));
 
-echo html_writer::start_tag('form', ['method' => 'get', 'action' => $baseurl->out_omit_querystring(),
-    'class' => 'd-flex flex-wrap gap-2 mb-3 form-inline']);
-echo html_writer::empty_tag('input', ['type' => 'search', 'name' => 'search', 'value' => $search,
-    'class' => 'form-control me-2 mr-2',
-    'placeholder' => get_string('searchcourses'), 'aria-label' => get_string('searchcourses')]);
-echo html_writer::select($filters, 'filter', $filter, false, ['class' => 'form-select custom-select me-2 mr-2',
-    'aria-label' => get_string('filter')]);
-echo html_writer::empty_tag('input', ['type' => 'submit', 'value' => get_string('filter'), 'class' => 'btn btn-secondary']);
-echo html_writer::end_tag('form');
+echo $OUTPUT->render_from_template('local_learncommerce/admin_filter', [
+    'action' => $baseurl->out_omit_querystring(),
+    'search' => $search,
+    'searchlabel' => get_string('searchcourses'),
+    'selectname' => 'filter',
+    'selectlabel' => get_string('filter'),
+    'options' => $options,
+]);
 
 if ($total) {
     echo html_writer::table($table);
