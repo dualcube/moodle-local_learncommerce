@@ -202,7 +202,7 @@ class order_manager {
         }
 
         $hook = new \local_learncommerce\hook\before_access_granted($order, $item);
-        \core\di::get(\core\hook\manager::class)->dispatch($hook);
+        \core\hook\manager::get_instance()->dispatch($hook);
 
         if ($hook->is_skipped()) {
             return;

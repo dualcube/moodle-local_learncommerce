@@ -280,10 +280,8 @@ class cart {
         foreach ($courseids as $courseid) {
             $product = $products[$courseid] ?? null;
             $course = $courses[$courseid] ?? null;
-            $owned = $this->userid && enrolment::is_enrolled($courseid, $this->userid);
-            $blocked = $course && product::check_purchase($courseid, $this->userid) !== '';
 
-            if (!$course || !product::is_available($product) || $owned || $blocked) {
+            if (!$course || !$this->can_buy($courseid, $product)) {
                 if ($course) {
                     $removed[] = format_string($course->fullname);
                 }
@@ -307,6 +305,26 @@ class cart {
         \core\di::get(\core\hook\manager::class)->dispatch($hook);
 
         return [$hook->get_lines(), $removed];
+    }
+
+    /**
+     * Whether the cart's user can still buy an existing course: it is for sale,
+     * they don't already have access, and no purchase restriction blocks them.
+     *
+     * @param int $courseid
+     * @param \stdClass|null $product
+     * @return bool
+     */
+    protected function can_buy(int $courseid, ?\stdClass $product): bool {
+        if (!product::is_available($product)) {
+            return false;
+        }
+
+        if ($this->userid && enrolment::is_enrolled($courseid, $this->userid)) {
+            return false;
+        }
+
+        return product::check_purchase($courseid, $this->userid) === '';
     }
 
     /**

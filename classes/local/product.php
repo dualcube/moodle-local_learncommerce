@@ -248,7 +248,9 @@ class product {
             'currency' => $resolved['currency'],
             'isfree' => $amount <= 0,
             'onsale' => $onsale,
-            'price' => $amount <= 0 ? get_string('free', 'local_learncommerce') : store::format_price($amount, $resolved['currency']),
+            'price' => $amount <= 0
+                ? get_string('free', 'local_learncommerce')
+                : store::format_price($amount, $resolved['currency']),
             'regularprice' => $onsale ? store::format_price($resolved['regularprice'], $resolved['currency']) : '',
             'saleends' => ($onsale && self::is_on_sale($product) && $product->saleend)
                 ? userdate($product->saleend, get_string('strftimedatefullshort', 'langconfig'))

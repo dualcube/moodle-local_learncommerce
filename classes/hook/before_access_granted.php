@@ -73,7 +73,7 @@ final class before_access_granted implements \Psr\EventDispatcher\StoppableEvent
      *
      * @return bool
      */
-    public function isPropagationStopped(): bool {
+    public function isPropagationStopped(): bool { // phpcs:ignore moodle.NamingConventions.ValidFunctionName.LowercaseMethod
         return $this->skipped;
     }
 }

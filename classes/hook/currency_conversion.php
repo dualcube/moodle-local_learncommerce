@@ -77,7 +77,7 @@ final class currency_conversion implements \Psr\EventDispatcher\StoppableEventIn
      *
      * @return bool
      */
-    public function isPropagationStopped(): bool {
+    public function isPropagationStopped(): bool { // phpcs:ignore moodle.NamingConventions.ValidFunctionName.LowercaseMethod
         return $this->result !== null;
     }
 }

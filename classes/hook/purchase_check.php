@@ -74,7 +74,7 @@ final class purchase_check implements \Psr\EventDispatcher\StoppableEventInterfa
      *
      * @return bool
      */
-    public function isPropagationStopped(): bool {
+    public function isPropagationStopped(): bool { // phpcs:ignore moodle.NamingConventions.ValidFunctionName.LowercaseMethod
         return $this->reason !== '';
     }
 }

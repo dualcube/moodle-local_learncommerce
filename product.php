@@ -67,7 +67,8 @@ $summary = file_rewrite_pluginfile_urls($course->summary, 'pluginfile.php', $cou
 $summary = format_text($summary, $course->summaryformat, ['context' => $coursecontext, 'overflowdiv' => true]);
 
 $returnurl = $url->out_as_local_url(false);
-$blockedreason = $state['enrolled'] ? '' : product::check_purchase($course->id, (isloggedin() && !isguestuser()) ? (int) $USER->id : 0);
+$buyerid = (isloggedin() && !isguestuser()) ? (int) $USER->id : 0;
+$blockedreason = $state['enrolled'] ? '' : product::check_purchase($course->id, $buyerid);
 
 $context = storefront::base_context('', $cart) + [
     'course' => $card,
