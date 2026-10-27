@@ -115,7 +115,7 @@ switch ($step) {
             }
         } else {
             $form->set_data((object) [
-                'guestcheckout' => store::guest_checkout_enabled(),
+                'guestcheckout' => (bool) store::config('guestcheckout', 0),
                 'enableoffline' => store::offline_enabled(),
                 'offlineinstructions' => store::config('offlineinstructions'),
             ]);

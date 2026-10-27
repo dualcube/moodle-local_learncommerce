@@ -121,24 +121,23 @@ foreach ($orders as $order) {
     ];
 }
 
-$statuses = ['' => get_string('allstatuses', 'local_learncommerce')];
+$options = [['value' => '', 'label' => get_string('allstatuses', 'local_learncommerce'), 'selected' => $status === '']];
 
 foreach (order_manager::get_statuses() as $option) {
-    $statuses[$option] = order_manager::get_status_label($option);
+    $options[] = ['value' => $option, 'label' => order_manager::get_status_label($option), 'selected' => $option === $status];
 }
 
 echo $OUTPUT->header();
 echo $OUTPUT->heading(get_string('orders', 'local_learncommerce'));
 
-echo html_writer::start_tag('form', ['method' => 'get', 'action' => $baseurl->out_omit_querystring(),
-    'class' => 'd-flex flex-wrap gap-2 mb-3 form-inline']);
-echo html_writer::empty_tag('input', ['type' => 'search', 'name' => 'search', 'value' => $search,
-    'class' => 'form-control me-2 mr-2', 'placeholder' => get_string('searchorders', 'local_learncommerce'),
-    'aria-label' => get_string('searchorders', 'local_learncommerce')]);
-echo html_writer::select($statuses, 'status', $status, false, ['class' => 'form-select custom-select me-2 mr-2',
-    'aria-label' => get_string('status')]);
-echo html_writer::empty_tag('input', ['type' => 'submit', 'value' => get_string('filter'), 'class' => 'btn btn-secondary']);
-echo html_writer::end_tag('form');
+echo $OUTPUT->render_from_template('local_learncommerce/admin_filter', [
+    'action' => $baseurl->out_omit_querystring(),
+    'search' => $search,
+    'searchlabel' => get_string('searchorders', 'local_learncommerce'),
+    'selectname' => 'status',
+    'selectlabel' => get_string('status'),
+    'options' => $options,
+]);
 
 if ($total) {
     echo html_writer::table($table);

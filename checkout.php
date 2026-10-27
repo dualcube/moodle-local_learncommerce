@@ -26,7 +26,9 @@
 // The storefront is public like the site front page; login is only required when the site forces it.
 // phpcs:ignore moodle.Files.RequireLogin.Missing
 require(__DIR__ . '/../../config.php');
-require_once($CFG->dirroot . '/user/lib.php');
+require_once($CFG->libdir . '/authlib.php');
+require_once($CFG->dirroot . '/login/lib.php');
+require_once($CFG->dirroot . '/user/editlib.php');
 
 use local_learncommerce\form\account_form;
 use local_learncommerce\local\account;
@@ -60,27 +62,21 @@ $accountformhtml = '';
 if (!$loggedin) {
     $form = new account_form($url);
 
+    // The sign-up plugin brings the buyer back here once they confirm their email,
+    // and the session cart moves into the new account when they are logged in.
+    $SESSION->wantsurl = $url->out(false);
+
     if ($data = $form->get_data()) {
-        $user = (object) [
-            'auth' => 'manual',
-            'confirmed' => 1,
-            'mnethostid' => $CFG->mnet_localhost_id,
-            'username' => account::unique_username($data->email),
-            'email' => $data->email,
-            'firstname' => $data->firstname,
-            'lastname' => $data->lastname,
-            'password' => $data->password,
-            'lang' => current_language(),
-        ];
-        $user->id = user_create_user($user, true, true);
+        $data->username = account::unique_username($data->email);
+        $user = signup_setup_new_user($data);
+        core_login_post_signup_requests($user);
 
-        complete_user_login(get_complete_user_data('id', $user->id));
-
-        // The session cart moves into the new account on the next load.
-        redirect($url);
+        // Like core sign-up: the site's sign-up plugin creates the account, sends the
+        // confirmation email and shows its own "check your email" page.
+        signup_is_enabled()->user_signup($user, true);
+        redirect(get_login_url());
     }
 
-    $SESSION->wantsurl = $url->out(false);
     $accountformhtml = $form->render();
 }
 

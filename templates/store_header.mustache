@@ -60,7 +60,8 @@
         <a class="lc-bar-link {{#iscart}}active{{/iscart}}" href="{{carturl}}" {{#iscart}}aria-current="page"{{/iscart}}>
             {{#pix}} cart, local_learncommerce {{/pix}}
             <span>{{#str}} cart, local_learncommerce {{/str}}</span>
-            <span class="lc-count" aria-label="{{#str}} cartcount, local_learncommerce, {{cartcount}} {{/str}}">{{cartcount}}</span>
+            <span class="lc-count" aria-hidden="true">{{cartcount}}</span>
+            <span class="visually-hidden sr-only">{{#str}} cartcount, local_learncommerce, {{cartcount}} {{/str}}</span>
         </a>
     </div>
 </nav>

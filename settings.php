@@ -158,7 +158,7 @@ if ($ADMIN->fulltree) {
         'local_learncommerce/guestcheckout',
         get_string('guestcheckout', 'local_learncommerce'),
         get_string('guestcheckout_desc', 'local_learncommerce'),
-        1
+        0
     ));
 
     $settings->add(new admin_setting_configcheckbox(

@@ -169,7 +169,11 @@ class catalogue {
                 : '',
             'summary' => shorten_text(trim(html_to_text($summary, 0, false)), 140),
             'cover' => self::export_cover($course, $name),
-            'teachers' => implode(', ', self::get_teacher_names($course)),
+            // Course contacts: teachers, by default.
+            'teachers' => implode(', ', array_unique(array_column(
+                (new \core_course_list_element($course))->get_course_contacts(),
+                'username'
+            ))),
             'pricing' => product::export_price($product),
             'incart' => !empty($state['incart']),
             'inwishlist' => !empty($state['inwishlist']),
@@ -248,23 +252,6 @@ class catalogue {
     }
 
     /**
-     * Names of the course contacts (teachers, by default) shown in the catalogue.
-     *
-     * @param \stdClass $course
-     * @return string[]
-     */
-    public static function get_teacher_names(\stdClass $course): array {
-        $element = new \core_course_list_element($course);
-        $names = [];
-
-        foreach ($element->get_course_contacts() as $contact) {
-            $names[] = $contact['username'];
-        }
-
-        return array_values(array_unique($names));
-    }
-
-    /**
      * Course contacts with their role and profile picture, for the product page.
      *
      * @param \stdClass $course
@@ -285,6 +272,8 @@ class catalogue {
             }
 
             $seen[$user->id] = true;
+            // Course contacts carry only name fields; the picture needs the full record.
+            $user = \core_user::get_user($user->id) ?: $user;
             $instructors[] = [
                 'name' => $contact['username'],
                 'role' => $contact['rolename'],

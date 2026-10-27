@@ -256,6 +256,29 @@ class notifier {
         $message->contexturlname = $urlname;
         $message->courseid = SITEID;
 
-        message_send($message);
+        try {
+            message_send($message);
+        } catch (\moodle_exception $e) {
+            // A mail server failure must not undo or interrupt the order that triggered the message.
+            debugging("Notification {$provider} to user {$userto->id} not sent: " . $e->getMessage(), DEBUG_DEVELOPER);
+        }
+    }
+
+    /**
+     * Commit a transaction that may have queued messages, such as course welcome emails
+     * sent on enrolment. Moodle sends those straight after the commit, so the data is
+     * already saved when one fails; that failure is logged instead of thrown.
+     *
+     * @param \moodle_transaction $transaction
+     * @throws \dml_exception When the commit itself fails.
+     */
+    public static function commit(\moodle_transaction $transaction): void {
+        try {
+            $transaction->allow_commit();
+        } catch (\dml_exception $e) {
+            throw $e;
+        } catch (\moodle_exception $e) {
+            debugging('Queued message not sent: ' . $e->getMessage(), DEBUG_DEVELOPER);
+        }
     }
 }

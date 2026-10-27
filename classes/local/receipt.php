@@ -46,9 +46,7 @@ class receipt {
      * @return \pdf
      */
     public static function create_pdf(\stdClass $order): \pdf {
-        global $CFG, $OUTPUT;
-
-        require_once($CFG->libdir . '/pdflib.php');
+        global $OUTPUT;
 
         $buyer = $order->userid ? \core_user::get_user($order->userid) : null;
         $data = order_manager::export_order($order);
@@ -59,7 +57,7 @@ class receipt {
         $data['buyeremail'] = $buyer ? $buyer->email : '';
         $data['accent'] = store::get_accent_color();
 
-        $pdf = new \pdf();
+        $pdf = new receipt_pdf();
         $pdf->SetCreator(store::get_name());
         $pdf->SetAuthor(store::get_name());
         $pdf->SetTitle(get_string('receipt', 'local_learncommerce') . ' ' . $data['reference']);
