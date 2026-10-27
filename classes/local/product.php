@@ -154,12 +154,66 @@ class product {
      *
      * @param \stdClass $product
      * @param int|null $now
+     * @param string|null $currency Defaults to the buyer's currency.
      * @return float
      */
-    public static function get_price(\stdClass $product, ?int $now = null): float {
-        $price = self::is_on_sale($product, $now) ? (float) $product->saleprice : (float) $product->price;
+    public static function get_price(\stdClass $product, ?int $now = null, ?string $currency = null): float {
+        return self::resolve_price($product, $now, $currency)['price'];
+    }
 
-        return store::round($price);
+    /**
+     * What the current buyer pays, and the regular price it compares with, in a currency.
+     *
+     * Add-ons can change both through the product_price hook. A price in a currency other
+     * than the store's that no add-on could work out is converted from the store price.
+     *
+     * @param \stdClass $product
+     * @param int|null $now
+     * @param string|null $currency Defaults to the buyer's currency.
+     * @return array{price: float, regularprice: float, currency: string}
+     */
+    public static function resolve_price(\stdClass $product, ?int $now = null, ?string $currency = null): array {
+        global $USER;
+
+        $now = $now ?? time();
+        $storecurrency = store::get_currency();
+        $currency = $currency ?? store::get_active_currency();
+        $price = self::is_on_sale($product, $now) ? (float) $product->saleprice : (float) $product->price;
+        $regularprice = (float) $product->price;
+        $instore = $currency === $storecurrency;
+
+        $hook = new \local_learncommerce\hook\product_price(
+            $product,
+            $currency,
+            (isloggedin() && !isguestuser()) ? (int) $USER->id : 0,
+            $now,
+            $instore ? $price : null,
+            $instore ? $regularprice : null
+        );
+        \core\di::get(\core\hook\manager::class)->dispatch($hook);
+
+        $price = $hook->get_price() ?? store::convert($price, $storecurrency, $currency);
+        $regularprice = $hook->get_regular_price() ?? store::convert($regularprice, $storecurrency, $currency);
+
+        return [
+            'price' => store::round($price, $currency),
+            'regularprice' => store::round(max($price, $regularprice), $currency),
+            'currency' => $currency,
+        ];
+    }
+
+    /**
+     * Why the user can't buy the course right now, or '' when they can.
+     *
+     * @param int $courseid
+     * @param int $userid 0 for a visitor.
+     * @return string
+     */
+    public static function check_purchase(int $courseid, int $userid): string {
+        $hook = new \local_learncommerce\hook\purchase_check($courseid, $userid);
+        \core\di::get(\core\hook\manager::class)->dispatch($hook);
+
+        return $hook->get_reason();
     }
 
     /**
@@ -185,16 +239,18 @@ class product {
      * @return array
      */
     public static function export_price(\stdClass $product): array {
-        $onsale = self::is_on_sale($product);
-        $amount = self::get_price($product);
+        $resolved = self::resolve_price($product);
+        $amount = $resolved['price'];
+        $onsale = $amount < $resolved['regularprice'];
 
         return [
             'amount' => $amount,
+            'currency' => $resolved['currency'],
             'isfree' => $amount <= 0,
             'onsale' => $onsale,
-            'price' => $amount <= 0 ? get_string('free', 'local_learncommerce') : store::format_price($amount),
-            'regularprice' => $onsale ? store::format_price((float) $product->price) : '',
-            'saleends' => ($onsale && $product->saleend)
+            'price' => $amount <= 0 ? get_string('free', 'local_learncommerce') : store::format_price($amount, $resolved['currency']),
+            'regularprice' => $onsale ? store::format_price($resolved['regularprice'], $resolved['currency']) : '',
+            'saleends' => ($onsale && self::is_on_sale($product) && $product->saleend)
                 ? userdate($product->saleend, get_string('strftimedatefullshort', 'langconfig'))
                 : '',
             'access' => self::describe_access((int) $product->durationdays),

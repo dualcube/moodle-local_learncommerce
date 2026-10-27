@@ -154,7 +154,8 @@ class coupon {
         if ($coupon->discounttype === self::TYPE_PERCENT) {
             $amount = format_float((float) $coupon->amount, -1);
         } else {
-            $amount = store::format_price((float) $coupon->amount, $currency);
+            $currency = $currency ?? store::get_currency();
+            $amount = store::format_price(store::convert((float) $coupon->amount, store::get_currency(), $currency), $currency);
         }
 
         return get_string('couponoff_' . $coupon->discounttype, 'local_learncommerce', $amount);

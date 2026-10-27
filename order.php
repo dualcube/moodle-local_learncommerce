@@ -55,7 +55,7 @@ if ($isowner && optional_param('cancelorder', 0, PARAM_BOOL)) {
 }
 
 $data = order_manager::export_order($order);
-$canpay = $isowner && $order->status === order_manager::STATUS_PENDING && store::has_online_payments();
+$canpay = $isowner && $order->status === order_manager::STATUS_PENDING && store::has_online_payments($order->currency);
 
 if ($canpay) {
     // The core_payment modal reads its settings from the button's data attributes.
@@ -87,6 +87,8 @@ $context = storefront::base_context('purchases') + [
     'canmanage' => $canmanage,
     'adminurl' => (new moodle_url('/local/learncommerce/admin/order.php', ['id' => $order->id]))->out(false),
     'shopurl' => (new moodle_url('/local/learncommerce/index.php'))->out(false),
+    'actionsextrahtml' => storefront::extra_html('order', 'actions', ['order' => $order]),
+    'mainextrahtml' => storefront::extra_html('order', 'main', ['order' => $order]),
 ];
 
 echo $OUTPUT->header();

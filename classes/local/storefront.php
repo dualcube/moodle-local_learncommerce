@@ -81,4 +81,19 @@ class storefront {
             'wishlisturl' => (new moodle_url('/local/learncommerce/wishlist.php'))->out(false),
         ];
     }
+
+    /**
+     * Extra HTML that add-ons put in a slot of a storefront page.
+     *
+     * @param string $page See \local_learncommerce\hook\storefront_html.
+     * @param string $slot
+     * @param array $params
+     * @return string
+     */
+    public static function extra_html(string $page, string $slot, array $params = []): string {
+        $hook = new \local_learncommerce\hook\storefront_html($page, $slot, $params);
+        \core\di::get(\core\hook\manager::class)->dispatch($hook);
+
+        return $hook->get_html();
+    }
 }

@@ -46,6 +46,13 @@ class provider implements
     \core_privacy\local\metadata\provider,
     \core_privacy\local\request\core_userlist_provider,
     \core_privacy\local\request\plugin\provider {
+    /** @var string[] Tables whose usermodified column records who last changed a row, keyed by export folder string. */
+    protected const MODIFIER_TABLES = [
+        'orders' => 'local_learncommerce_orders',
+        'products' => 'local_learncommerce_product',
+        'coupons' => 'local_learncommerce_coupon',
+    ];
+
     /**
      * Returns meta data about this plugin.
      *
@@ -62,6 +69,8 @@ class provider implements
             'couponcode' => 'privacy:metadata:orders:couponcode',
             'timecreated' => 'privacy:metadata:orders:timecreated',
             'timepaid' => 'privacy:metadata:orders:timepaid',
+            'notes' => 'privacy:metadata:orders:notes',
+            'usermodified' => 'privacy:metadata:orders:usermodified',
         ], 'privacy:metadata:orders');
 
         $collection->add_database_table('local_learncommerce_item', [
@@ -82,6 +91,14 @@ class provider implements
             'courseid' => 'privacy:metadata:wishlist:courseid',
             'timecreated' => 'privacy:metadata:wishlist:timecreated',
         ], 'privacy:metadata:wishlist');
+
+        $collection->add_database_table('local_learncommerce_product', [
+            'usermodified' => 'privacy:metadata:product:usermodified',
+        ], 'privacy:metadata:product');
+
+        $collection->add_database_table('local_learncommerce_coupon', [
+            'usermodified' => 'privacy:metadata:coupon:usermodified',
+        ], 'privacy:metadata:coupon');
 
         $collection->add_subsystem_link('core_payment', [], 'privacy:metadata:core_payment');
         $collection->add_subsystem_link('core_message', [], 'privacy:metadata:core_message');
@@ -118,6 +135,10 @@ class provider implements
         foreach (['local_learncommerce_orders', 'local_learncommerce_cart', 'local_learncommerce_wishlist'] as $table) {
             $userlist->add_from_sql('userid', "SELECT userid FROM {{$table}} WHERE userid > 0", []);
         }
+
+        foreach (self::MODIFIER_TABLES as $table) {
+            $userlist->add_from_sql('usermodified', "SELECT usermodified FROM {{$table}} WHERE usermodified > 0", []);
+        }
     }
 
     /**
@@ -144,6 +165,7 @@ class provider implements
         }
 
         self::export_course_lists($userid, $context, $component);
+        self::export_modified_records($userid, $context, $component);
     }
 
     /**
@@ -179,6 +201,7 @@ class provider implements
                 'tax' => $order->tax,
                 'total' => $order->total,
                 'couponcode' => $order->couponcode,
+                'notes' => $order->notes ?? '',
                 'timecreated' => transform::datetime($order->timecreated),
                 'timepaid' => $order->timepaid ? transform::datetime($order->timepaid) : '',
                 'items' => $items,
@@ -228,6 +251,38 @@ class provider implements
     }
 
     /**
+     * Export the orders, products and coupons the user was the last to change.
+     *
+     * @param int $userid
+     * @param context_system $context
+     * @param string $component Translated plugin name, the top of the export path.
+     */
+    protected static function export_modified_records(int $userid, context_system $context, string $component): void {
+        global $DB;
+
+        foreach (self::MODIFIER_TABLES as $name => $table) {
+            $records = $DB->get_records($table, ['usermodified' => $userid], 'id', 'id, timemodified');
+
+            if (!$records) {
+                continue;
+            }
+
+            $rows = [];
+
+            foreach ($records as $record) {
+                $rows[] = ['id' => $record->id, 'timemodified' => transform::datetime($record->timemodified)];
+            }
+
+            $path = [
+                $component,
+                get_string('privacy:modifiedrecords', 'local_learncommerce'),
+                get_string($name, 'local_learncommerce'),
+            ];
+            writer::with_context($context)->export_data($path, (object) ['records' => $rows]);
+        }
+    }
+
+    /**
      * Delete all user data which matches the specified context.
      *
      * @param \context $context A user context.
@@ -241,7 +296,12 @@ class provider implements
 
         $DB->delete_records('local_learncommerce_cart');
         $DB->delete_records('local_learncommerce_wishlist');
+        $DB->set_field_select('local_learncommerce_orders', 'notes', null, 'userid > 0');
         $DB->set_field_select('local_learncommerce_orders', 'userid', 0, 'userid > 0');
+
+        foreach (self::MODIFIER_TABLES as $table) {
+            $DB->set_field_select($table, 'usermodified', 0, 'usermodified > 0');
+        }
     }
 
     /**
@@ -271,7 +331,8 @@ class provider implements
     }
 
     /**
-     * Remove one user's cart and wishlist, and unlink their orders.
+     * Remove one user's cart and wishlist, unlink their orders and clear the orders'
+     * notes (which may name them), and forget them as the last editor of any record.
      *
      * @param int $userid
      */
@@ -280,7 +341,12 @@ class provider implements
 
         $DB->delete_records('local_learncommerce_cart', ['userid' => $userid]);
         $DB->delete_records('local_learncommerce_wishlist', ['userid' => $userid]);
+        $DB->set_field('local_learncommerce_orders', 'notes', null, ['userid' => $userid]);
         $DB->set_field('local_learncommerce_orders', 'userid', 0, ['userid' => $userid]);
+
+        foreach (self::MODIFIER_TABLES as $table) {
+            $DB->set_field($table, 'usermodified', 0, ['usermodified' => $userid]);
+        }
     }
 
     /**
@@ -292,9 +358,19 @@ class provider implements
     protected static function user_has_data(int $userid): bool {
         global $DB;
 
-        return $DB->record_exists('local_learncommerce_orders', ['userid' => $userid])
-            || $DB->record_exists('local_learncommerce_cart', ['userid' => $userid])
-            || $DB->record_exists('local_learncommerce_wishlist', ['userid' => $userid]);
+        foreach (['local_learncommerce_orders', 'local_learncommerce_cart', 'local_learncommerce_wishlist'] as $table) {
+            if ($DB->record_exists($table, ['userid' => $userid])) {
+                return true;
+            }
+        }
+
+        foreach (self::MODIFIER_TABLES as $table) {
+            if ($DB->record_exists($table, ['usermodified' => $userid])) {
+                return true;
+            }
+        }
+
+        return false;
     }
 
     /**

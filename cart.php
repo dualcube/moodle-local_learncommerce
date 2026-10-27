@@ -114,6 +114,8 @@ $context = storefront::base_context('cart', $cart) + cart_view::export($summary,
     'shopurl' => (new moodle_url('/local/learncommerce/index.php'))->out(false),
     'removable' => true,
     'showcoupon' => true,
+    'mainextrahtml' => storefront::extra_html('cart', 'main'),
+    'summaryextrahtml' => storefront::extra_html('cart', 'summary'),
 ];
 
 echo $OUTPUT->render_from_template('local_learncommerce/cart', $context);

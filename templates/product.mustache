@@ -104,6 +104,10 @@
                     {{/enrolled}}
 
                     {{^enrolled}}
+                    {{#blockedreason}}
+                    <p class="lc-note warn">{{blockedreason}}</p>
+                    {{/blockedreason}}
+                    {{^blockedreason}}
                     {{#incart}}
                     <a class="lc-btn lc-btn-primary lc-btn-block" href="{{carturl}}">{{#str}} viewcart, local_learncommerce {{/str}}</a>
                     {{/incart}}
@@ -139,7 +143,10 @@
                         {{/loggedin}}
                     </div>
                     {{/incart}}
+                    {{/blockedreason}}
                     {{/enrolled}}
+
+                    {{{buyextrahtml}}}
 
                     <p class="lc-buy-h">{{#str}} thiscourseincludes, local_learncommerce {{/str}}</p>
                     <ul class="lc-includes">
@@ -200,6 +207,8 @@
                 {{/instructors}}
             </section>
             {{/hasinstructors}}
+
+            {{{mainextrahtml}}}
         </div>
     </div>
     {{/course}}

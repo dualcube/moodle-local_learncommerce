@@ -80,6 +80,8 @@
                     <button type="submit" class="lc-btn lc-btn-primary">{{#str}} completeenrolment, local_learncommerce {{/str}}</button>
                     {{/isfree}}
 
+                    {{{paymentextrahtml}}}
+
                     {{#hasmethods}}
                     <fieldset class="lc-methods">
                         <legend class="lc-h2">{{#str}} paymentmethod, local_learncommerce {{/str}}</legend>
@@ -108,6 +110,7 @@
             <h3 class="lc-h2">{{#str}} ordersummary, local_learncommerce {{/str}}</h3>
             {{> local_learncommerce/cart_lines }}
             {{> local_learncommerce/order_summary }}
+            {{{summaryextrahtml}}}
             <a class="lc-btn lc-btn-link" href="{{carturl}}">{{#str}} editcart, local_learncommerce {{/str}}</a>
         </aside>
     </div>

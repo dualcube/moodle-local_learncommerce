@@ -80,40 +80,86 @@ class store {
     }
 
     /**
+     * The currency the current buyer shops in: the store currency, unless an add-on
+     * lets buyers choose another one.
+     *
+     * @return string
+     */
+    public static function get_active_currency(): string {
+        $hook = new \local_learncommerce\hook\active_currency(self::get_currency(), self::get_currency());
+        \core\di::get(\core\hook\manager::class)->dispatch($hook);
+
+        return $hook->get_currency();
+    }
+
+    /**
+     * Convert an amount between currencies. Without an add-on that knows exchange
+     * rates, amounts are left unchanged.
+     *
+     * @param float $amount
+     * @param string $from
+     * @param string $to
+     * @return float
+     */
+    public static function convert(float $amount, string $from, string $to): float {
+        if ($from === $to || $amount == 0) {
+            return $amount;
+        }
+
+        $hook = new \local_learncommerce\hook\currency_conversion($amount, $from, $to);
+        \core\di::get(\core\hook\manager::class)->dispatch($hook);
+
+        return $hook->get_result() ?? $amount;
+    }
+
+    /**
      * Core payment account that online payments are paid into, or 0 when none is chosen.
      *
+     * @param string|null $currency Payments in this currency; defaults to the store currency.
      * @return int
      */
-    public static function get_payment_account_id(): int {
-        return (int) self::config('paymentaccount', 0);
+    public static function get_payment_account_id(?string $currency = null): int {
+        $accountid = (int) self::config('paymentaccount', 0);
+        $currency = $currency ?? self::get_currency();
+
+        if ($currency === self::get_currency()) {
+            return $accountid;
+        }
+
+        $hook = new \local_learncommerce\hook\payment_account($currency, $accountid);
+        \core\di::get(\core\hook\manager::class)->dispatch($hook);
+
+        return $hook->get_accountid();
     }
 
     /**
      * Whether buyers can pay online: an enabled payment account with at least one
-     * enabled gateway that accepts the store currency.
+     * enabled gateway that accepts the currency.
      *
+     * @param string|null $currency Defaults to the buyer's currency.
      * @return bool
      */
-    public static function has_online_payments(): bool {
-        return !empty(self::get_online_gateways());
+    public static function has_online_payments(?string $currency = null): bool {
+        return !empty(self::get_online_gateways($currency));
     }
 
     /**
-     * Gateways of the store's payment account that can take the store currency.
+     * Gateways of the payment account for a currency that can take that currency.
      *
+     * @param string|null $currency Defaults to the buyer's currency.
      * @return string[] Gateway plugin names, e.g. ['paypal'].
      */
-    public static function get_online_gateways(): array {
+    public static function get_online_gateways(?string $currency = null): array {
         global $DB;
 
-        $accountid = self::get_payment_account_id();
+        $currency = $currency ?? self::get_active_currency();
+        $accountid = self::get_payment_account_id($currency);
 
         if (!$accountid || !$DB->record_exists('payment_accounts', ['id' => $accountid, 'enabled' => 1, 'archived' => 0])) {
             return [];
         }
 
         $account = new \core_payment\account($accountid);
-        $currency = self::get_currency();
         $gateways = [];
 
         foreach ($account->get_gateways() as $plugin => $gateway) {
@@ -164,6 +210,25 @@ class store {
             'inclusive' => $enabled && (bool) self::config('taxinclusive', 0),
             'label' => $label !== '' ? $label : get_string('tax', 'local_learncommerce'),
         ];
+    }
+
+    /**
+     * The tax rule for a buyer: the store-wide rule, unless an add-on picks one by
+     * where the buyer is.
+     *
+     * @param int $userid Buyer, 0 for a visitor.
+     * @param string|null $currency Defaults to the buyer's currency.
+     * @return array{enabled: bool, rate: float, inclusive: bool, label: string}
+     */
+    public static function get_tax_settings_for(int $userid, ?string $currency = null): array {
+        $hook = new \local_learncommerce\hook\tax_settings(
+            self::get_tax_settings(),
+            $userid,
+            $currency ?? self::get_active_currency()
+        );
+        \core\di::get(\core\hook\manager::class)->dispatch($hook);
+
+        return $hook->get_tax();
     }
 
     /**

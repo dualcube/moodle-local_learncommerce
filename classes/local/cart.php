@@ -130,6 +130,12 @@ class cart {
             throw new moodle_exception('erroralreadyenrolled', 'local_learncommerce');
         }
 
+        $reason = product::check_purchase($courseid, $this->userid);
+
+        if ($reason !== '') {
+            throw new moodle_exception('errorcannotbuy', 'local_learncommerce', '', $reason);
+        }
+
         if ($this->contains($courseid)) {
             return;
         }
@@ -235,27 +241,33 @@ class cart {
      * Courses that stopped being for sale, or that the user gained access to in the
      * meantime, are taken out of the cart here and listed in 'removed'.
      *
-     * @return array{lines: array, totals: array, coupon: ?\stdClass, couponerror: string, removed: string[]}
+     * @return array{lines: array, totals: array, coupon: ?\stdClass, couponerror: string, removed: string[],
+     *               currency: string, tax: array}
      */
     public function get_summary(): array {
-        [$lines, $removed] = $this->get_lines();
+        $currency = store::get_active_currency();
+        [$lines, $removed] = $this->get_lines($currency);
         [$coupon, $couponerror] = $this->resolve_coupon($lines);
+        $tax = store::get_tax_settings_for($this->userid, $currency);
 
         return [
             'lines' => $lines,
-            'totals' => pricing::calculate($lines, $coupon, store::get_tax_settings(), store::get_currency()),
+            'totals' => pricing::calculate($lines, $coupon, $tax, $currency),
             'coupon' => $coupon,
             'couponerror' => $couponerror,
             'removed' => $removed,
+            'currency' => $currency,
+            'tax' => $tax,
         ];
     }
 
     /**
      * The cart's purchasable lines. Courses that can no longer be bought are taken out.
      *
+     * @param string $currency
      * @return array{0: array[], 1: string[]} The lines, and the names of the courses removed.
      */
-    protected function get_lines(): array {
+    protected function get_lines(string $currency): array {
         global $DB;
 
         $courseids = $this->get_courseids();
@@ -269,8 +281,9 @@ class cart {
             $product = $products[$courseid] ?? null;
             $course = $courses[$courseid] ?? null;
             $owned = $this->userid && enrolment::is_enrolled($courseid, $this->userid);
+            $blocked = $course && product::check_purchase($courseid, $this->userid) !== '';
 
-            if (!$course || !product::is_available($product) || $owned) {
+            if (!$course || !product::is_available($product) || $owned || $blocked) {
                 if ($course) {
                     $removed[] = format_string($course->fullname);
                 }
@@ -278,17 +291,22 @@ class cart {
                 continue;
             }
 
+            $price = product::resolve_price($product, null, $currency);
+
             $lines[] = [
                 'courseid' => $courseid,
                 'productid' => (int) $product->id,
                 'coursename' => format_string($course->fullname, true, ['context' => \core\context\course::instance($courseid)]),
-                'price' => product::get_price($product),
-                'regularprice' => (float) $product->price,
+                'price' => $price['price'],
+                'regularprice' => $price['regularprice'],
                 'durationdays' => (int) $product->durationdays,
             ];
         }
 
-        return [$lines, $removed];
+        $hook = new \local_learncommerce\hook\cart_lines($lines, $this->userid, $currency);
+        \core\di::get(\core\hook\manager::class)->dispatch($hook);
+
+        return [$hook->get_lines(), $removed];
     }
 
     /**

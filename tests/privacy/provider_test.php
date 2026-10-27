@@ -86,13 +86,26 @@ final class provider_test extends provider_testcase {
         $writer = writer::with_context(context_system::instance());
         $this->assertTrue($writer->has_any_data());
 
+        $this->assertNotEmpty($writer->get_data([
+            get_string('pluginname', 'local_learncommerce'),
+            get_string('privacy:modifiedrecords', 'local_learncommerce'),
+            get_string('orders', 'local_learncommerce'),
+        ]));
+
+        $DB->set_field('local_learncommerce_orders', 'notes', 'Refund for ' . fullname($user), ['userid' => $user->id]);
+
         provider::delete_data_for_user($approved);
 
         $this->assertFalse($DB->record_exists('local_learncommerce_cart', ['userid' => $user->id]));
         $this->assertFalse($DB->record_exists('local_learncommerce_wishlist', ['userid' => $user->id]));
         $this->assertFalse($DB->record_exists('local_learncommerce_orders', ['userid' => $user->id]));
-        // The order itself stays for the store's accounting, just without a buyer.
+        // The order itself stays for the store's accounting, just without a buyer or notes about them.
         $this->assertEquals(1, $DB->count_records('local_learncommerce_orders', ['userid' => 0]));
+        $this->assertEquals(0, $DB->count_records_select('local_learncommerce_orders', 'userid = 0 AND notes IS NOT NULL'));
+        // Nothing records the user as its last editor any more.
+        foreach (['local_learncommerce_orders', 'local_learncommerce_product', 'local_learncommerce_coupon'] as $table) {
+            $this->assertFalse($DB->record_exists($table, ['usermodified' => $user->id]));
+        }
         // The other buyer is untouched.
         $this->assertTrue($DB->record_exists('local_learncommerce_orders', ['userid' => $other->id]));
     }
@@ -118,5 +131,6 @@ final class provider_test extends provider_testcase {
 
         $this->assertEquals(0, $DB->count_records('local_learncommerce_cart'));
         $this->assertEquals(0, $DB->count_records_select('local_learncommerce_orders', 'userid > 0'));
+        $this->assertEquals(0, $DB->count_records_select('local_learncommerce_orders', 'usermodified > 0'));
     }
 }

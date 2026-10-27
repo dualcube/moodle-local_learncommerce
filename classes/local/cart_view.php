@@ -42,7 +42,7 @@ class cart_view {
         global $DB;
 
         $totals = $summary['totals'];
-        $currency = store::get_currency();
+        $currency = $summary['currency'];
         $courseids = array_column($totals['lines'], 'courseid');
         $courses = $courseids ? $DB->get_records_list('course', 'id', $courseids) : [];
 
@@ -67,7 +67,7 @@ class cart_view {
             ];
         }
 
-        $tax = store::get_tax_settings();
+        $tax = $summary['tax'];
 
         return [
             'lines' => $lines,

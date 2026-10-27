@@ -45,7 +45,7 @@ class pricing {
      * @param array $lines Each an array with at least 'courseid' (int) and 'price' (float).
      *                     Any other keys are passed through unchanged.
      * @param \stdClass|null $coupon A coupon record that already passed coupon::validate(), or null.
-     * @param array $tax As returned by store::get_tax_settings().
+     * @param array $tax As returned by store::get_tax_settings_for().
      * @param string $currency Used for rounding to the currency's minor unit.
      * @return array{lines: array, subtotal: float, discount: float, tax: float, total: float,
      *               taxrate: float, taxinclusive: bool}
@@ -91,7 +91,7 @@ class pricing {
      * Tax on the discounted amount, and the total the buyer pays.
      *
      * @param float $taxable Subtotal after discounts.
-     * @param array $tax As returned by store::get_tax_settings().
+     * @param array $tax As returned by store::get_tax_settings_for().
      * @param string $currency
      * @return array{tax: float, total: float, taxrate: float, taxinclusive: bool}
      */
@@ -144,7 +144,9 @@ class pricing {
             $eligibletotal += $lines[$key]['price'];
         }
 
-        $remaining = store::round(min(max(0.0, (float) $coupon->amount), $eligibletotal), $currency);
+        // Fixed amounts are set in the store currency.
+        $amount = store::convert(max(0.0, (float) $coupon->amount), store::get_currency(), $currency);
+        $remaining = store::round(min($amount, $eligibletotal), $currency);
         $last = end($eligible);
 
         // Proportional split; the last line takes whatever rounding left over.
@@ -152,7 +154,7 @@ class pricing {
             if ($key === $last) {
                 $share = $remaining;
             } else {
-                $share = store::round((float) $coupon->amount * $lines[$key]['price'] / $eligibletotal, $currency);
+                $share = store::round($amount * $lines[$key]['price'] / $eligibletotal, $currency);
                 $share = min($share, $remaining);
             }
 

@@ -201,6 +201,13 @@ class order_manager {
             return;
         }
 
+        $hook = new \local_learncommerce\hook\before_access_granted($order, $item);
+        \core\di::get(\core\hook\manager::class)->dispatch($hook);
+
+        if ($hook->is_skipped()) {
+            return;
+        }
+
         $access = enrolment::enrol((int) $item->courseid, (int) $order->userid, (int) $item->durationdays);
 
         $DB->update_record(self::ITEM_TABLE, (object) [

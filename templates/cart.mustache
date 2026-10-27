@@ -51,12 +51,16 @@
 
     {{#haslines}}
     <div class="lc-checkout">
-        <section class="lc-panel">
-            {{> local_learncommerce/cart_lines }}
+        <section class="lc-stack">
+            <div class="lc-panel">
+                {{> local_learncommerce/cart_lines }}
+            </div>
+            {{{mainextrahtml}}}
         </section>
         <aside class="lc-panel lc-stack">
             <h3 class="lc-h2">{{#str}} ordersummary, local_learncommerce {{/str}}</h3>
             {{> local_learncommerce/order_summary }}
+            {{{summaryextrahtml}}}
             <a class="lc-btn lc-btn-primary lc-btn-block" href="{{checkouturl}}">{{#str}} proceedtocheckout, local_learncommerce {{/str}}</a>
             <a class="lc-btn lc-btn-link" href="{{shopurl}}">{{#str}} continueshopping, local_learncommerce {{/str}}</a>
         </aside>

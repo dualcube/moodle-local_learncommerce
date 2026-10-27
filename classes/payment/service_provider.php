@@ -51,17 +51,22 @@ class service_provider implements \core_payment\local\callback\service_provider 
             throw new \moodle_exception('errororder', 'local_learncommerce');
         }
 
-        return new payable((float) $order->total, $order->currency, store::get_payment_account_id());
+        return new payable((float) $order->total, $order->currency, store::get_payment_account_id($order->currency));
     }
 
     /**
      * Where the buyer lands after paying: the order page, which shows what they bought.
+     * An unknown payment area falls back to the buyer's purchases.
      *
      * @param string $paymentarea Payment area
      * @param int $itemid Order id
      * @return \moodle_url
      */
     public static function get_success_url(string $paymentarea, int $itemid): \moodle_url {
+        if ($paymentarea !== store::PAYMENT_AREA) {
+            return new \moodle_url('/local/learncommerce/purchases.php');
+        }
+
         return new \moodle_url('/local/learncommerce/order.php', ['id' => $itemid, 'paid' => 1]);
     }
 

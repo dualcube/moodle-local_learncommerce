@@ -351,7 +351,7 @@ class catalogue {
      * @param \section_info $section
      * @return bool
      */
-    protected static function is_listed_section(\section_info $section): bool {
+    protected static function is_listed_section($section): bool {
         if (!$section->visible) {
             return false;
         }
@@ -364,9 +364,9 @@ class catalogue {
      *
      * @param \course_modinfo $modinfo
      * @param \section_info $section
-     * @return \cm_info[]
+     * @return array Of \cm_info.
      */
-    protected static function get_listed_cms(\course_modinfo $modinfo, \section_info $section): array {
+    protected static function get_listed_cms($modinfo, $section): array {
         $cms = [];
 
         foreach ($modinfo->sections[$section->section] ?? [] as $cmid) {

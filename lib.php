@@ -52,6 +52,9 @@ function local_learncommerce_get_fontawesome_icon_map() {
  * @return bool false if the file was not found.
  */
 function local_learncommerce_pluginfile($course, $cm, $context, $filearea, $args, $forcedownload, array $options = []) {
+    // The logo lives in the system context, so the course and module core passes are not needed.
+    unset($course, $cm);
+
     if ($context->contextlevel != CONTEXT_SYSTEM || $filearea !== 'storelogo') {
         return false;
     }

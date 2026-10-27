@@ -60,6 +60,7 @@ $context = storefront::base_context('purchases', $cart) + [
     'iswishlist' => $tab === 'wishlist',
     'returnurl' => $url->out_as_local_url(false),
     'shopurl' => (new moodle_url('/local/learncommerce/index.php'))->out(false),
+    'mainextrahtml' => storefront::extra_html('purchases', 'main', ['tab' => $tab]),
 ];
 
 foreach (['courses', 'orders', 'wishlist'] as $tabname) {

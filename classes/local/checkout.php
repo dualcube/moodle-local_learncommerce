@@ -59,7 +59,7 @@ class checkout {
         }
 
         $totals = $summary['totals'];
-        $method = self::resolve_method($method, (float) $totals['total']);
+        $method = self::resolve_method($method, (float) $totals['total'], $summary['currency']);
 
         $now = time();
         $transaction = $DB->start_delegated_transaction();
@@ -68,7 +68,7 @@ class checkout {
             'userid' => $userid,
             'status' => $method === order_manager::METHOD_OFFLINE ? order_manager::STATUS_ONHOLD : order_manager::STATUS_PENDING,
             'paymentmethod' => $method,
-            'currency' => store::get_currency(),
+            'currency' => $summary['currency'],
             'subtotal' => $totals['subtotal'],
             'discount' => $totals['discount'],
             'tax' => $totals['tax'],
@@ -127,16 +127,17 @@ class checkout {
      *
      * @param string $method One of the order_manager::METHOD_ constants.
      * @param float $total Order total.
+     * @param string $currency Order currency.
      * @return string
      * @throws moodle_exception When the method isn't available.
      */
-    protected static function resolve_method(string $method, float $total): string {
+    protected static function resolve_method(string $method, float $total, string $currency): string {
         if ($total <= 0) {
             return order_manager::METHOD_FREE;
         }
 
         $available = [
-            order_manager::METHOD_ONLINE => store::has_online_payments(),
+            order_manager::METHOD_ONLINE => store::has_online_payments($currency),
             order_manager::METHOD_OFFLINE => store::offline_enabled(),
         ];
 

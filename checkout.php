@@ -109,7 +109,7 @@ $isfree = $summary['totals']['total'] <= 0;
 
 $methods = [];
 
-if (!$isfree && store::has_online_payments()) {
+if (!$isfree && store::has_online_payments($summary['currency'])) {
     $methods[] = [
         'value' => order_manager::METHOD_ONLINE,
         'title' => get_string('method_online', 'local_learncommerce'),
@@ -145,6 +145,8 @@ $context = storefront::base_context('cart', $cart) + cart_view::export($summary,
     'isfree' => $isfree,
     'cannotpay' => !$isfree && !$methods,
     'showcoupon' => true,
+    'paymentextrahtml' => storefront::extra_html('checkout', 'payment'),
+    'summaryextrahtml' => storefront::extra_html('checkout', 'summary'),
 ];
 
 echo $OUTPUT->render_from_template('local_learncommerce/checkout', $context);
