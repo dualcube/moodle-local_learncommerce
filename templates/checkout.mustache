@@ -69,7 +69,7 @@
             {{/needsaccount}}
 
             {{^needsaccount}}
-            <section class="lc-panel">
+            <div class="lc-panel">
                 <form method="post" action="{{actionurl}}" class="lc-stack">
                     <input type="hidden" name="sesskey" value="{{sesskey}}">
                     <input type="hidden" name="placeorder" value="1">
@@ -102,7 +102,7 @@
                     <p class="lc-note warn">{{#str}} errornopaymentmethod, local_learncommerce {{/str}}</p>
                     {{/cannotpay}}
                 </form>
-            </section>
+            </div>
             {{/needsaccount}}
         </div>
 

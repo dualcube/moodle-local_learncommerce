@@ -105,11 +105,13 @@ class account_form extends moodleform {
         $errors += signup_validate_data($data, $files);
         $errors += core_login_validate_extend_signup_form($data);
 
-        if (!isset($errors['email']) && $DB->record_exists_select(
+        $emailtaken = $DB->record_exists_select(
             'user',
             'LOWER(email) = LOWER(:email) AND deleted = 0 AND mnethostid = :mnethostid',
             ['email' => $data['email'], 'mnethostid' => $CFG->mnet_localhost_id]
-        )) {
+        );
+
+        if (!isset($errors['email']) && $emailtaken) {
             $errors['email'] = get_string('erroremailexists', 'local_learncommerce');
         }
 
