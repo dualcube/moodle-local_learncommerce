@@ -197,7 +197,8 @@ class store {
 
         require_once($CFG->libdir . '/authlib.php');
 
-        return self::config('guestcheckout', 0) && signup_is_enabled();
+        // Older cores' signup_is_enabled() doesn't check the sign-up plugin is enabled.
+        return self::config('guestcheckout', 0) && signup_is_enabled() && is_enabled_auth($CFG->registerauth);
     }
 
     /**
