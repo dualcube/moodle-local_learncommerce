@@ -103,7 +103,7 @@ final class provider_test extends provider_testcase {
         $this->assertEquals(1, $DB->count_records('local_learncommerce_orders', ['userid' => 0]));
         $this->assertEquals(0, $DB->count_records_select('local_learncommerce_orders', 'userid = 0 AND notes IS NOT NULL'));
         // Nothing records the user as its last editor any more.
-        foreach (['local_learncommerce_orders', 'local_learncommerce_product', 'local_learncommerce_coupon'] as $table) {
+        foreach (['local_learncommerce_orders', 'local_learncommerce_product'] as $table) {
             $this->assertFalse($DB->record_exists($table, ['usermodified' => $user->id]));
         }
         // The other buyer is untouched.

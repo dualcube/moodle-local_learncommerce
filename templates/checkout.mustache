@@ -28,7 +28,7 @@
     * methods - array of {value, title, description, checked}; hasmethods.
     * isfree - nothing to pay.
     * cannotpay - something to pay but no payment method is set up.
-    * lines, totals, coupon, couponreturnurl, showcoupon - see the cart partials.
+    * lines, totals, showcoupon - see the cart partials.
 
     Example context (json):
     {
@@ -45,9 +45,7 @@
         "isfree": false,
         "cannotpay": false,
         "lines": [],
-        "showcoupon": true,
-        "coupon": null,
-        "couponreturnurl": "/local/learncommerce/checkout.php",
+        "showcoupon": false,
         "totals": {"subtotal": "$49.00", "total": "$49.00"}
     }
 }}

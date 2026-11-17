@@ -97,12 +97,12 @@ class notifier {
 
         $managers = get_users_by_capability(
             \core\context\system::instance(),
-            'local/learncommerce:manageorders',
+            'moodle/site:config',
             'u.*',
             'u.id ASC'
         );
 
-        $url = new moodle_url('/local/learncommerce/admin/order.php', ['id' => $order->id]);
+        $url = new moodle_url('/local/learncommerce_pro/admin/order.php', ['id' => $order->id]);
         $a = (object) [
             'orderref' => order_manager::reference($order),
             'buyer' => fullname($buyer),

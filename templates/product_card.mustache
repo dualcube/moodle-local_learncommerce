@@ -56,6 +56,7 @@
         {{/pricing.onsale}}{{/enrolled}}
     </div>
     {{#loggedin}}
+    {{#wishlisturl}}
     <form class="lc-card-wish" method="post" action="{{wishlisturl}}">
         <input type="hidden" name="sesskey" value="{{sesskey}}">
         <input type="hidden" name="courseid" value="{{courseid}}">
@@ -66,6 +67,7 @@
             {{^inwishlist}}{{#pix}} heart, local_learncommerce, {{#str}} addtowishlist, local_learncommerce {{/str}} {{/pix}}{{/inwishlist}}
         </button>
     </form>
+    {{/wishlisturl}}
     {{/loggedin}}
     <div class="lc-card-body">
         {{#category}}<span class="lc-eyebrow">{{category}}</span>{{/category}}

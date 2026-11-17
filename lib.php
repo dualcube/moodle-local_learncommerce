@@ -91,24 +91,3 @@ function local_learncommerce_extend_navigation_course(navigation_node $navigatio
         new pix_icon('i/payment', '')
     );
 }
-
-/**
- * Add "My purchases" to the user's own profile page.
- *
- * @param \core_user\output\myprofile\tree $tree
- * @param stdClass $user
- * @param bool $iscurrentuser
- */
-function local_learncommerce_myprofile_navigation(\core_user\output\myprofile\tree $tree, $user, $iscurrentuser) {
-    if (!$iscurrentuser || isguestuser($user)) {
-        return;
-    }
-
-    $tree->add_node(new \core_user\output\myprofile\node(
-        'miscellaneous',
-        'local_learncommerce_purchases',
-        get_string('mypurchases', 'local_learncommerce'),
-        null,
-        new moodle_url('/local/learncommerce/purchases.php')
-    ));
-}

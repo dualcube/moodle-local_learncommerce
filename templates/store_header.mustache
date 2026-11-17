@@ -53,9 +53,11 @@
             {{#str}} browsecourses, local_learncommerce {{/str}}
         </a>
         {{#loggedin}}
+        {{#haspurchases}}
         <a class="lc-bar-link {{#ispurchases}}active{{/ispurchases}}" href="{{purchasesurl}}" {{#ispurchases}}aria-current="page"{{/ispurchases}}>
             {{#str}} mypurchases, local_learncommerce {{/str}}
         </a>
+        {{/haspurchases}}
         {{/loggedin}}
         <a class="lc-bar-link {{#iscart}}active{{/iscart}}" href="{{carturl}}" {{#iscart}}aria-current="page"{{/iscart}}>
             {{#pix}} cart, local_learncommerce {{/pix}}

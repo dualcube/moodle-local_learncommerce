@@ -18,7 +18,6 @@ namespace local_learncommerce;
 
 use local_learncommerce\local\cart;
 use local_learncommerce\local\checkout;
-use local_learncommerce\local\coupon;
 use local_learncommerce\local\enrolment;
 use local_learncommerce\local\order_manager;
 use local_learncommerce\payment\service_provider;
@@ -105,24 +104,18 @@ final class order_manager_test extends \advanced_testcase {
         $this->assertEqualsWithDelta(time() + 30 * DAYSECS, $item->timeend, 10);
     }
 
-    public function test_completing_twice_does_not_count_the_coupon_twice(): void {
+    public function test_completing_twice_does_not_enrol_or_email_twice(): void {
         $course = $this->getDataGenerator()->create_course();
         $this->generator->create_product(['courseid' => $course->id, 'price' => 100]);
-        $coupon = $this->generator->create_coupon(['code' => 'HALF', 'amount' => 50]);
         [, $cart] = $this->buyer_with_cart([$course->id]);
-        $cart->set_coupon_code('half');
 
         $sink = $this->redirectMessages();
         $order = checkout::place_order($cart, order_manager::METHOD_OFFLINE);
-        $this->assertEqualsWithDelta(50.0, (float) $order->total, 0.001);
-        $this->assertSame('HALF', $order->couponcode);
+        $this->assertEqualsWithDelta(100.0, (float) $order->total, 0.001);
 
         $this->assertTrue(order_manager::complete_order($order));
         $this->assertFalse(order_manager::complete_order($order));
         $sink->close();
-
-        global $DB;
-        $this->assertEquals(1, $DB->get_field(coupon::TABLE, 'usedcount', ['id' => $coupon->id]));
     }
 
     public function test_payment_callback_delivers_only_to_the_buyer(): void {
@@ -183,29 +176,5 @@ final class order_manager_test extends \advanced_testcase {
         $this->assertSame([], $summary['lines']);
         $this->assertCount(2, $summary['removed']);
         $this->assertSame(0, $cart->count());
-    }
-
-    public function test_coupon_validation_reasons(): void {
-        $course = $this->getDataGenerator()->create_course();
-        $other = $this->getDataGenerator()->create_course();
-
-        $this->generator->create_coupon(['code' => 'OLD', 'timeend' => time() - 10]);
-        $this->generator->create_coupon(['code' => 'ONCE', 'maxuses' => 1]);
-        $this->generator->create_coupon(['code' => 'OTHER', 'courseid' => $other->id]);
-
-        global $DB;
-        $DB->set_field(coupon::TABLE, 'usedcount', 1, ['code' => 'ONCE']);
-
-        foreach (
-            ['OLD' => 'couponexpired', 'ONCE' => 'couponusedup', 'OTHER' => 'couponnotapplicable',
-                'NOPE' => 'couponnotfound'] as $code => $error
-        ) {
-            try {
-                coupon::validate($code, [$course->id]);
-                $this->fail("Coupon $code should not validate");
-            } catch (\moodle_exception $e) {
-                $this->assertSame($error, $e->errorcode);
-            }
-        }
     }
 }

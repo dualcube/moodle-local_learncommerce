@@ -75,8 +75,6 @@ class checkout {
             'total' => $totals['total'],
             'taxrate' => $totals['taxrate'],
             'taxinclusive' => $totals['taxinclusive'] ? 1 : 0,
-            'couponid' => $summary['coupon']->id ?? null,
-            'couponcode' => $summary['coupon']->code ?? null,
             'usermodified' => $userid,
             'timecreated' => $now,
             'timemodified' => $now,

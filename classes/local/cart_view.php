@@ -15,7 +15,7 @@
 // along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
 /**
- * Template data for cart lines, coupon and totals, shared by the cart and checkout pages.
+ * Template data for cart lines and totals, shared by the cart and checkout pages.
  *
  * @package    local_learncommerce
  * @author     DualCube <admin@dualcube.com>
@@ -25,20 +25,17 @@
 
 namespace local_learncommerce\local;
 
-use moodle_url;
-
 /**
- * Template data for cart lines, coupon and totals, shared by the cart and checkout pages.
+ * Template data for cart lines and totals, shared by the cart and checkout pages.
  */
 class cart_view {
     /**
      * Export a cart summary.
      *
      * @param array $summary From cart::get_summary().
-     * @param moodle_url $returnurl Page the coupon form returns to.
      * @return array
      */
-    public static function export(array $summary, moodle_url $returnurl): array {
+    public static function export(array $summary): array {
         global $DB;
 
         $totals = $summary['totals'];
@@ -73,11 +70,6 @@ class cart_view {
             'lines' => $lines,
             'haslines' => !empty($lines),
             'itemcount' => catalogue::count_label(count($lines), 'coursecount'),
-            'coupon' => $summary['coupon'] ? [
-                'code' => $summary['coupon']->code,
-                'description' => coupon::describe($summary['coupon'], $currency),
-            ] : null,
-            'couponreturnurl' => $returnurl->out_as_local_url(false),
             'totals' => [
                 'subtotal' => store::format_price($totals['subtotal'], $currency),
                 'hasdiscount' => $totals['discount'] > 0,

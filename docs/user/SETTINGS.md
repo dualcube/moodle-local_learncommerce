@@ -63,8 +63,6 @@ A subject and a body for each of: **Order placed (bank transfer)**, **Receipt (o
 |---|---|---|
 | `local/learncommerce:manageproducts` | Products, product forms, Import | Manager |
 | `local/learncommerce:manageorders` | Orders and order actions; the "awaiting approval" notification | Manager |
-| `local/learncommerce:managecoupons` | Coupons | Manager |
-| `local/learncommerce:viewreports` | Reports | Manager |
 
 The setup wizard and the four settings pages need `moodle/site:config` (site administrators).
 

@@ -35,7 +35,7 @@ $justpaid = optional_param('paid', 0, PARAM_BOOL);
 require_login(null, false);
 
 $order = order_manager::get($id);
-$canmanage = has_capability('local/learncommerce:manageorders', \core\context\system::instance());
+$canmanage = has_capability('moodle/site:config', \core\context\system::instance());
 
 if (!$order || ((int) $order->userid !== (int) $USER->id && !$canmanage)) {
     throw new moodle_exception('errororder', 'local_learncommerce');
@@ -45,7 +45,11 @@ $isowner = (int) $order->userid === (int) $USER->id;
 $url = new moodle_url('/local/learncommerce/order.php', ['id' => $order->id]);
 
 storefront::setup_page($url, get_string('orderref', 'local_learncommerce', order_manager::reference($order)));
-$PAGE->navbar->add(get_string('mypurchases', 'local_learncommerce'), new moodle_url('/local/learncommerce/purchases.php'));
+
+if (store::pro_installed()) {
+    $PAGE->navbar->add(get_string('mypurchases', 'local_learncommerce'), new moodle_url('/local/learncommerce_pro/purchases.php'));
+}
+
 $PAGE->navbar->add(order_manager::reference($order), $url);
 
 if ($isowner && optional_param('cancelorder', 0, PARAM_BOOL)) {
@@ -82,10 +86,11 @@ $context = storefront::base_context('purchases') + [
     'instructions' => $order->status === order_manager::STATUS_ONHOLD
         ? format_text((string) store::config('offlineinstructions'), FORMAT_HTML)
         : '',
-    'canreceipt' => in_array($order->status, [order_manager::STATUS_COMPLETED, order_manager::STATUS_REFUNDED], true),
+    'canreceipt' => store::pro_installed()
+        && in_array($order->status, [order_manager::STATUS_COMPLETED, order_manager::STATUS_REFUNDED], true),
     'actionurl' => $url->out(false),
-    'canmanage' => $canmanage,
-    'adminurl' => (new moodle_url('/local/learncommerce/admin/order.php', ['id' => $order->id]))->out(false),
+    'canmanage' => $canmanage && store::pro_installed(),
+    'adminurl' => (new moodle_url('/local/learncommerce_pro/admin/order.php', ['id' => $order->id]))->out(false),
     'shopurl' => (new moodle_url('/local/learncommerce/index.php'))->out(false),
     'actionsextrahtml' => storefront::extra_html('order', 'actions', ['order' => $order]),
     'mainextrahtml' => storefront::extra_html('order', 'main', ['order' => $order]),

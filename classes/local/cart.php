@@ -171,44 +171,16 @@ class cart {
     }
 
     /**
-     * Empty the cart and forget any coupon.
+     * Empty the cart.
      */
     public function clear(): void {
         global $DB, $SESSION;
 
-        unset($SESSION->local_learncommerce_cart, $SESSION->local_learncommerce_coupon);
+        unset($SESSION->local_learncommerce_cart);
 
         if ($this->userid) {
             $DB->delete_records(self::TABLE, ['userid' => $this->userid]);
         }
-    }
-
-    /**
-     * Remember a coupon code for this session's cart.
-     *
-     * @param string $code Empty to remove the coupon.
-     */
-    public function set_coupon_code(string $code): void {
-        global $SESSION;
-
-        $code = coupon::normalise_code($code);
-
-        if ($code === '') {
-            unset($SESSION->local_learncommerce_coupon);
-        } else {
-            $SESSION->local_learncommerce_coupon = $code;
-        }
-    }
-
-    /**
-     * The coupon code entered for this cart, or ''.
-     *
-     * @return string
-     */
-    public function get_coupon_code(): string {
-        global $SESSION;
-
-        return (string) ($SESSION->local_learncommerce_coupon ?? '');
     }
 
     /**
@@ -236,25 +208,21 @@ class cart {
     }
 
     /**
-     * Everything the cart and checkout pages show: lines, coupon and totals.
+     * Everything the cart and checkout pages show: lines and totals.
      *
      * Courses that stopped being for sale, or that the user gained access to in the
      * meantime, are taken out of the cart here and listed in 'removed'.
      *
-     * @return array{lines: array, totals: array, coupon: ?\stdClass, couponerror: string, removed: string[],
-     *               currency: string, tax: array}
+     * @return array{lines: array, totals: array, removed: string[], currency: string, tax: array}
      */
     public function get_summary(): array {
         $currency = store::get_active_currency();
         [$lines, $removed] = $this->get_lines($currency);
-        [$coupon, $couponerror] = $this->resolve_coupon($lines);
         $tax = store::get_tax_settings_for($this->userid, $currency);
 
         return [
             'lines' => $lines,
-            'totals' => pricing::calculate($lines, $coupon, $tax, $currency),
-            'coupon' => $coupon,
-            'couponerror' => $couponerror,
+            'totals' => pricing::calculate($lines, $tax, $currency),
             'removed' => $removed,
             'currency' => $currency,
             'tax' => $tax,
@@ -325,29 +293,5 @@ class cart {
         }
 
         return product::check_purchase($courseid, $this->userid) === '';
-    }
-
-    /**
-     * The coupon applied to the cart, if its code is still valid for these lines.
-     * An invalid code is cleared from the cart.
-     *
-     * @param array[] $lines
-     * @return array{0: ?\stdClass, 1: string} The coupon, and why the code was rejected.
-     */
-    protected function resolve_coupon(array $lines): array {
-        $coupon = null;
-        $couponerror = '';
-        $code = $this->get_coupon_code();
-
-        if ($code !== '' && $lines) {
-            try {
-                $coupon = coupon::validate($code, array_column($lines, 'courseid'));
-            } catch (moodle_exception $e) {
-                $couponerror = $e->getMessage();
-                $this->set_coupon_code('');
-            }
-        }
-
-        return [$coupon, $couponerror];
     }
 }

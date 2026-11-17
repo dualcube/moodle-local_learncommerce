@@ -158,10 +158,6 @@ class order_manager {
 
         $DB->update_record(self::TABLE, $current);
 
-        if ($current->couponid) {
-            coupon::record_use((int) $current->couponid);
-        }
-
         $items = self::get_items($current->id);
 
         foreach ($items as $item) {
@@ -410,7 +406,6 @@ class order_manager {
             'subtotal' => store::format_price((float) $order->subtotal, $currency),
             'hasdiscount' => (float) $order->discount > 0,
             'discount' => store::format_price((float) $order->discount, $currency),
-            'couponcode' => $order->couponcode ?? '',
             'hastax' => (float) $order->tax > 0,
             'tax' => store::format_price((float) $order->tax, $currency),
             'taxlabel' => $taxsettings['label'],
@@ -418,7 +413,8 @@ class order_manager {
             'taxinclusive' => (bool) $order->taxinclusive,
             'total' => store::format_price((float) $order->total, $currency),
             'url' => (new moodle_url('/local/learncommerce/order.php', ['id' => $order->id]))->out(false),
-            'receipturl' => (new moodle_url('/local/learncommerce/receipt.php', ['id' => $order->id]))->out(false),
+            'receipturl' => store::pro_installed()
+                ? (new moodle_url('/local/learncommerce_pro/receipt.php', ['id' => $order->id]))->out(false) : '',
         ];
     }
 

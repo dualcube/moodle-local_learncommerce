@@ -38,8 +38,6 @@ class setup_wizard {
         return [
             'store' => get_string('step_store', 'local_learncommerce'),
             'payments' => get_string('step_payments', 'local_learncommerce'),
-            'tax' => get_string('step_tax', 'local_learncommerce'),
-            'import' => get_string('step_import', 'local_learncommerce'),
             'summary' => get_string('step_summary', 'local_learncommerce'),
         ];
     }
