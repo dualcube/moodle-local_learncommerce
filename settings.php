@@ -31,17 +31,20 @@ use local_learncommerce\local\store;
 $ADMIN->add('localplugins', new admin_category('local_learncommerce', get_string('pluginname', 'local_learncommerce')));
 
 // Management pages, each gated by its own capability so store staff don't need site config.
+// Products has its own link in the primary navigation, beside "Shop", so its menu entry is
+// hidden here; the page is still registered so admin_externalpage_setup() finds it.
 $pages = [
-    'setup_wizard' => ['setupwizard', '/local/learncommerce/setup_wizard.php', 'moodle/site:config'],
-    'products' => ['products', '/local/learncommerce/admin/products.php', 'local/learncommerce:manageproducts'],
+    'setup_wizard' => ['setupwizard', '/local/learncommerce/setup_wizard.php', 'moodle/site:config', false],
+    'products' => ['products', '/local/learncommerce/admin/products.php', 'local/learncommerce:manageproducts', true],
 ];
 
-foreach ($pages as $name => [$string, $path, $capability]) {
+foreach ($pages as $name => [$string, $path, $capability, $hidden]) {
     $ADMIN->add('local_learncommerce', new admin_externalpage(
         'local_learncommerce_' . $name,
         get_string($string, 'local_learncommerce'),
         new moodle_url($path),
-        $capability
+        $capability,
+        $hidden
     ));
 }
 

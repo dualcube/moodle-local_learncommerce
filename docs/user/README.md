@@ -19,15 +19,14 @@ Looking for code-level detail? See [../developer](../developer/README.md).
 
 | Area | Guide | What you will do |
 |---|---|---|
-| What buyers see | [STOREFRONT](STOREFRONT.md) | Shop, product page, cart, wishlist, checkout, My purchases |
+| What buyers see | [STOREFRONT](STOREFRONT.md) | Shop, product page, cart, checkout |
 | Getting paid | [PAYMENTS](PAYMENTS.md) | Payment accounts and gateways, bank transfer, free courses |
-| Orders | [ORDERS](ORDERS.md) | Find orders, approve bank transfers, cancel, refund, manage access |
-| Discounts | [COUPONS](COUPONS.md) | Percentage and fixed coupons, dates, usage limits |
-| Tax | [TAX](TAX.md) | One store-wide rate, inclusive or exclusive |
-| Messages | [EMAILS](EMAILS.md) | Edit the order, receipt, access and expiry emails |
-| Results | [REPORTS](REPORTS.md) | Revenue, orders and sales by course |
+| Orders | [ORDERS](ORDERS.md) | What the free edition tracks on its own, and what requires LearnCommerce Pro |
+| Messages | [EMAILS](EMAILS.md) | Edit the order, access and expiry emails |
 | All settings | [SETTINGS](SETTINGS.md) | Every setting in one place, and permissions for store staff |
 | Help | [TROUBLESHOOTING](TROUBLESHOOTING.md) | Fix common problems, FAQ |
+
+Coupons, tax, sales reports, admin order management, PDF receipts, buyer purchase history, wishlists and migration from "Enrolment on payment" are LearnCommerce Pro features; see Pro's own `docs` folder.
 
 ## How every guide is built
 
@@ -50,4 +49,4 @@ Each guide has the same shape so you can skim it:
 | **Payment account** | A Moodle payment account (Site administration → General → Payments → Payment accounts) that holds your gateway settings, such as PayPal. |
 | **Access** | The course enrolment a buyer gets when their order is paid: lifetime, or for a number of days. |
 
-LearnCommerce Pro adds subscriptions, bundles, team seats, multi-currency and more. Its guides are in the Pro plugin's own `docs` folder.
+LearnCommerce Pro adds coupons, tax, sales reports, admin order management, receipts, purchase history, wishlists, migration, subscriptions, bundles, team seats, multi-currency and more. Its guides are in the Pro plugin's own `docs` folder.

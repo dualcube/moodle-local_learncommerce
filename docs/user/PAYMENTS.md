@@ -48,10 +48,10 @@ If the buyer closes the payment window, the order stays **Pending** and they can
 
 1. In **LearnCommerce → Checkout and payments**, tick **Bank transfer / offline payment**.
 2. Fill in **Payment instructions**: your bank details, and ask buyers to quote the order number (for example `LC-000042`).
-3. When a buyer chooses bank transfer, their order is **On hold**. They see your instructions on the order page and in the **Order placed** email, and store managers get an **order awaiting approval** notification.
-4. When the money arrives, open the order in **LearnCommerce → Orders** and click **Approve payment**. The buyer is enrolled and gets their receipt.
+3. When a buyer chooses bank transfer, their order is **On hold**. They see your instructions on the order page and in the **Order placed** email, and site administrators get an **order awaiting approval** notification.
+4. When the money arrives, approve the order and enrol the buyer. This requires LearnCommerce Pro's order management screen — see [ORDERS](ORDERS.md).
 
-Orders on hold are never cancelled automatically, however long the transfer takes. Cancel them by hand if the money never comes.
+Orders on hold are never cancelled automatically, however long the transfer takes. Cancelling them by hand also requires LearnCommerce Pro.
 
 ## Free courses
 
@@ -93,5 +93,5 @@ The store currency is on **LearnCommerce → General**.
 
 ## Related
 
-- [ORDERS](ORDERS.md) - approve, cancel and refund orders.
+- [ORDERS](ORDERS.md) - what free tracks on its own, and what requires LearnCommerce Pro.
 - [TROUBLESHOOTING](TROUBLESHOOTING.md#pay-online-is-not-offered-at-checkout) - when online payment doesn't show.

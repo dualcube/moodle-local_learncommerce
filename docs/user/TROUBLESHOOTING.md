@@ -11,17 +11,16 @@ Find what is going wrong, then follow the steps. Each answer points to the guide
 - ["Message was not sent" when approving an order](#message-was-not-sent-when-approving-an-order)
 - [Emails are not arriving](#emails-are-not-arriving)
 - [Visitors can't create an account at checkout](#visitors-cant-create-an-account-at-checkout)
-- [A coupon doesn't work](#a-coupon-doesnt-work)
-- [The Shop link is missing](#the-shop-link-is-missing)
-- [Reports look wrong](#reports-look-wrong)
+- [The Shop or Products link is missing](#the-shop-or-products-link-is-missing)
 - [Expiry reminders or order clean-up don't run](#expiry-reminders-or-order-clean-up-dont-run)
+- [Coupons, tax and reports (LearnCommerce Pro)](#coupons-tax-and-reports-learncommerce-pro)
 - [Remove LearnCommerce](#remove-learncommerce)
 
 ## A course is not in the shop
 
 Check all three:
 
-1. The course has a product: **LearnCommerce → Products**, filter **In store**.
+1. The course has a product: **Products** (next to **Shop** in the main menu), filter **In store**.
 2. The product is **published**: **Show in store** is ticked.
 3. The **course** is visible to students (course settings → Course visibility: Show).
 
@@ -40,17 +39,17 @@ The setup wizard's **Summary** step checks this for you. See [PAYMENTS](PAYMENTS
 
 ## A buyer paid but is not enrolled
 
-1. Open the order in **LearnCommerce → Orders**.
-   - **Completed**, but a course line shows the buyer is not enrolled: click **Grant access** on that line.
+1. Open the order (from its own order page, or from **LearnCommerce Pro → Orders** if Pro is installed).
+   - **Completed**, but a course line shows the buyer is not enrolled: with Pro, click **Grant access** on that line; without Pro, enrol them from the course's **Participants** page.
    - **Pending**: the gateway never confirmed the payment to Moodle. Check the payment in the gateway's dashboard, and the gateway's settings in the payment account (live or test mode, credentials, webhooks).
 2. Check **Manual enrolments**: it must be enabled site-wide (**Site administration → Plugins → Enrolments → Manage enrol plugins**) and not disabled in the course (**Course → Participants → Enrolment methods**). The product form warns you when it isn't.
 
-Online orders can't be approved by hand. If a Pending online order really was paid, enrol the buyer from the course's **Participants** page, then cancel the pending order with a note explaining why, and find out from your gateway why its confirmation didn't reach Moodle.
+Online orders can't be approved by hand. If a Pending online order really was paid, enrol the buyer from the course's **Participants** page, then cancel the pending order (requires LearnCommerce Pro) with a note explaining why, and find out from your gateway why its confirmation didn't reach Moodle.
 
 ## The order is stuck on Pending
 
-- **Online order:** the buyer hasn't finished paying, or the gateway didn't confirm. The buyer can pay from the order page or **My purchases**. Unpaid orders are cancelled after **Cancel unpaid orders after** days.
-- **Bank transfer orders** are **On hold**, not Pending: approve them in **Orders** once the money arrives.
+- **Online order:** the buyer hasn't finished paying, or the gateway didn't confirm. The buyer can pay from their order page. Unpaid orders are cancelled after **Cancel unpaid orders after** days.
+- **Bank transfer orders** are **On hold**, not Pending: approving them requires LearnCommerce Pro's order management screen once the money arrives.
 
 ## "Message was not sent" when approving an order
 
@@ -73,22 +72,12 @@ See [EMAILS](EMAILS.md#email-popup-or-both).
 
 The new buyer has to confirm their email address before they can pay. If they don't get the confirmation email, see [Emails are not arriving](#emails-are-not-arriving). A visitor whose email already has an account is asked to log in instead.
 
-## A coupon doesn't work
+## The Shop or Products link is missing
 
-The message the buyer sees says why: wrong code, not started, expired, used up, or not for any course in the cart. Check the coupon's dates, **Maximum uses** and **Course** in **LearnCommerce → Coupons**. Remember that free courses are never discounted. See [COUPONS](COUPONS.md#when-a-code-is-refused).
-
-## The Shop link is missing
-
-- Tick **Show "Shop" in the main menu** in **LearnCommerce → General**.
-- With **Force users to log in** on, the link only shows to signed-in users.
-- Some themes replace the primary navigation; link to `yoursite/local/learncommerce/index.php` from the theme's own menu instead.
-
-## Reports look wrong
-
-- Only **completed** orders in the **current store currency** count. Refunded orders are shown separately.
-- Revenue **includes tax**; net sales by course are after discounts and before tax.
-
-See [REPORTS](REPORTS.md#what-counts-as-a-sale).
+- **Shop**: tick **Show "Shop" in the main menu** in **LearnCommerce → General**.
+- **Products**: only shows for users with `local/learncommerce:manageproducts`.
+- With **Force users to log in** on, both links only show to signed-in users.
+- Some themes replace the primary navigation; link to `yoursite/local/learncommerce/index.php` (shop) or `yoursite/local/learncommerce/admin/products.php` (products) from the theme's own menu instead.
 
 ## Expiry reminders or order clean-up don't run
 
@@ -99,8 +88,12 @@ Both are Moodle scheduled tasks, so they need Moodle's cron:
 
 Check **Site administration → Server → Tasks → Scheduled tasks**: both should show a recent "Last run". If cron isn't running at all, ask your host to run `admin/cli/cron.php` every minute.
 
+## Coupons, tax and reports (LearnCommerce Pro)
+
+Coupons, tax and sales reports are LearnCommerce Pro features; the free edition has no coupon codes, charges no tax, and has no reports page. If a coupon doesn't work, a tax line doesn't show, or revenue figures look wrong, check that LearnCommerce Pro is installed and see Pro's own troubleshooting documentation.
+
 ## Remove LearnCommerce
 
-**Site administration → Plugins → Plugins overview**, find LearnCommerce under Local plugins, click **Uninstall**. This deletes the store's products, orders, coupons, carts and wishlists. **Enrolments already given to buyers are kept.** Then remove the `local/learncommerce` folder from the server.
+**Site administration → Plugins → Plugins overview**, find LearnCommerce under Local plugins, click **Uninstall**. This deletes the store's products, orders and carts. **Enrolments already given to buyers are kept.** Then remove the `local/learncommerce` folder from the server.
 
-Keep what you need first, such as receipts for your accounts: the orders are not stored anywhere else.
+If LearnCommerce Pro is also installed, uninstall it separately to remove its coupons, receipts, wishlists and other data. Keep what you need first, such as receipts for your accounts: the orders are not stored anywhere else.

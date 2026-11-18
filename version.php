@@ -25,7 +25,7 @@
 
 defined('MOODLE_INTERNAL') || die();
 
-$plugin->version = 2026102804;
+$plugin->version = 2026102806;
 // Moodle 4.5 LTS, the oldest release still in security support.
 $plugin->requires = 2024100700;
 // Tested against Moodle 4.5 LTS through 5.2 (branches 405-502).

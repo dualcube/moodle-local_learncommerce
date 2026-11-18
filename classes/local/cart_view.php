@@ -25,6 +25,8 @@
 
 namespace local_learncommerce\local;
 
+use moodle_url;
+
 /**
  * Template data for cart lines and totals, shared by the cart and checkout pages.
  */

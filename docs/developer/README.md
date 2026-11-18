@@ -13,9 +13,9 @@ Code-level documentation for developers who extend or maintain the free plugin (
 | Area | Document | Covers |
 |---|---|---|
 | Orders | [ORDER-LIFECYCLE](ORDER-LIFECYCLE.md) | `cart`, `checkout`, `order_manager`, `enrolment`, `payment\service_provider`, transactions and messages |
-| Money | [PRICING-AND-TAX](PRICING-AND-TAX.md) | `product` prices and sales, `pricing::calculate`, coupons, tax, rounding, currency |
+| Money | [ARCHITECTURE](ARCHITECTURE.md#4-class-map), [DATABASE](DATABASE.md) | `product` prices and sales, `pricing::calculate`, rounding, currency. Coupons and tax are implemented in LearnCommerce Pro, applied through the free plugin's `cart_lines` and `tax_settings` hooks |
 | Extending | [HOOKS-AND-EVENTS](HOOKS-AND-EVENTS.md) | The nine LearnCommerce hooks, storefront slots, events, core hooks used |
-| Output | [OUTPUT-AND-TEMPLATES](OUTPUT-AND-TEMPLATES.md) | Storefront page setup, templates, styles, receipts |
+| Output | [OUTPUT-AND-TEMPLATES](OUTPUT-AND-TEMPLATES.md) | Storefront page setup, templates, styles (PDF receipts are a LearnCommerce Pro feature) |
 | Configuration | [SETTINGS-SYSTEM](SETTINGS-SYSTEM.md) | Config keys and defaults, the admin tree, capabilities, message providers, tasks |
 | Privacy | [PRIVACY](PRIVACY.md) | What is stored, export, deletion |
 | Quality | [TESTING-AND-CI](TESTING-AND-CI.md) | PHPUnit, the CI pipeline, coding-standard gotchas, releases |

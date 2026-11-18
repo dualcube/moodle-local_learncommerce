@@ -6,14 +6,13 @@ How the plugin is tested, what the CI pipeline checks, the coding-standard rules
 
 | File | Tests | Covers |
 |---|---|---|
-| `tests/order_manager_test.php` | 7 | Free, online and offline orders through `cart`, `checkout`, `order_manager` and `payment\service_provider`; coupons; refunds and access |
-| `tests/pricing_test.php` | 7 | `pricing::calculate()`: coupons, tax, rounding |
+| `tests/order_manager_test.php` | 6 | Free, online and offline orders through `cart`, `checkout`, `order_manager` and `payment\service_provider`; refunds and access |
+| `tests/pricing_test.php` | 6 | `pricing::calculate()`: per-line discount, tax, rounding |
 | `tests/guest_checkout_test.php` | 10 | `store::guest_checkout_enabled()`, `account_form` validation, `account::unique_username()` |
-| `tests/importer_test.php` | 2 | Import from `enrol_fee` |
 | `tests/privacy/provider_test.php` | 2 | Export and delete |
 | `tests/templates_test.php` | 1 | Every template renders its example without leaking the doc comment |
 
-`tests/generator/lib.php` provides `create_product(array $record)` and `create_coupon(array $record)`:
+There is no `tests/importer_test.php` in the free plugin — import moved to LearnCommerce Pro, which has its own test for it. `tests/generator/lib.php` provides only `create_product(array $record)` now (no `create_coupon()` — coupons are Pro's own entity with Pro's own generator):
 
 ```php
 $generator = $this->getDataGenerator()->get_plugin_generator('local_learncommerce');
@@ -86,10 +85,10 @@ The release job builds `learncommerce.zip` with the folder `learncommerce/` at i
 
 On a clean site with debugging set to DEVELOPER:
 
-1. Run the setup wizard; the summary has no failures.
+1. Run the setup wizard (Store → Payments → Summary); the summary has no failures.
 2. Buy a paid course online with a sandbox gateway; the order completes and the buyer is enrolled.
-3. Buy with bank transfer; approve; the buyer is enrolled and gets the receipt.
-4. Buy a free course; apply a percent and a fixed coupon on a two-course cart.
-5. Create an account at checkout with self-registration on; confirm the email and pay.
-6. Refund with and without removing access; check reports.
-7. Delete a test buyer through **Site administration → Users → Privacy and policies → Data requests**; their orders remain without a buyer.
+3. Buy a free course; confirm no tax or coupon field appears in the free-only cart (install LearnCommerce Pro separately to test those).
+4. Create an account at checkout with self-registration on; confirm the email and pay.
+5. Delete a test buyer through **Site administration → Users → Privacy and policies → Data requests**; their orders remain without a buyer.
+
+With LearnCommerce Pro also installed, additionally: approve a bank transfer order and confirm the buyer gets the receipt; apply a percent and a fixed coupon on a two-course cart; refund with and without removing access; check reports.
