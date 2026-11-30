@@ -49,11 +49,11 @@ Every template has a doc comment with a valid **Example context (json)**; Mustac
 
 ## 4. Styles
 
-`styles.css` is loaded by Moodle on every page, so every rule is scoped under `.local-learncommerce` (the wrapper of every storefront template) to never change theme pages. Colours use CSS custom properties; `--lc-accent` comes from the **Accent colour** setting through `base_context()['style']`. The styles follow the theme's light and dark mode and Bootstrap 4 and 5 class names.
+`styles.css` is loaded by Moodle on every page, so every rule is scoped under `.local-learncommerce` (the wrapper of every storefront template) to never change theme pages. The one exception widens the page on the store's own pages (`body.path-local-learncommerce`): they use the standard layout, which Boost-based themes cap at a narrow reading width. Colours use CSS custom properties; `--lc-accent` comes from the **Accent colour** setting through `base_context()['style']` (`store::get_style_attribute()`, which add-ons can change or clear with the `store_style` hook). The styles follow the theme's light and dark mode and Bootstrap 4 and 5 class names.
 
 ## 5. Receipts (LearnCommerce Pro)
 
-PDF receipt generation (`local\receipt::create_pdf($order)` rendering a `receipt_pdf` template into a `local\receipt_pdf` TCPDF document) and the `receipt.php` page that serves it are implemented entirely in LearnCommerce Pro, built from the free plugin's store name, logo, address and receipt footer settings. See Pro's own developer documentation for the TCPDF details. The free plugin's `store::pro_installed()` guard, and the `receipturl` it builds in `order_manager::export_order()`, are what link a free-plugin order page to Pro's receipt when Pro is present.
+PDF receipt generation (`local\receipt::create_pdf($order)` rendering a `receipt_pdf` template into a `local\receipt_pdf` TCPDF document) and the `receipt.php` page that serves it are implemented entirely in LearnCommerce Pro, built from the free plugin's store name and logo (Pro has its own invoice footer setting). See Pro's own developer documentation for the TCPDF details. The free plugin's `store::pro_installed()` guard, and the `receipturl` it builds in `order_manager::export_order()`, are what link a free-plugin order page to Pro's receipt when Pro is present.
 
 ## 6. Messages
 

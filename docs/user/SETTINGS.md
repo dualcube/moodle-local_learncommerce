@@ -25,7 +25,6 @@ This page lists every LearnCommerce setting in one place, with its default and t
 | Store currency | Currency of every price. Your gateway must support it | USD | [PAYMENTS](PAYMENTS.md) |
 | Store address | Printed on receipts (LearnCommerce Pro) | Empty | [ORDERS](ORDERS.md#what-requires-learncommerce-pro) |
 | Store logo | Store bar and receipts. PNG or JPG works best | None | [STOREFRONT](STOREFRONT.md#look-and-feel) |
-| Receipt footer | A short line at the bottom of receipts (LearnCommerce Pro), such as a company or tax number | Empty | [ORDERS](ORDERS.md#what-requires-learncommerce-pro) |
 | Show "Shop" in the main menu | Adds the Shop link to the primary navigation | On | [STOREFRONT](STOREFRONT.md) |
 | Courses per page | Courses on each shop page | 12 | [STOREFRONT](STOREFRONT.md#the-shop) |
 | Accent colour | Colour of buttons, links and highlights on the storefront | `#5b4ae6` (violet) | [STOREFRONT](STOREFRONT.md#look-and-feel) |

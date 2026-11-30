@@ -55,6 +55,7 @@ All in `\local_learncommerce\hook\`, tagged `learncommerce` in **Site administra
 | `purchase_check` *(stoppable)* | `product::check_purchase()`: cart add, cart display, product page | `courseid`, `userid` | `block($reason)` | Allowed |
 | `before_access_granted` *(stoppable)* | `order_manager::grant_access()` per paid item | `order`, `item` | `skip()` | Buyer enrolled |
 | `storefront_html` | `storefront::extra_html()` | `page`, `slot`, `params` | `add_html($html)` | No extra HTML |
+| `store_style` | `store::get_style_attribute()` | `get_style()` | `set_style($style)` (`''` for none) | `--lc-accent` from the Accent colour setting |
 
 ### Details
 

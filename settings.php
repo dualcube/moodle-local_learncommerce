@@ -102,14 +102,6 @@ if ($ADMIN->fulltree) {
         ['maxfiles' => 1, 'accepted_types' => ['.png', '.jpg', '.jpeg', '.gif']]
     ));
 
-    $settings->add(new admin_setting_configtext(
-        'local_learncommerce/receiptfooter',
-        get_string('receiptfooter', 'local_learncommerce'),
-        get_string('receiptfooter_desc', 'local_learncommerce'),
-        '',
-        PARAM_TEXT
-    ));
-
     $settings->add(new admin_setting_heading(
         'local_learncommerce/storefrontheading',
         get_string('storefront', 'local_learncommerce'),

@@ -25,7 +25,6 @@ use core_privacy\tests\provider_testcase;
 use local_learncommerce\local\cart;
 use local_learncommerce\local\checkout;
 use local_learncommerce\local\order_manager;
-use local_learncommerce\local\wishlist;
 
 /**
  * Privacy provider tests for local_learncommerce.
@@ -38,7 +37,7 @@ use local_learncommerce\local\wishlist;
  */
 final class provider_test extends provider_testcase {
     /**
-     * A user with one completed free order, one course in their cart and one in their wishlist.
+     * A user with one completed free order, one course in their cart.
      *
      * @return \stdClass The user.
      */
@@ -59,7 +58,6 @@ final class provider_test extends provider_testcase {
         $sink->close();
 
         $cart->add($paid->id);
-        wishlist::toggle($user->id, $paid->id);
 
         return $user;
     }
@@ -97,7 +95,6 @@ final class provider_test extends provider_testcase {
         provider::delete_data_for_user($approved);
 
         $this->assertFalse($DB->record_exists('local_learncommerce_cart', ['userid' => $user->id]));
-        $this->assertFalse($DB->record_exists('local_learncommerce_wishlist', ['userid' => $user->id]));
         $this->assertFalse($DB->record_exists('local_learncommerce_orders', ['userid' => $user->id]));
         // The order itself stays for the store's accounting, just without a buyer or notes about them.
         $this->assertEquals(1, $DB->count_records('local_learncommerce_orders', ['userid' => 0]));

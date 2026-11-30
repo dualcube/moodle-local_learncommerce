@@ -279,12 +279,16 @@ class store {
     }
 
     /**
-     * Inline style that hands the accent colour to the storefront stylesheet.
+     * Inline style that hands the accent colour to the storefront stylesheet. Add-ons can
+     * change or clear it through the store_style hook.
      *
      * @return string
      */
     public static function get_style_attribute(): string {
-        return '--lc-accent: ' . self::get_accent_color() . ';';
+        $hook = new \local_learncommerce\hook\store_style('--lc-accent: ' . self::get_accent_color() . ';');
+        \core\di::get(\core\hook\manager::class)->dispatch($hook);
+
+        return $hook->get_style();
     }
 
     /**

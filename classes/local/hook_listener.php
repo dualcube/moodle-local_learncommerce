@@ -104,7 +104,7 @@ class hook_listener {
      * @param before_standard_top_of_body_html_generation $hook
      */
     public static function before_standard_top_of_body_html(before_standard_top_of_body_html_generation $hook): void {
-        global $PAGE, $OUTPUT;
+        global $PAGE;
 
         if ($PAGE->pagelayout !== 'admin') {
             return;
@@ -126,7 +126,8 @@ class hook_listener {
 
         $link = \html_writer::link($wizardurl, get_string('runsetupwizard', 'local_learncommerce'), ['class' => 'alert-link']);
 
-        $hook->add_html($OUTPUT->notification(get_string('setupwizard_reminder', 'local_learncommerce', $link), 'info'));
+        // A page notification: themes show it inside the page, not above a fixed header.
+        \core\notification::info(get_string('setupwizard_reminder', 'local_learncommerce', $link));
     }
 
     /**
