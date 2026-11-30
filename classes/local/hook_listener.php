@@ -100,10 +100,10 @@ class hook_listener {
     /**
      * Reminder banner shown to admins on Site administration pages until the
      * LearnCommerce setup wizard has been completed, so a fresh install doesn't go unnoticed.
-     *
-     * @param before_standard_top_of_body_html_generation $hook
+     * Registered on before_standard_top_of_body_html_generation, but queued as a page notification
+     * rather than added to the hook's HTML, so the hook object is not needed.
      */
-    public static function before_standard_top_of_body_html(before_standard_top_of_body_html_generation $hook): void {
+    public static function before_standard_top_of_body_html(): void {
         global $PAGE;
 
         if ($PAGE->pagelayout !== 'admin') {

@@ -26,6 +26,7 @@
 defined('MOODLE_INTERNAL') || die;
 
 use local_learncommerce\local\notifier;
+use local_learncommerce\local\settings_menus;
 use local_learncommerce\local\store;
 
 $ADMIN->add('localplugins', new admin_category('local_learncommerce', get_string('pluginname', 'local_learncommerce')));
@@ -82,7 +83,7 @@ if ($ADMIN->fulltree) {
         get_string('currency', 'local_learncommerce'),
         get_string('currency_desc', 'local_learncommerce'),
         'USD',
-        store::get_currency_choices()
+        settings_menus::get_currency_choices()
     ));
 
     $settings->add(new admin_setting_configtextarea(
@@ -142,7 +143,7 @@ if ($ADMIN->fulltree) {
         get_string('paymentaccount', 'local_learncommerce'),
         get_string('paymentaccount_desc', 'local_learncommerce', (new moodle_url('/payment/accounts.php'))->out()),
         0,
-        store::get_payment_account_choices()
+        settings_menus::get_payment_account_choices()
     ));
 
     $settings->add(new admin_setting_configcheckbox(

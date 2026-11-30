@@ -26,6 +26,7 @@
 require(__DIR__ . '/../../config.php');
 require_once($CFG->libdir . '/adminlib.php');
 
+use local_learncommerce\local\settings_menus;
 use local_learncommerce\local\setup_wizard;
 use local_learncommerce\local\store;
 use local_learncommerce\settings\payments_form;
@@ -64,8 +65,8 @@ switch ($step) {
     case 'store':
         $paymentsurl = new moodle_url('/payment/accounts.php');
         $form = new store_form($pageurl, [
-            'currencies' => store::get_currency_choices(),
-            'accounts' => store::get_payment_account_choices(),
+            'currencies' => settings_menus::get_currency_choices(),
+            'accounts' => settings_menus::get_payment_account_choices(),
             'accountshelp' => get_string('paymentaccount_desc', 'local_learncommerce', $paymentsurl->out()),
         ]);
         $notification = '';

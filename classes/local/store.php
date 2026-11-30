@@ -97,7 +97,7 @@ class store {
      */
     public static function get_active_currency(): string {
         $hook = new \local_learncommerce\hook\active_currency(self::get_currency(), self::get_currency());
-        \core\di::get(\core\hook\manager::class)->dispatch($hook);
+        hooks::dispatch($hook);
 
         return $hook->get_currency();
     }
@@ -117,7 +117,7 @@ class store {
         }
 
         $hook = new \local_learncommerce\hook\currency_conversion($amount, $from, $to);
-        \core\di::get(\core\hook\manager::class)->dispatch($hook);
+        hooks::dispatch($hook);
 
         return $hook->get_result() ?? $amount;
     }
@@ -137,7 +137,7 @@ class store {
         }
 
         $hook = new \local_learncommerce\hook\payment_account($currency, $accountid);
-        \core\di::get(\core\hook\manager::class)->dispatch($hook);
+        hooks::dispatch($hook);
 
         return $hook->get_accountid();
     }
@@ -240,7 +240,7 @@ class store {
             $userid,
             $currency ?? self::get_active_currency()
         );
-        \core\di::get(\core\hook\manager::class)->dispatch($hook);
+        hooks::dispatch($hook);
 
         return $hook->get_tax();
     }
@@ -286,7 +286,7 @@ class store {
      */
     public static function get_style_attribute(): string {
         $hook = new \local_learncommerce\hook\store_style('--lc-accent: ' . self::get_accent_color() . ';');
-        \core\di::get(\core\hook\manager::class)->dispatch($hook);
+        hooks::dispatch($hook);
 
         return $hook->get_style();
     }
@@ -324,35 +324,5 @@ class store {
             $file->get_filepath(),
             $file->get_filename()
         );
-    }
-
-    /**
-     * Currencies the core payment subsystem knows about, for settings menus.
-     *
-     * @return string[] Keyed by currency code.
-     */
-    public static function get_currency_choices(): array {
-        $choices = [];
-
-        foreach (payment_helper::get_supported_currencies() as $code) {
-            $choices[$code] = get_string_manager()->string_exists($code, 'core_currencies')
-                ? get_string($code, 'core_currencies') . ' (' . $code . ')'
-                : $code;
-        }
-
-        \core_collator::asort($choices);
-
-        return $choices;
-    }
-
-    /**
-     * Core payment accounts, for settings menus, with a "none" choice first.
-     *
-     * @return string[] Keyed by account id.
-     */
-    public static function get_payment_account_choices(): array {
-        $choices = [0 => get_string('nopaymentaccount', 'local_learncommerce')];
-
-        return $choices + payment_helper::get_payment_accounts_menu(\core\context\system::instance());
     }
 }
