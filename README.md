@@ -44,12 +44,6 @@ Already selling with WooCommerce? See
   course with its summary, a syllabus preview (sections and activity names), instructors and
   course image. Works with Boost, Moove, RemUI and other Boost-based themes, in light and dark
   mode. No limit on products or orders.
-* **Buy path** - learners who open a store course they are not enrolled in see its product page
-  instead of Moodle's enrolment options (teachers and managers still get the enrolment page).
-* **Theme integration** - a theme can provide the store's colours through a one-function API, so
-  the store matches it exactly in light and dark mode (see docs/developer/OUTPUT-AND-TEMPLATES.md).
-* **Dashboard data** - themes can show a learner's purchases (access ending, orders waiting) and
-  the store's recent orders, approvals and expiring access on their own dashboards (same document).
 * **Cart and checkout** - a multi-course cart; free and paid courses in one order; visitors can
   create their Moodle account during checkout; mobile-first layout.
 * **Payments** - every core Moodle payment gateway, through a Moodle payment account; plus bank

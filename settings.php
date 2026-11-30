@@ -115,13 +115,6 @@ if ($ADMIN->fulltree) {
         1
     ));
 
-    $settings->add(new admin_setting_configcheckbox(
-        'local_learncommerce/productredirect',
-        get_string('productredirect', 'local_learncommerce'),
-        get_string('productredirect_desc', 'local_learncommerce'),
-        1
-    ));
-
     $settings->add(new admin_setting_configtext(
         'local_learncommerce/perpage',
         get_string('perpage', 'local_learncommerce'),
@@ -133,10 +126,7 @@ if ($ADMIN->fulltree) {
     $settings->add(new admin_setting_configcolourpicker(
         'local_learncommerce/accentcolor',
         get_string('accentcolor', 'local_learncommerce'),
-        \local_learncommerce\local\theme_integration::theme_provides_tokens()
-            ? get_string('accentcolor_desc', 'local_learncommerce') . ' '
-                . get_string('accentcolortheme', 'local_learncommerce', get_string('pluginname', 'theme_' . $CFG->theme))
-            : get_string('accentcolor_desc', 'local_learncommerce'),
+        get_string('accentcolor_desc', 'local_learncommerce'),
         store::DEFAULT_ACCENT
     ));
 }

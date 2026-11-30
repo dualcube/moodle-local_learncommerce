@@ -47,7 +47,6 @@ $string['task_sendexpiryreminders'] = 'Send course access expiry reminders';
 // Admin tree and settings.
 $string['accentcolor'] = 'Accent colour';
 $string['accentcolor_desc'] = 'Colour of buttons, links and highlights on the storefront.';
-$string['accentcolortheme'] = '<strong>Your theme, {$a}, provides the store\'s colours (light and dark), so this setting is not used.</strong>';
 $string['currency'] = 'Store currency';
 $string['currency_desc'] = 'All prices are in this currency. Your payment gateways must support it.';
 $string['emailbody'] = 'Message';
@@ -70,8 +69,6 @@ $string['pendingorderdays'] = 'Cancel unpaid orders after';
 $string['pendingorderdays_desc'] = 'Days after which an online order that was never paid is cancelled automatically. Orders on hold for bank transfer are never cancelled automatically. 0 turns this off.';
 $string['perpage'] = 'Courses per page';
 $string['products'] = 'Products';
-$string['productredirect'] = 'Send learners to the product page';
-$string['productredirect_desc'] = 'When someone opens a course they are not enrolled in and the course is sold in the store, show its product page (price, syllabus, buy button) instead of Moodle\'s enrolment options. Teachers and managers still see the enrolment page.';
 $string['settings_emails'] = 'Emails';
 $string['settings_general'] = 'General';
 $string['settings_intro'] = 'Sell your Moodle courses from a storefront on this site. Use the setup wizard for a guided, step-by-step configuration.';
