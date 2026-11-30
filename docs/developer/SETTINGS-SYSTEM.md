@@ -24,7 +24,6 @@ Generated from `settings.php`.
 | `currency` | General | select (core payment currencies) | `USD` |
 | `storeaddress` | General | textarea | empty |
 | `storelogo` | General | stored file (filearea `storelogo`) | none |
-| `receiptfooter` | General | text | empty |
 | `showinnav` | General | checkbox | 1 |
 | `perpage` | General | int | 12 |
 | `accentcolor` | General | colour | `#5b4ae6` |

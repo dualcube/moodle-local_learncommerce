@@ -284,6 +284,11 @@ class store {
      * @return string
      */
     public static function get_style_attribute(): string {
+        // A theme that provides the store's colours (theme_integration) is in charge of the accent.
+        if (theme_integration::theme_provides_tokens()) {
+            return '';
+        }
+
         return '--lc-accent: ' . self::get_accent_color() . ';';
     }
 

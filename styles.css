@@ -25,6 +25,16 @@
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
+/* ---------- Page width ----------
+ * Store pages use the "standard" layout, which Boost-based themes cap at a narrow reading width
+ * ($course-content-maxwidth, about 830px). A storefront is an app screen with a buy box beside
+ * the content, so it gets more room. This is the only rule outside .local-learncommerce, and it
+ * matches the store's own pages only (not its admin pages). */
+body.path-local-learncommerce #page.drawers .main-inner,
+body.path-local-learncommerce_pro #page.drawers .main-inner {
+    max-width: 1200px;
+}
+
 /* ---------- Tokens ----------
  * --lc-accent is set inline from the store's "Accent colour" setting. */
 .local-learncommerce {
@@ -798,6 +808,12 @@
     height: 18px;
 }
 
+/* Moodle's activity icons are drawn dark for light pages; lighten them in dark mode. */
+[data-bs-theme="dark"] .local-learncommerce .lc-outline li img {
+    filter: invert(1) hue-rotate(180deg);
+    opacity: .85;
+}
+
 .local-learncommerce .lc-instructor {
     display: flex;
     align-items: center;
@@ -904,12 +920,6 @@
     font-weight: 700;
     color: var(--lc-text);
     border-top: 1px solid var(--lc-border);
-}
-
-.local-learncommerce .lc-coupon {
-    display: flex;
-    gap: 8px;
-    margin: 0;
 }
 
 .local-learncommerce .lc-stack {

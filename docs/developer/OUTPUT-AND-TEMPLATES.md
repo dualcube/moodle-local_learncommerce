@@ -49,11 +49,53 @@ Every template has a doc comment with a valid **Example context (json)**; Mustac
 
 ## 4. Styles
 
-`styles.css` is loaded by Moodle on every page, so every rule is scoped under `.local-learncommerce` (the wrapper of every storefront template) to never change theme pages. Colours use CSS custom properties; `--lc-accent` comes from the **Accent colour** setting through `base_context()['style']`. The styles follow the theme's light and dark mode and Bootstrap 4 and 5 class names.
+`styles.css` is loaded by Moodle on every page, so every rule is scoped under `.local-learncommerce` (the wrapper of every storefront template) to never change theme pages. The one exception widens the page on the store's own pages (`body.path-local-learncommerce`): they use the standard layout, which Boost-based themes cap at a narrow reading width. Colours use CSS custom properties; `--lc-accent` comes from the **Accent colour** setting through `base_context()['style']`. The styles follow the theme's light and dark mode and Bootstrap 4 and 5 class names.
+
+### Theme integration
+
+A theme can take over the store's colours so the shop, product, cart, checkout and account pages match it exactly, in light and dark mode. The theme declares it in its `lib.php`:
+
+```php
+function theme_mytheme_learncommerce_integration(): array {
+    return ['tokens' => true];
+}
+```
+
+`local\theme_integration` asks the page's theme, then its parents. When a theme provides tokens:
+
+- the store does not print its inline `--lc-accent` (`store::get_style_attribute()` returns `''`);
+- the **Accent colour** setting says the theme is in charge.
+
+The theme then sets these tokens on `.local-learncommerce`, for light and for `[data-bs-theme="dark"]`. This list is the stable contract; new tokens are only added, never renamed.
+
+| Token | Use |
+|---|---|
+| `--lc-accent`, `--lc-accent-hover`, `--lc-accent-soft`, `--lc-accent-text` | Buttons, links, highlights; `-text` is the accent as readable text |
+| `--lc-bg`, `--lc-surface`, `--lc-surface-muted` | Page canvas, cards, quiet fills |
+| `--lc-border`, `--lc-border-strong` | Hairlines, control borders |
+| `--lc-text`, `--lc-text-2`, `--lc-text-3` | Primary, secondary, tertiary text |
+| `--lc-success`, `--lc-error`, `--lc-warning`, `--lc-info` (+ `-soft`) | Status colours and their tints |
+| `--lc-radius`, `--lc-radius-sm` | Corner radii |
+| `--lc-shadow-sm`, `--lc-shadow-lg`, `--lc-focus` | Elevation and the focus ring |
+
+The theme's selector must be at least as specific as the store's dark-mode rule (`[data-bs-theme] .local-learncommerce`); theme CSS loads after plugin CSS, so equal specificity is enough.
+
+### Dashboard data
+
+`local\dashboard` gives a theme what it needs to show the store on its own dashboards, without reading the store's tables. Every method is read-only and returns plain arrays with display strings and links. Check that the class exists before calling it, so the theme works with older versions of the store.
+
+| Method | Returns |
+|---|---|
+| `get_learner_summary(int $userid, ?int $days = null)` | For a learner's dashboard: `expiring` (time-limited access ending within `$days`, default the expiry reminder setting, at least 7), `awaiting` (offline orders waiting for approval), `unpaid` (online orders not paid yet), `cartcount` and `carturl`, and `purchasesurl` (LearnCommerce Pro's purchases page; `null` without Pro) |
+| `get_recent_orders(int $limit = 5)` | Latest orders of any status, with reference, status (`label`, `tone`), total, courses, buyer and the order link (LearnCommerce Pro's admin order page when installed, otherwise the buyer order page) |
+| `get_orders_awaiting_approval(int $limit = 5)` | `count`, the oldest `orders` and the filtered orders list `url` (LearnCommerce Pro; `null` without Pro) |
+| `get_expiring_access(int $days = 7, int $limit = 10)` | Bought access ending within `$days` for every buyer: `count` and the soonest `items` (user, course, end date, days left) |
+
+Headline numbers and charts (sales reports) are part of LearnCommerce Pro.
 
 ## 5. Receipts (LearnCommerce Pro)
 
-PDF receipt generation (`local\receipt::create_pdf($order)` rendering a `receipt_pdf` template into a `local\receipt_pdf` TCPDF document) and the `receipt.php` page that serves it are implemented entirely in LearnCommerce Pro, built from the free plugin's store name, logo, address and receipt footer settings. See Pro's own developer documentation for the TCPDF details. The free plugin's `store::pro_installed()` guard, and the `receipturl` it builds in `order_manager::export_order()`, are what link a free-plugin order page to Pro's receipt when Pro is present.
+PDF receipt generation (`local\receipt::create_pdf($order)` rendering a `receipt_pdf` template into a `local\receipt_pdf` TCPDF document) and the `receipt.php` page that serves it are implemented entirely in LearnCommerce Pro, built from the free plugin's store name and logo (Pro has its own invoice footer setting). See Pro's own developer documentation for the TCPDF details. The free plugin's `store::pro_installed()` guard, and the `receipturl` it builds in `order_manager::export_order()`, are what link a free-plugin order page to Pro's receipt when Pro is present.
 
 ## 6. Messages
 

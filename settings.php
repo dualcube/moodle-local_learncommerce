@@ -102,14 +102,6 @@ if ($ADMIN->fulltree) {
         ['maxfiles' => 1, 'accepted_types' => ['.png', '.jpg', '.jpeg', '.gif']]
     ));
 
-    $settings->add(new admin_setting_configtext(
-        'local_learncommerce/receiptfooter',
-        get_string('receiptfooter', 'local_learncommerce'),
-        get_string('receiptfooter_desc', 'local_learncommerce'),
-        '',
-        PARAM_TEXT
-    ));
-
     $settings->add(new admin_setting_heading(
         'local_learncommerce/storefrontheading',
         get_string('storefront', 'local_learncommerce'),
@@ -120,6 +112,13 @@ if ($ADMIN->fulltree) {
         'local_learncommerce/showinnav',
         get_string('showinnav', 'local_learncommerce'),
         get_string('showinnav_desc', 'local_learncommerce'),
+        1
+    ));
+
+    $settings->add(new admin_setting_configcheckbox(
+        'local_learncommerce/productredirect',
+        get_string('productredirect', 'local_learncommerce'),
+        get_string('productredirect_desc', 'local_learncommerce'),
         1
     ));
 
@@ -134,7 +133,10 @@ if ($ADMIN->fulltree) {
     $settings->add(new admin_setting_configcolourpicker(
         'local_learncommerce/accentcolor',
         get_string('accentcolor', 'local_learncommerce'),
-        get_string('accentcolor_desc', 'local_learncommerce'),
+        \local_learncommerce\local\theme_integration::theme_provides_tokens()
+            ? get_string('accentcolor_desc', 'local_learncommerce') . ' '
+                . get_string('accentcolortheme', 'local_learncommerce', get_string('pluginname', 'theme_' . $CFG->theme))
+            : get_string('accentcolor_desc', 'local_learncommerce'),
         store::DEFAULT_ACCENT
     ));
 }

@@ -43,6 +43,8 @@ class hook_listener {
     public static function after_config(): void {
         global $USER;
 
+        self::redirect_enrolment_page();
+
         if (self::should_skip_setup_wizard_prompt()) {
             return;
         }
@@ -62,6 +64,25 @@ class hook_listener {
 
         unset_config('promptsetupwizard', 'local_learncommerce');
         redirect(new \moodle_url('/local/learncommerce/setup_wizard.php'));
+    }
+
+    /**
+     * Sends a GET of enrol/index.php for a store course to its product page (see buy_path).
+     */
+    private static function redirect_enrolment_page(): void {
+        global $CFG, $USER;
+        if (
+            self::is_non_interactive_request() || !empty($CFG->upgraderunning)
+            || ($_SERVER['REQUEST_METHOD'] ?? 'GET') !== 'GET'
+            || !str_ends_with($_SERVER['SCRIPT_NAME'] ?? '', '/enrol/index.php')
+            || !get_config('local_learncommerce', 'version')
+        ) {
+            return;
+        }
+        $url = buy_path::product_url_for(optional_param('id', 0, PARAM_INT), (int) ($USER->id ?? 0));
+        if ($url) {
+            redirect($url);
+        }
     }
 
     /**
@@ -104,7 +125,7 @@ class hook_listener {
      * @param before_standard_top_of_body_html_generation $hook
      */
     public static function before_standard_top_of_body_html(before_standard_top_of_body_html_generation $hook): void {
-        global $PAGE, $OUTPUT;
+        global $PAGE;
 
         if ($PAGE->pagelayout !== 'admin') {
             return;
@@ -126,7 +147,8 @@ class hook_listener {
 
         $link = \html_writer::link($wizardurl, get_string('runsetupwizard', 'local_learncommerce'), ['class' => 'alert-link']);
 
-        $hook->add_html($OUTPUT->notification(get_string('setupwizard_reminder', 'local_learncommerce', $link), 'info'));
+        // A page notification: themes show it inside the page, not above a fixed header.
+        \core\notification::info(get_string('setupwizard_reminder', 'local_learncommerce', $link));
     }
 
     /**
