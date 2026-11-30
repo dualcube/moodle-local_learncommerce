@@ -31,21 +31,20 @@ use local_learncommerce\local\store;
 $ADMIN->add('localplugins', new admin_category('local_learncommerce', get_string('pluginname', 'local_learncommerce')));
 
 // Management pages, each gated by its own capability so store staff don't need site config.
+// Products has its own link in the primary navigation, beside "Shop", so its menu entry is
+// hidden here; the page is still registered so admin_externalpage_setup() finds it.
 $pages = [
-    'setup_wizard' => ['setupwizard', '/local/learncommerce/setup_wizard.php', 'moodle/site:config'],
-    'products' => ['products', '/local/learncommerce/admin/products.php', 'local/learncommerce:manageproducts'],
-    'orders' => ['orders', '/local/learncommerce/admin/orders.php', 'local/learncommerce:manageorders'],
-    'coupons' => ['coupons', '/local/learncommerce/admin/coupons.php', 'local/learncommerce:managecoupons'],
-    'reports' => ['reports', '/local/learncommerce/admin/reports.php', 'local/learncommerce:viewreports'],
-    'import' => ['importfee', '/local/learncommerce/admin/import.php', 'local/learncommerce:manageproducts'],
+    'setup_wizard' => ['setupwizard', '/local/learncommerce/setup_wizard.php', 'moodle/site:config', false],
+    'products' => ['products', '/local/learncommerce/admin/products.php', 'local/learncommerce:manageproducts', true],
 ];
 
-foreach ($pages as $name => [$string, $path, $capability]) {
+foreach ($pages as $name => [$string, $path, $capability, $hidden]) {
     $ADMIN->add('local_learncommerce', new admin_externalpage(
         'local_learncommerce_' . $name,
         get_string($string, 'local_learncommerce'),
         new moodle_url($path),
-        $capability
+        $capability,
+        $hidden
     ));
 }
 
@@ -189,43 +188,6 @@ if ($ADMIN->fulltree) {
         get_string('expiryreminderdays_desc', 'local_learncommerce'),
         7,
         PARAM_INT
-    ));
-}
-
-$ADMIN->add('local_learncommerce', $settings);
-
-// Tax.
-$settings = new admin_settingpage('local_learncommerce_tax', get_string('settings_tax', 'local_learncommerce'));
-
-if ($ADMIN->fulltree) {
-    $settings->add(new admin_setting_configcheckbox(
-        'local_learncommerce/taxenabled',
-        get_string('taxenabled', 'local_learncommerce'),
-        get_string('taxenabled_desc', 'local_learncommerce'),
-        0
-    ));
-
-    $settings->add(new admin_setting_configtext(
-        'local_learncommerce/taxrate',
-        get_string('taxrate', 'local_learncommerce'),
-        '',
-        0,
-        PARAM_FLOAT
-    ));
-
-    $settings->add(new admin_setting_configtext(
-        'local_learncommerce/taxlabel',
-        get_string('taxlabel', 'local_learncommerce'),
-        '',
-        '',
-        PARAM_TEXT
-    ));
-
-    $settings->add(new admin_setting_configcheckbox(
-        'local_learncommerce/taxinclusive',
-        get_string('taxinclusive', 'local_learncommerce'),
-        get_string('taxinclusive_desc', 'local_learncommerce'),
-        0
     ));
 }
 

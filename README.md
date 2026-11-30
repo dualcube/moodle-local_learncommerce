@@ -19,16 +19,17 @@ LearnCommerce for Moodle
 # Description
 
 LearnCommerce is a native Moodle store: it lets you sell your Moodle courses from a storefront on
-your own Moodle site, with a cart, checkout, coupons, tax, receipts and sales reports - no
-WordPress or external shop needed.
+your own Moodle site, with a cart and checkout - no WordPress or external shop needed.
 
 It takes payments through Moodle's own payment subsystem, so every payment gateway installed on
 your site (PayPal ships with Moodle; community gateways such as Stripe and Razorpay plug in the
 same way) works with the store out of the box. Buyers are enrolled automatically as soon as they
 pay.
 
-This is the free edition. LearnCommerce Pro adds subscriptions, bundles, B2B seat sales,
-instructor revenue sharing, multi-currency pricing and more.
+This is the free edition. LearnCommerce Pro adds coupons, tax, sales reports, staff order
+management, PDF receipts, buyer purchase history and wishlists, importing courses from core
+"Enrolment on payment", subscriptions, bundles, B2B seat sales, instructor revenue sharing,
+multi-currency pricing and more.
 
 1. <a href="https://github.com/dualcube/moodle-local_learncommerce">LearnCommerce - Moodle Add On</a>
 
@@ -50,19 +51,13 @@ Already selling with WooCommerce? See
 * **Pricing** - one-time price, a scheduled sale price, and free courses through the store.
 * **Enrolment** - automatic enrolment on payment, lifetime or N-day access, an expiry reminder
   before access ends, and manual grant / remove access from the order.
-* **Coupons** - percentage or fixed amount, start and expiry dates, usage limit, site-wide or for
-  one course.
-* **Tax** - one store-wide rate, with prices shown inclusive or exclusive of tax.
-* **Orders** - order list with status filters and search, approve offline payments, cancel, mark
-  as refunded (optionally removing access), and a branded PDF receipt.
-* **My purchases** - buyers see the courses they bought, their orders and receipts, and their
-  wishlist.
-* **Emails** - order placed (with payment instructions), receipt, enrolment and expiry reminder,
-  each editable with placeholders, sent through Moodle's messaging so users keep control of
-  their notification preferences.
-* **Reports** - revenue, orders, courses sold and average order for a chosen period, revenue by
-  day or month, and sales by course.
-* **Migration** - import courses and prices from core "Enrolment on payment" in one click.
+* **Orders** - every purchase is recorded and tracked through to payment, approval and enrolment;
+  stale unpaid orders are cancelled automatically. Browsing, approving offline payments,
+  cancelling, refunding and PDF receipts are a LearnCommerce Pro feature.
+* **Emails** - order placed (with payment instructions), enrolment and expiry reminder, each
+  editable with placeholders, sent through Moodle's messaging so users keep control of their
+  notification preferences. The order-paid email links to a receipt when LearnCommerce Pro is
+  installed.
 * **Platform** - Privacy API (export and delete), capability-based permissions for store staff,
   events in the site logs, and a guided setup wizard.
 
@@ -131,25 +126,24 @@ The wizard walks through:
    accounts).
 2. **Checkout** - whether visitors can create an account at checkout, and whether to accept
    bank transfer / offline payment, with the instructions buyers see.
-3. **Tax** - an optional store-wide tax rate, inclusive or exclusive.
-4. **Import** - add courses that already use "Enrolment on payment" to the store.
-5. **Summary** - a readiness check, with links to fix anything missing.
+3. **Summary** - a readiness check, with links to fix anything missing.
 
 Then add courses to the store from LearnCommerce > Products (or "Sell in store" in a course's
 More menu). The shop is at `/local/learncommerce/index.php` and linked as "Shop" in the main
 menu.
 
-Store staff who are not site administrators can be given the `local/learncommerce:manageproducts`,
-`manageorders`, `managecoupons` and `viewreports` capabilities; the Manager role has them by default.
+Store staff who are not site administrators can be given the `local/learncommerce:manageproducts`
+capability; the Manager role has it by default. Managing orders (approving offline payments,
+cancelling, refunding) requires LearnCommerce Pro and the `moodle/site:config` capability.
 
 [(Back to top)](#table-of-contents)
 
 # Uninstallation
 
 Go to Site administration > Plugins > Plugin overview, find LearnCommerce under Local plugins,
-and click Uninstall. This deletes the store's products, orders, coupons, carts and wishlists;
-enrolments already granted to buyers are kept. Then remove the `local/learncommerce` folder from
-your Moodle installation.
+and click Uninstall. This deletes the store's products, orders and carts; enrolments already
+granted to buyers are kept. Then remove the `local/learncommerce` folder from your Moodle
+installation.
 
 [(Back to top)](#table-of-contents)
 
@@ -161,8 +155,8 @@ Languages
 
 Classes
 -------
-`classes/local` contains the store logic (products, cart, pricing, coupons, orders, enrolment,
-notifications, receipts, reports, import and the setup wizard); `classes/payment` holds the
+`classes/local` contains the store logic (products, cart, pricing, orders, enrolment,
+notifications and the setup wizard); `classes/payment` holds the
 callbacks for Moodle's payment subsystem; `classes/form` and `classes/settings` contain the
 Moodle forms; `classes/event`, `classes/task` and `classes/privacy` hold the events, scheduled
 tasks and Privacy API provider.
@@ -170,15 +164,18 @@ tasks and Privacy API provider.
 `classes/hook` holds the hooks other plugins (such as LearnCommerce Pro) use to extend the
 store, through Moodle's hook API: the buyer's currency (`active_currency`), currency conversion
 and the payment account per currency, a course's price (`product_price`), the cart's lines
-before coupons and tax (`cart_lines`), the tax rule for a buyer (`tax_settings`), whether a
-course can be bought (`purchase_check`), delivering a paid line some other way than enrolling
-the buyer (`before_access_granted`), and extra HTML in named slots of the storefront pages
-(`storefront_html`). Without listeners the store behaves exactly as described above.
+before any add-on discount and tax are worked out (`cart_lines`) - this is how LearnCommerce Pro
+adds coupons without any coupon code in this edition - the tax rule for a buyer (`tax_settings`)
+- how LearnCommerce Pro adds tax - whether a course can be bought (`purchase_check`), delivering
+a paid line some other way than enrolling the buyer (`before_access_granted`), and extra HTML in
+named slots of the storefront pages (`storefront_html`). Without listeners the store sells
+courses with no coupons and no tax, exactly as described above.
 
 Pages
 -----
-The storefront pages (`index.php`, `product.php`, `cart.php`, `checkout.php`, `order.php`,
-`purchases.php`) are at the plugin root; store management pages are in `admin/`.
+The storefront pages (`index.php`, `product.php`, `cart.php`, `checkout.php`, `order.php`) are at
+the plugin root; `admin/` has the product management pages. Order browsing, approval, refunds,
+receipts, buyer purchase history and wishlists are LearnCommerce Pro pages.
 
 Templates and styles
 --------------------

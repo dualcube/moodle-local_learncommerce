@@ -56,6 +56,16 @@ class store {
     }
 
     /**
+     * Whether LearnCommerce Pro is installed, for storefront links to pages (my purchases,
+     * wishlist, receipts, order management) that moved there from this free plugin.
+     *
+     * @return bool
+     */
+    public static function pro_installed(): bool {
+        return \core_component::get_component_directory('local_learncommerce_pro') !== null;
+    }
+
+    /**
      * Store name shown on the storefront, emails and receipts.
      *
      * @return string
@@ -202,24 +212,22 @@ class store {
     }
 
     /**
-     * The single store-wide tax rule.
+     * The store's own tax rule: none. This edition sells without tax; an add-on
+     * listening to the tax_settings hook can supply a real rule.
      *
      * @return array{enabled: bool, rate: float, inclusive: bool, label: string}
      */
     public static function get_tax_settings(): array {
-        $enabled = (bool) self::config('taxenabled', 0);
-        $label = trim((string) self::config('taxlabel'));
-
         return [
-            'enabled' => $enabled,
-            'rate' => $enabled ? max(0.0, (float) self::config('taxrate', 0)) : 0.0,
-            'inclusive' => $enabled && (bool) self::config('taxinclusive', 0),
-            'label' => $label !== '' ? $label : get_string('tax', 'local_learncommerce'),
+            'enabled' => false,
+            'rate' => 0.0,
+            'inclusive' => false,
+            'label' => get_string('tax', 'local_learncommerce'),
         ];
     }
 
     /**
-     * The tax rule for a buyer: the store-wide rule, unless an add-on picks one by
+     * The tax rule for a buyer: none by default, unless an add-on picks one by
      * where the buyer is.
      *
      * @param int $userid Buyer, 0 for a visitor.

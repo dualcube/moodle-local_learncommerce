@@ -26,13 +26,10 @@
 require(__DIR__ . '/../../config.php');
 require_once($CFG->libdir . '/adminlib.php');
 
-use local_learncommerce\form\import_form;
-use local_learncommerce\local\importer;
 use local_learncommerce\local\setup_wizard;
 use local_learncommerce\local\store;
 use local_learncommerce\settings\payments_form;
 use local_learncommerce\settings\store_form;
-use local_learncommerce\settings\tax_form;
 
 global $CFG, $OUTPUT, $PAGE;
 
@@ -138,70 +135,6 @@ switch ($step) {
             'intro' => get_string('payments_intro', 'local_learncommerce'),
             'notification' => $notification . $gatewaynote,
             'formhtml' => $form->render(),
-        ]);
-        break;
-
-    case 'tax':
-        $form = new tax_form($pageurl);
-        $notification = '';
-
-        if ($data = $form->get_data()) {
-            set_config('taxenabled', (int) !empty($data->taxenabled), 'local_learncommerce');
-            set_config('taxrate', (float) $data->taxrate, 'local_learncommerce');
-            set_config('taxlabel', trim($data->taxlabel), 'local_learncommerce');
-            set_config('taxinclusive', (int) !empty($data->taxinclusive), 'local_learncommerce');
-            $notification = $OUTPUT->notification(get_string('settingssaved', 'local_learncommerce'), 'success');
-
-            if (!empty($data->saveandcontinue)) {
-                setup_wizard::mark_step_complete($step);
-                redirect($nexturl);
-            }
-        } else {
-            $form->set_data((object) [
-                'taxenabled' => (bool) store::config('taxenabled', 0),
-                'taxrate' => (float) store::config('taxrate', 0),
-                'taxlabel' => store::config('taxlabel'),
-                'taxinclusive' => (bool) store::config('taxinclusive', 0),
-            ]);
-        }
-
-        $content = $OUTPUT->render_from_template('local_learncommerce/step', [
-            'heading' => get_string('step_tax', 'local_learncommerce'),
-            'intro' => get_string('tax_intro', 'local_learncommerce'),
-            'notification' => $notification,
-            'formhtml' => $form->render(),
-        ]);
-        break;
-
-    case 'import':
-        $form = new import_form($pageurl, ['wizard' => true]);
-        $notification = '';
-
-        if ($data = $form->get_data()) {
-            if (!empty($data->runimport)) {
-                $result = importer::import(!empty($data->overwrite), !empty($data->disablefee));
-                $message = get_string('import_result', 'local_learncommerce', (object) $result);
-                $notification = $OUTPUT->notification($message, 'success');
-            }
-
-            setup_wizard::mark_step_complete($step);
-
-            if (!empty($data->skipimport)) {
-                redirect($nexturl);
-            }
-        }
-
-        $candidates = importer::get_candidates();
-        $extra = $candidates
-            ? html_writer::tag('p', get_string('import_found', 'local_learncommerce', count($candidates)))
-            : $OUTPUT->notification(get_string('import_none', 'local_learncommerce'), 'info');
-
-        $content = $OUTPUT->render_from_template('local_learncommerce/step', [
-            'heading' => get_string('step_import', 'local_learncommerce'),
-            'intro' => get_string('import_intro', 'local_learncommerce'),
-            'notification' => $notification . $extra,
-            'formhtml' => $form->render(),
-            'extra' => $notification ? $OUTPUT->single_button($nexturl, get_string('next'), 'get') : '',
         ]);
         break;
 

@@ -23,12 +23,14 @@ LearnCommerce sends buyers a message when they place a bank transfer order, when
 | Message | Sent to | When | Editable |
 |---|---|---|---|
 | Order placed (bank transfer) | Buyer | They place a bank transfer order | Yes |
-| Receipt (order paid) | Buyer | An order is completed: online payment, approved transfer or free order | Yes |
+| Order paid | Buyer | An order is completed: online payment, approved transfer or free order | Yes |
 | Course access granted | Buyer | For each course they got access to | Yes |
 | Access expiry reminder | Buyer | **Expiry reminder** days before time-limited access ends (7 by default) | Yes |
-| Order awaiting approval | Store managers (everyone with `local/learncommerce:manageorders`) | A bank transfer order is placed | No |
+| Order awaiting approval | Site administrators (anyone with `moodle/site:config`) | A bank transfer order is placed | No |
 
 The expiry reminder is sent once per course purchase, by a task that runs every morning. Lifetime access never sends one.
+
+The free edition still sends the **order awaiting approval** notification when a bank transfer order is placed, but approving it requires LearnCommerce Pro's order management screen (see [ORDERS](ORDERS.md)). The order-paid email links to a PDF receipt only when LearnCommerce Pro is installed.
 
 ## Edit a message
 

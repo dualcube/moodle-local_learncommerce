@@ -66,6 +66,8 @@ All in `\local_learncommerce\hook\`, tagged `learncommerce` in **Site administra
 
 **`before_access_granted`.** Call `skip()` when your plugin delivers the line itself: a gift for someone else, a course unlocked later, a section-only purchase. The order still completes and the item stays `enrolled = 0` unless you change it.
 
+**LearnCommerce Pro's own listeners** (`classes/local/hook_listener.php`, registered in Pro's `db/hooks.php`) are a worked example of two of these: `cart_lines` is how Pro applies a coupon discount to matching lines, and `tax_settings` is how Pro supplies its configured store-wide tax rate. Without Pro installed, neither hook has a listener, so the free plugin applies no discount and charges no tax, exactly as documented in the user guides.
+
 **`storefront_html`.** Fragments are printed as given, so escape them. Slots:
 
 | Page | Slots | `params` |
@@ -100,9 +102,9 @@ Registered in `db/hooks.php`, implemented in `local\hook_listener`.
 |---|---|
 | `\core\hook\after_config` | Redirect to the setup wizard once after install |
 | `\core\hook\output\before_standard_top_of_body_html_generation` | Setup wizard reminder on admin pages |
-| `\core\hook\navigation\primary_extend` | "Shop" in the primary navigation |
+| `\core\hook\navigation\primary_extend` | "Shop" and "Products" (gated by `manageproducts`) in the primary navigation |
 
-Legacy callbacks in `lib.php`: `extend_navigation_course` ("Sell in store"), `myprofile_navigation` ("My purchases") and `pluginfile` (store logo).
+Legacy callbacks in `lib.php`: `extend_navigation_course` ("Sell in store") and `pluginfile` (store logo). There is no `myprofile_navigation` callback in the free plugin — LearnCommerce Pro's own `lib.php` adds the "My purchases" profile-page link when Pro is installed.
 
 ## 5. Adding a new hook
 

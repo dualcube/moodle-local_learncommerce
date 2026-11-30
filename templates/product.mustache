@@ -130,6 +130,7 @@
                             <button type="submit" class="lc-btn lc-btn-block">{{#pix}} cart, local_learncommerce {{/pix}} {{#str}} addtocart, local_learncommerce {{/str}}</button>
                         </form>
                         {{#loggedin}}
+                        {{#wishlisturl}}
                         <form method="post" action="{{wishlisturl}}">
                             <input type="hidden" name="sesskey" value="{{sesskey}}">
                             <input type="hidden" name="courseid" value="{{courseid}}">
@@ -140,6 +141,7 @@
                                 {{^inwishlist}}{{#pix}} heart, local_learncommerce, {{#str}} addtowishlist, local_learncommerce {{/str}} {{/pix}}{{/inwishlist}}
                             </button>
                         </form>
+                        {{/wishlisturl}}
                         {{/loggedin}}
                     </div>
                     {{/incart}}

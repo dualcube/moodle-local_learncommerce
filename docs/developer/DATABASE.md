@@ -1,33 +1,32 @@
 # Database
 
-The free plugin creates six tables, all defined in `db/install.xml`. Every table is read and written through one class, named in the table below; don't query them from elsewhere.
+The free plugin creates **four** tables, all defined in `db/install.xml`. Every table is read and written through one class, named in the table below; don't query them from elsewhere. (Coupons and wishlists used to be free-plugin tables; both the `local_learncommerce_coupon` and `local_learncommerce_wishlist` tables, and the `coupon`/`wishlist` classes that owned them, now live entirely in LearnCommerce Pro — see Pro's own `docs/developer/DATABASE.md` for the current table names.)
 
 | Table | Owner class | Holds |
 |---|---|---|
 | `local_learncommerce_product` | `local\product` | One row per course in the store |
-| `local_learncommerce_coupon` | `local\coupon` | Discount codes |
 | `local_learncommerce_orders` | `local\order_manager` (created by `local\checkout`) | Orders |
 | `local_learncommerce_item` | `local\order_manager` | Courses in an order and the access each gave |
 | `local_learncommerce_cart` | `local\cart` | Signed-in users' carts (visitors' carts live in `$SESSION->local_learncommerce_cart`) |
-| `local_learncommerce_wishlist` | `local\wishlist` | Saved courses |
 
 ## Relationships
 
 ```
 course 1 ── 0..1 product
 orders 1 ── n item ── 1 course          (item.coursename keeps a copy if the course goes)
-orders n ── 0..1 coupon                 (orders.couponcode keeps a copy if the coupon goes)
 orders 1 ── 0..1 payments (core)        (online orders only)
-user   1 ── n orders, cart, wishlist
+user   1 ── n orders, cart
 ```
+
+`orders.discount` and `orders.tax`/`taxrate`/`taxinclusive` are generic columns filled from whatever a `cart_lines`/`tax_settings` hook listener (LearnCommerce Pro) computed at checkout; the free plugin applies no discount and zero tax on its own, so these columns are 0 without Pro. There is no foreign key from `orders` to a coupon table in the free plugin — Pro owns coupon identity and keeps its own record of which coupon (if any) an order used.
 
 ## Rules worth knowing
 
 - **Money columns** are `number(12,2)`. Amounts are rounded with `store::round()` (the currency's decimal places) before they are stored.
-- **Orders keep copies** of what may change later: the course name on each item, the coupon code, the tax rate and inclusive flag, and the currency. Reports and receipts never re-read prices or settings for past orders.
+- **Orders keep copies** of what may change later: the course name on each item, the tax rate and inclusive flag, and the currency. Past orders are never re-priced from current settings.
 - **`orders.userid` becomes 0** when the buyer's data is deleted through the privacy API. Code that reads orders must handle a missing buyer. See [PRIVACY](PRIVACY.md).
 - **`item.enrolled`** is 1 while the enrolment the line granted is in place; `item.expirynotified` stops the expiry reminder being sent twice.
-- **`coupon.usedcount`** only counts completed orders; it is incremented in `order_manager::complete_order()`.
+- **`item.discount`** is a per-line discount set by a `cart_lines` hook listener (such as Pro's coupon logic) before `pricing::calculate()` runs; the free plugin never sets it itself.
 - **Statuses** are strings (`pending`, `onhold`, `completed`, `cancelled`, `refunded`; methods `online`, `offline`, `free`). Use the `order_manager::STATUS_*` and `METHOD_*` constants.
 
 ## Upgrades
@@ -58,28 +57,6 @@ A course offered for sale in the store, with its price and access rules.
 
 Keys and indexes: foreign-unique `courseid` → `course.id`; foreign `usermodified` → `user.id`; index `status`.
 
-## `local_learncommerce_coupon`
-
-Discount codes that can be applied at checkout.
-
-| Column | Type | Notes |
-|---|---|---|
-| `id` | int(10) |  |
-| `code` | char(100) | The code buyers enter, stored upper case. |
-| `discounttype` | char(10) | percent or fixed. Default percent. |
-| `amount` | number(12,2) | Percentage (0-100) or fixed amount in the store currency. Default 0. |
-| `courseid` | int(10) | Course the coupon is limited to, 0 for site-wide. Default 0. |
-| `maxuses` | int(10) | Total number of paid orders that may use the coupon, 0 for unlimited. Default 0. |
-| `usedcount` | int(10) | Number of completed orders that used the coupon. Default 0. |
-| `timestart` | int(10) | Valid from, 0 for immediately. Default 0. |
-| `timeend` | int(10) | Expiry, 0 for never. Default 0. |
-| `enabled` | int(1) | Default 1. |
-| `usermodified` | int(10) | Default 0. |
-| `timecreated` | int(10) | Default 0. |
-| `timemodified` | int(10) | Default 0. |
-
-Keys and indexes: foreign `usermodified` → `user.id`; unique index `code`.
-
 ## `local_learncommerce_orders`
 
 Orders placed in the store.
@@ -92,13 +69,11 @@ Orders placed in the store.
 | `paymentmethod` | char(20) | online, offline or free. Default online. |
 | `currency` | char(3) |  |
 | `subtotal` | number(12,2) | Default 0. |
-| `discount` | number(12,2) | Default 0. |
-| `tax` | number(12,2) | Default 0. |
+| `discount` | number(12,2) | Set by a `cart_lines` hook listener (such as a Pro coupon); 0 without one. Default 0. |
+| `tax` | number(12,2) | Set by a `tax_settings` hook listener (such as Pro's tax config); 0 without one. Default 0. |
 | `total` | number(12,2) | Default 0. |
-| `taxrate` | number(6,3) | Tax rate in percent at the time of the order. Default 0. |
+| `taxrate` | number(6,3) | Tax rate in percent at the time of the order; 0 without a `tax_settings` listener. Default 0. |
 | `taxinclusive` | int(1) | Whether prices included tax at the time of the order. Default 0. |
-| `couponid` | int(10) | Nullable. |
-| `couponcode` | char(100) | Copy of the code, kept if the coupon is later deleted. Nullable. |
 | `paymentid` | int(10) | Core payments.id for online payments. Nullable. |
 | `gateway` | char(100) | Payment gateway that took the payment. Nullable. |
 | `notes` | text | Admin notes, such as a refund reason. Nullable. |
@@ -107,7 +82,7 @@ Orders placed in the store.
 | `timemodified` | int(10) | Default 0. |
 | `timepaid` | int(10) | Default 0. |
 
-Keys and indexes: foreign `userid` → `user.id`; foreign `couponid` → `local_learncommerce_coupon.id`; foreign `paymentid` → `payments.id`; index `status`; index `timepaid`.
+Keys and indexes: foreign `userid` → `user.id`; foreign `paymentid` → `payments.id`; index `status`; index `timepaid`. No `couponid`/`couponcode` columns — coupon identity is owned entirely by LearnCommerce Pro.
 
 ## `local_learncommerce_item`
 
@@ -120,7 +95,7 @@ Courses bought in an order, with the access each one granted.
 | `courseid` | int(10) |  |
 | `coursename` | char(255) | Copy of the course name, kept if the course is later renamed or deleted. |
 | `price` | number(12,2) | Unit price charged, after any sale price. Default 0. |
-| `discount` | number(12,2) | Coupon discount applied to this line. Default 0. |
+| `discount` | number(12,2) | Per-line discount set by a `cart_lines` hook listener (such as a Pro coupon); 0 without one. Default 0. |
 | `total` | number(12,2) | price minus discount, before tax. Default 0. |
 | `durationdays` | int(10) | Access length bought, 0 for lifetime. Default 0. |
 | `enrolled` | int(1) | 1 while the buyer holds the enrolment this line granted. Default 0. |
@@ -134,19 +109,6 @@ Keys and indexes: foreign `orderid` → `local_learncommerce_orders.id`; foreign
 ## `local_learncommerce_cart`
 
 Courses in a signed-in user's cart.
-
-| Column | Type | Notes |
-|---|---|---|
-| `id` | int(10) |  |
-| `userid` | int(10) |  |
-| `courseid` | int(10) |  |
-| `timecreated` | int(10) | Default 0. |
-
-Keys and indexes: foreign `userid` → `user.id`; foreign `courseid` → `course.id`; unique index `userid, courseid`.
-
-## `local_learncommerce_wishlist`
-
-Courses a user has saved for later.
 
 | Column | Type | Notes |
 |---|---|---|

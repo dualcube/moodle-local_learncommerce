@@ -17,12 +17,11 @@ A **product** puts one Moodle course in the store, with its price, an optional s
 3. [Run a sale](#run-a-sale)
 4. [Choose how long access lasts](#choose-how-long-access-lasts)
 5. [Hide or remove a course](#hide-or-remove-a-course)
-6. [Import from Enrolment on payment](#import-from-enrolment-on-payment)
-7. [Settings explained](#settings-explained)
+6. [Settings explained](#settings-explained)
 
 ## The Products page
 
-**Site administration → Plugins → Local plugins → LearnCommerce → Products** lists every course on the site with its store price, access length and status.
+**Products**, next to **Shop** in the main menu (visible to anyone with `local/learncommerce:manageproducts`), lists every course on the site with its store price, access length and status.
 
 | Control | What it does |
 |---|---|
@@ -75,23 +74,6 @@ Buyers can't buy a course they can already access. Once their access has ended, 
 | Stop selling for a while | Untick **Show in store** | Nobody can buy it; everyone who bought it keeps access |
 | Take it out of the store for good | **Remove from store** at the bottom of the product form, then confirm | Same: past orders and access are kept |
 
-## Import from Enrolment on payment
-
-If your courses already use Moodle's **Enrolment on payment** method, you can copy them into the store in one go: **LearnCommerce → Import from Enrolment on payment** (also step 4 of the setup wizard).
-
-For each course with an enabled Enrolment on payment instance:
-
-- The **price** becomes the product price. If a course has several instances, the lowest price is used.
-- The **enrolment duration** becomes the access length, in whole days.
-- The product is created **published**.
-
-| Option | What it does |
-|---|---|
-| **Update courses already in the store** | Also overwrite the price and access of courses that already have a product. Their sale settings are kept. |
-| **Disable "Enrolment on payment" in imported courses** | Turns off the old payment method so buyers only see the store. Existing enrolments are not touched. |
-
-Courses priced in a different currency from the store are skipped and counted separately, because converting prices automatically would be guesswork. Price those by hand.
-
 ## Settings explained
 
 | Field | What it does | Why you might change it |
@@ -105,5 +87,5 @@ Courses priced in a different currency from the store are skipped and counted se
 ## Related
 
 - [STOREFRONT](STOREFRONT.md) - what buyers see once the course is published.
-- [COUPONS](COUPONS.md) - discount codes on top of the price.
 - [TROUBLESHOOTING](TROUBLESHOOTING.md#a-buyer-paid-but-is-not-enrolled) - if buyers are not enrolled.
+- Coupon codes and importing from "Enrolment on payment" are LearnCommerce Pro features; see Pro's own documentation.

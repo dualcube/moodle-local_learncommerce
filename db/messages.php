@@ -46,7 +46,7 @@ $messageproviders = [
         'defaults' => $buyerdefaults,
     ],
     'orderawaitingapproval' => [
-        'capability' => 'local/learncommerce:manageorders',
+        'capability' => 'moodle/site:config',
         'defaults' => $buyerdefaults,
     ],
 ];

@@ -13,8 +13,9 @@ Everything is stored against the **system context**.
 | `local_learncommerce_orders` | `userid`, amounts, payment method, gateway, payment id, `notes`, times | The order record and the store's accounting |
 | `local_learncommerce_item` | Courses bought and access dates (through the order's `userid`) | What the buyer bought and until when |
 | `local_learncommerce_cart` | `userid`, courses | The buyer's cart |
-| `local_learncommerce_wishlist` | `userid`, courses | Saved courses |
-| `local_learncommerce_orders`, `_product`, `_coupon` | `usermodified` | Which staff member last changed the record |
+| `local_learncommerce_orders`, `_product` | `usermodified` | Which staff member last changed the record |
+
+There is no `local_learncommerce_wishlist` or `local_learncommerce_coupon` table in the free plugin — both moved to LearnCommerce Pro along with the wishlist and coupon features, and Pro has its own privacy provider for its own tables.
 
 Declared subsystem links: `core_payment` (payments made for orders) and `core_message` (store messages). Enrolments are created through the manual enrolment plugin and are covered by its own provider.
 
@@ -25,8 +26,8 @@ Declared subsystem links: `core_payment` (payments made for orders) and `core_me
 | Path | Contents |
 |---|---|
 | `LearnCommerce / Orders` | Every order of the user with its items, amounts, status, dates and notes |
-| `LearnCommerce / Cart`, `LearnCommerce / Wishlist` | The courses in the user's cart and wishlist |
-| `LearnCommerce / Records last changed by you` | Orders, products and coupons where the user is `usermodified` |
+| `LearnCommerce / Cart` | The courses in the user's cart |
+| `LearnCommerce / Records last changed by you` | Orders and products where the user is `usermodified` |
 
 ## 3. Deletion
 
@@ -34,9 +35,9 @@ Deleting a user's data **keeps the orders for the store's accounting, with no pe
 
 | Data | On delete |
 |---|---|
-| Cart, wishlist | Rows deleted |
+| Cart | Rows deleted |
 | Orders | `userid` set to 0, `notes` cleared; amounts, items and dates kept |
-| `usermodified` on orders, products, coupons | Set to 0 |
+| `usermodified` on orders, products | Set to 0 |
 
 `delete_data_for_all_users_in_context()` does the same for every user at once. Code that reads orders must therefore handle `userid = 0`: `order_manager::grant_access()` skips such orders, the order page shows "deleted user", and events pass no `relateduserid`.
 

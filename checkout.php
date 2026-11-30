@@ -131,7 +131,7 @@ foreach ($summary['removed'] as $name) {
     echo $OUTPUT->notification(get_string('removedfromcart', 'local_learncommerce', $name), 'info');
 }
 
-$context = storefront::base_context('cart', $cart) + cart_view::export($summary, $url) + [
+$context = storefront::base_context('cart', $cart) + cart_view::export($summary) + [
     'actionurl' => $url->out(false),
     'needsaccount' => !$loggedin,
     'accountformhtml' => $accountformhtml,
@@ -140,7 +140,7 @@ $context = storefront::base_context('cart', $cart) + cart_view::export($summary,
     'hasmethods' => !empty($methods),
     'isfree' => $isfree,
     'cannotpay' => !$isfree && !$methods,
-    'showcoupon' => true,
+    'showcoupon' => false,
     'paymentextrahtml' => storefront::extra_html('checkout', 'payment'),
     'summaryextrahtml' => storefront::extra_html('checkout', 'summary'),
 ];

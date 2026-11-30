@@ -22,7 +22,7 @@
     Context variables required for this template:
     * style, header, sesskey, carturl - page context.
     * lines, haslines, itemcount - see local_learncommerce/cart_lines.
-    * coupon, couponreturnurl, totals - see local_learncommerce/order_summary.
+    * totals - see local_learncommerce/order_summary.
     * checkouturl, shopurl - page URLs.
 
     Example context (json):
@@ -34,8 +34,6 @@
         "haslines": false,
         "lines": [],
         "itemcount": "0 courses",
-        "coupon": null,
-        "couponreturnurl": "/local/learncommerce/cart.php",
         "totals": {"subtotal": "$0.00", "total": "$0.00"},
         "checkouturl": "https://example.com/local/learncommerce/checkout.php",
         "shopurl": "https://example.com/local/learncommerce/index.php"

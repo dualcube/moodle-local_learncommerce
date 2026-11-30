@@ -1,6 +1,6 @@
 # Output and Templates
 
-How the store renders pages, receipts and messages: page setup, the template list, styles, and the rules the templates follow.
+How the store renders pages and messages: page setup, the template list, styles, and the rules the templates follow. PDF receipts are a LearnCommerce Pro feature (Pro has its own `receipt_pdf` template and `local\receipt`/`local\receipt_pdf` classes); the free plugin has neither.
 
 ## 1. Storefront pages
 
@@ -14,7 +14,7 @@ echo $OUTPUT->header(), $OUTPUT->render_from_template('local_learncommerce/cart'
 ```
 
 - `setup_page()` sets the system context, `standard` layout, a title ending in the store name, the body class `local-learncommerce-page`, and a "Shop" breadcrumb.
-- `base_context($active, $cart)` returns `style` (the accent colour as a CSS variable), `sesskey`, `loggedin`, cart and wishlist URLs, and `header`, the context of the `store_header` partial (store name, logo, shop/cart/purchases links, cart count and the active tab).
+- `base_context($active, $cart)` returns `style` (the accent colour as a CSS variable), `sesskey`, `loggedin`, cart URL, and `header`, the context of the `store_header` partial (store name, logo, shop/cart links, cart count and the active tab). The wishlist URL and the purchases link are only filled in when `store::pro_installed()` is true, pointing at LearnCommerce Pro's pages; otherwise they are empty and the template hides them.
 - Admin pages use `admin_externalpage_setup()` and Moodle's standard admin markup, not the storefront look.
 
 ## 2. Templates
@@ -22,22 +22,21 @@ echo $OUTPUT->header(), $OUTPUT->render_from_template('local_learncommerce/cart'
 | Template | Used by | Purpose |
 |---|---|---|
 | `shop` | `index.php` | Search, sort, category chips and the course grid |
-| `product_card` | `shop`, `purchases` | One course card; the whole card links to the product page |
+| `product_card` | `shop` | One course card; the whole card links to the product page |
 | `product` | `product.php` | Hero with course facts, summary, syllabus, instructors, buy box |
 | `cart` | `cart.php` | Cart page |
 | `cart_lines` | `cart`, `checkout` | The courses in the cart |
-| `order_summary` | `cart`, `checkout` | Coupon box and totals |
+| `order_summary` | `cart`, `checkout` | Totals; `showcoupon` is a flag an add-on can set to show its own coupon form in a `storefront_html` slot — the free edition never sets it |
 | `checkout` | `checkout.php` | Account form for visitors, then payment method choice |
 | `order` | `order.php` | Pay button, offline instructions, or the courses bought |
-| `purchases` | `purchases.php` | Courses, orders and wishlist tabs |
 | `store_header` | Every storefront template | The store bar |
-| `admin_order` | `admin/order.php` | Order details and actions for managers |
-| `admin_filter` | `admin/orders.php`, `admin/products.php` | Search box and drop-down filter |
+| `admin_filter` | `admin/products.php` | Search box and drop-down filter |
 | `step` | `setup_wizard.php` | One wizard step |
 | `summary` | `setup_wizard.php` | The wizard's readiness table |
-| `receipt_pdf` | `local\receipt` | Receipt body for TCPDF |
 
 Every template has a doc comment with a valid **Example context (json)**; Mustache lint renders it in CI.
+
+`purchases`, `admin_order` and `receipt_pdf` templates, and the pages/classes that used them (`purchases.php`, `admin/order.php`, `local\receipt`/`local\receipt_pdf`), moved to LearnCommerce Pro along with the features they render.
 
 ## 3. Rules the templates follow
 
@@ -52,15 +51,9 @@ Every template has a doc comment with a valid **Example context (json)**; Mustac
 
 `styles.css` is loaded by Moodle on every page, so every rule is scoped under `.local-learncommerce` (the wrapper of every storefront template) to never change theme pages. Colours use CSS custom properties; `--lc-accent` comes from the **Accent colour** setting through `base_context()['style']`. The styles follow the theme's light and dark mode and Bootstrap 4 and 5 class names.
 
-## 5. Receipts
+## 5. Receipts (LearnCommerce Pro)
 
-`local\receipt::create_pdf($order)` renders `receipt_pdf` into a `local\receipt_pdf` document, a TCPDF subclass that leaves out TCPDF's hidden credit line so the PDF carries only the store's branding. TCPDF understands a small part of HTML and CSS:
-
-- Use tables for layout, with `style="width: 100%; padding: Npx; border-spacing: 0;"` (Mustache lint rejects the old `cellpadding` attribute; TCPDF reads the CSS).
-- Inline styles only; no external CSS, no flexbox.
-- The logo is embedded from the stored file.
-
-`receipt.php` serves the PDF to the buyer or to anyone with `manageorders`, for completed and refunded orders only.
+PDF receipt generation (`local\receipt::create_pdf($order)` rendering a `receipt_pdf` template into a `local\receipt_pdf` TCPDF document) and the `receipt.php` page that serves it are implemented entirely in LearnCommerce Pro, built from the free plugin's store name, logo, address and receipt footer settings. See Pro's own developer documentation for the TCPDF details. The free plugin's `store::pro_installed()` guard, and the `receipturl` it builds in `order_manager::export_order()`, are what link a free-plugin order page to Pro's receipt when Pro is present.
 
 ## 6. Messages
 

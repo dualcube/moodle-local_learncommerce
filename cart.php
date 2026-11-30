@@ -15,7 +15,7 @@
 // along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
 /**
- * Cart page, and the add / remove / coupon actions posted to it.
+ * Cart page, and the add / remove actions posted to it.
  *
  * @package    local_learncommerce
  * @author     DualCube <admin@dualcube.com>
@@ -29,7 +29,6 @@ require(__DIR__ . '/../../config.php');
 
 use local_learncommerce\local\cart;
 use local_learncommerce\local\cart_view;
-use local_learncommerce\local\coupon;
 use local_learncommerce\local\storefront;
 
 if (!empty($CFG->forcelogin)) {
@@ -69,23 +68,6 @@ if ($action !== '' && confirm_sesskey()) {
                 $cart->remove($courseid);
                 redirect($url);
                 break;
-
-            case 'applycoupon':
-                $code = optional_param('couponcode', '', PARAM_ALPHANUMEXT);
-                coupon::validate($code, $cart->get_courseids());
-                $cart->set_coupon_code($code);
-                redirect(
-                    $returnurl ? new moodle_url($returnurl) : $url,
-                    get_string('couponapplied', 'local_learncommerce'),
-                    null,
-                    \core\output\notification::NOTIFY_SUCCESS
-                );
-                break;
-
-            case 'removecoupon':
-                $cart->set_coupon_code('');
-                redirect($returnurl ? new moodle_url($returnurl) : $url);
-                break;
         }
     } catch (moodle_exception $e) {
         redirect(
@@ -105,15 +87,11 @@ foreach ($summary['removed'] as $name) {
     echo $OUTPUT->notification(get_string('removedfromcart', 'local_learncommerce', $name), 'info');
 }
 
-if ($summary['couponerror'] !== '') {
-    echo $OUTPUT->notification($summary['couponerror'], 'warning');
-}
-
-$context = storefront::base_context('cart', $cart) + cart_view::export($summary, $url) + [
+$context = storefront::base_context('cart', $cart) + cart_view::export($summary) + [
     'checkouturl' => (new moodle_url('/local/learncommerce/checkout.php'))->out(false),
     'shopurl' => (new moodle_url('/local/learncommerce/index.php'))->out(false),
     'removable' => true,
-    'showcoupon' => true,
+    'showcoupon' => false,
     'mainextrahtml' => storefront::extra_html('cart', 'main'),
     'summaryextrahtml' => storefront::extra_html('cart', 'summary'),
 ];

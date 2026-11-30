@@ -2,32 +2,21 @@
 
 ## What it does
 
-Every purchase is an **order**: who bought, which courses, what they paid, how, and what access each course gave. From the Orders pages you find orders, approve bank transfers, cancel unpaid orders, record refunds and grant or remove access by hand.
+Every purchase is an **order**: who bought, which courses, what they paid, how, and what access each course gave. LearnCommerce creates and tracks orders through checkout and payment, automatically cancels unpaid ones, and grants access on completion — all of this is core to the free edition and works without LearnCommerce Pro.
+
+**Browsing orders, approving bank transfers, cancelling, refunding, granting/removing access by hand, and PDF receipts are a LearnCommerce Pro feature** (admin order management). Without Pro, orders are still created and tracked correctly, buyers still get their emails and enrolment, but there is no admin screen to look them up or act on them by hand.
 
 ## Why it matters
 
-- It is the record of every sale, for support questions ("I paid but can't get in") and for your accounts.
-- Bank transfer orders need a person to approve them.
-- Refunds happen in your payment gateway; recording them here keeps your reports right and lets you remove access.
+- Orders are the record of every sale, used by checkout, enrolment, auto-cancellation and (with Pro) by support and reporting.
+- Bank transfer orders need a person to approve them — this review step requires Pro.
+- Refunds happen in your payment gateway; recording them against the order (to update access and reporting) requires Pro.
 
 **In this guide**
 
-1. [Find an order](#find-an-order)
-2. [Order statuses](#order-statuses)
-3. [The order page](#the-order-page)
-4. [Approve a bank transfer](#approve-a-bank-transfer)
-5. [Cancel an order](#cancel-an-order)
-6. [Record a refund](#record-a-refund)
-7. [Grant or remove access by hand](#grant-or-remove-access-by-hand)
-8. [Receipts](#receipts)
-
-## Find an order
-
-**Site administration → Plugins → Local plugins → LearnCommerce → Orders** lists every order, newest first, 30 to a page.
-
-- **Search** by order number (`LC-000042` or just `42`), or by the buyer's name or email.
-- **Filter** by status.
-- The list shows the order number, date, buyer (with a link to their profile), total, payment method and status.
+1. [Order statuses](#order-statuses)
+2. [What free handles on its own](#what-free-handles-on-its-own)
+3. [What requires LearnCommerce Pro](#what-requires-learncommerce-pro)
 
 ## Order statuses
 
@@ -39,64 +28,29 @@ Every purchase is an **order**: who bought, which courses, what they paid, how, 
 | Cancelled | Abandoned or rejected | No | Nothing; kept for the record |
 | Refunded | Marked refunded | Only if you kept it | Nothing; kept for the record |
 
-Unpaid **Pending** online orders are cancelled automatically after the number of days set in **Cancel unpaid orders after** (see [PAYMENTS](PAYMENTS.md#unpaid-orders)).
+Unpaid **Pending** online orders are cancelled automatically after the number of days set in **Cancel unpaid orders after** (see [PAYMENTS](PAYMENTS.md#unpaid-orders)). This auto-cancel task runs in the free edition.
 
-## The order page
+The buyer's own order page (at their order's URL, also linked from their confirmation email) shows the buyer, dates, payment method, each course with price/discount/access, and subtotal/total — this page is part of the free edition.
 
-Click an order number to open it. It shows:
+## What free handles on its own
 
-- the buyer, dates placed and paid, payment method, gateway and payment ID;
-- each course with its price, discount, total and **Access** (lifetime or until a date, and whether the buyer is enrolled now);
-- subtotal, coupon discount, tax and total;
-- **Notes**: reasons you gave when cancelling or refunding;
-- **View as buyer**: the order page the buyer sees.
+- Creating an order at checkout, recording the coupon discount and tax that Pro's hooks applied (the free plugin itself charges no tax and applies no coupon on its own — see [SETTINGS](SETTINGS.md)).
+- Moving an order to **Completed** on successful online payment, enrolling the buyer in every course (through the course's Manual enrolments method).
+- Auto-cancelling stale **Pending** orders.
+- Sending the order-placed, order-paid, enrolment and expiry-reminder emails (see [EMAILS](EMAILS.md)).
+- The buyer's own order page.
 
-The actions available depend on the status, as in the table above.
+## What requires LearnCommerce Pro
 
-## Approve a bank transfer
-
-1. Check that the money has arrived and that the buyer quoted this order number.
-2. Open the order and click **Approve payment**.
-
-The order turns **Completed**, the buyer is enrolled in every course in the order, and they get their receipt and access emails.
-
-## Cancel an order
-
-For **Pending** or **On hold** orders that will never be paid:
-
-1. Optionally enter a **Reason**. It is kept in the order's notes.
-2. Click **Cancel order**.
-
-Nothing was paid and no access was given, so nothing else changes. If the order used a coupon, the coupon's usage count is not affected (coupons only count completed orders).
-
-## Record a refund
-
-LearnCommerce does not move money. Refund the buyer first in your gateway's dashboard (PayPal, Stripe, ...) or by bank transfer, then record it:
-
-1. Open the **Completed** order.
-2. Optionally enter a **Reason**.
-3. Leave **Also remove the buyer's access to these courses** ticked to unenrol them, or untick it to let them keep access.
-4. Click **Mark as refunded**.
-
-Refunded orders no longer count as sales in your reports; they are shown separately.
-
-LearnCommerce Pro can refund through PayPal, Stripe and Razorpay directly, refund part of an order, and let buyers request refunds.
-
-## Grant or remove access by hand
-
-On a **Completed** order, each course line has a button:
-
-- **Remove access** - unenrols the buyer from that course (through the course's Manual enrolments method). The order stays completed.
-- **Grant access** - enrols them again with the access length the order bought, starting today.
-
-Use these for support cases, such as a buyer who was unenrolled by mistake.
-
-## Receipts
-
-Every **Completed** or **Refunded** order has a PDF receipt with your store name, logo, address and receipt footer (set on **LearnCommerce → General**). Buyers download it from the order page or **My purchases**; store managers can download any order's receipt.
+- **Browsing orders**: a searchable, filterable list of every order (Site administration → Plugins → Local plugins → LearnCommerce Pro → Orders).
+- **Approving bank transfers**: moving an **On hold** order to **Completed** by hand once payment has arrived.
+- **Cancelling an order** by hand from the admin screen (the free edition still auto-cancels stale pending orders on its own).
+- **Recording a refund**: marking a **Completed** order **Refunded**, optionally removing the buyer's access. LearnCommerce Pro can also refund through PayPal, Stripe and Razorpay directly, refund part of an order, and let buyers request refunds.
+- **Granting or removing access by hand** on a completed order — for support cases such as a buyer unenrolled by mistake.
+- **PDF receipts** — a branded receipt per order, downloadable from the order page or **My purchases**. The free edition's order-paid email links to a receipt only when Pro is installed.
 
 ## Related
 
 - [PAYMENTS](PAYMENTS.md) - how orders get paid.
-- [REPORTS](REPORTS.md) - sales totals built from completed orders.
 - [EMAILS](EMAILS.md) - what buyers are sent at each step.
+- LearnCommerce Pro's own documentation covers order management, refunds, receipts and reports in detail.

@@ -38,9 +38,10 @@ use local_learncommerce\local\order_manager;
 /**
  * Privacy Subsystem implementation for local_learncommerce.
  *
- * Orders, carts and wishlists are all stored against the system context. Deleting a
- * user's data removes their cart and wishlist outright, but only unlinks their orders
- * from them (the order amounts stay for the store's accounting, with no buyer attached).
+ * Orders and carts are stored against the system context. Deleting a user's data removes
+ * their cart outright, but only unlinks their orders from them (the order amounts stay for
+ * the store's accounting, with no buyer attached). LearnCommerce Pro, if installed, holds
+ * its own wishlist data and privacy provider.
  */
 class provider implements
     \core_privacy\local\metadata\provider,
@@ -50,7 +51,6 @@ class provider implements
     protected const MODIFIER_TABLES = [
         'orders' => 'local_learncommerce_orders',
         'products' => 'local_learncommerce_product',
-        'coupons' => 'local_learncommerce_coupon',
     ];
 
     /**
@@ -66,7 +66,6 @@ class provider implements
             'paymentmethod' => 'privacy:metadata:orders:paymentmethod',
             'currency' => 'privacy:metadata:orders:currency',
             'total' => 'privacy:metadata:orders:total',
-            'couponcode' => 'privacy:metadata:orders:couponcode',
             'timecreated' => 'privacy:metadata:orders:timecreated',
             'timepaid' => 'privacy:metadata:orders:timepaid',
             'notes' => 'privacy:metadata:orders:notes',
@@ -86,19 +85,9 @@ class provider implements
             'timecreated' => 'privacy:metadata:cart:timecreated',
         ], 'privacy:metadata:cart');
 
-        $collection->add_database_table('local_learncommerce_wishlist', [
-            'userid' => 'privacy:metadata:wishlist:userid',
-            'courseid' => 'privacy:metadata:wishlist:courseid',
-            'timecreated' => 'privacy:metadata:wishlist:timecreated',
-        ], 'privacy:metadata:wishlist');
-
         $collection->add_database_table('local_learncommerce_product', [
             'usermodified' => 'privacy:metadata:product:usermodified',
         ], 'privacy:metadata:product');
-
-        $collection->add_database_table('local_learncommerce_coupon', [
-            'usermodified' => 'privacy:metadata:coupon:usermodified',
-        ], 'privacy:metadata:coupon');
 
         $collection->add_subsystem_link('core_payment', [], 'privacy:metadata:core_payment');
         $collection->add_subsystem_link('core_message', [], 'privacy:metadata:core_message');
@@ -132,7 +121,7 @@ class provider implements
             return;
         }
 
-        foreach (['local_learncommerce_orders', 'local_learncommerce_cart', 'local_learncommerce_wishlist'] as $table) {
+        foreach (['local_learncommerce_orders', 'local_learncommerce_cart'] as $table) {
             $userlist->add_from_sql('userid', "SELECT userid FROM {{$table}} WHERE userid > 0", []);
         }
 
@@ -200,7 +189,6 @@ class provider implements
                 'discount' => $order->discount,
                 'tax' => $order->tax,
                 'total' => $order->total,
-                'couponcode' => $order->couponcode,
                 'notes' => $order->notes ?? '',
                 'timecreated' => transform::datetime($order->timecreated),
                 'timepaid' => $order->timepaid ? transform::datetime($order->timepaid) : '',
@@ -212,7 +200,7 @@ class provider implements
     }
 
     /**
-     * Export the user's cart and wishlist.
+     * Export the user's cart.
      *
      * @param int $userid
      * @param context_system $context
@@ -221,7 +209,7 @@ class provider implements
     protected static function export_course_lists(int $userid, context_system $context, string $component): void {
         global $DB;
 
-        foreach (['cart' => 'local_learncommerce_cart', 'wishlist' => 'local_learncommerce_wishlist'] as $name => $table) {
+        foreach (['cart' => 'local_learncommerce_cart'] as $name => $table) {
             $records = $DB->get_records_sql(
                 "SELECT t.id, t.courseid, t.timecreated, c.fullname
                    FROM {{$table}} t
@@ -251,7 +239,7 @@ class provider implements
     }
 
     /**
-     * Export the orders, products and coupons the user was the last to change.
+     * Export the orders and products the user was the last to change.
      *
      * @param int $userid
      * @param context_system $context
@@ -295,7 +283,6 @@ class provider implements
         }
 
         $DB->delete_records('local_learncommerce_cart');
-        $DB->delete_records('local_learncommerce_wishlist');
         $DB->set_field_select('local_learncommerce_orders', 'notes', null, 'userid > 0');
         $DB->set_field_select('local_learncommerce_orders', 'userid', 0, 'userid > 0');
 
@@ -331,8 +318,8 @@ class provider implements
     }
 
     /**
-     * Remove one user's cart and wishlist, unlink their orders and clear the orders'
-     * notes (which may name them), and forget them as the last editor of any record.
+     * Remove one user's cart, unlink their orders and clear the orders' notes (which may
+     * name them), and forget them as the last editor of any record.
      *
      * @param int $userid
      */
@@ -340,7 +327,6 @@ class provider implements
         global $DB;
 
         $DB->delete_records('local_learncommerce_cart', ['userid' => $userid]);
-        $DB->delete_records('local_learncommerce_wishlist', ['userid' => $userid]);
         $DB->set_field('local_learncommerce_orders', 'notes', null, ['userid' => $userid]);
         $DB->set_field('local_learncommerce_orders', 'userid', 0, ['userid' => $userid]);
 
@@ -358,7 +344,7 @@ class provider implements
     protected static function user_has_data(int $userid): bool {
         global $DB;
 
-        foreach (['local_learncommerce_orders', 'local_learncommerce_cart', 'local_learncommerce_wishlist'] as $table) {
+        foreach (['local_learncommerce_orders', 'local_learncommerce_cart'] as $table) {
             if ($DB->record_exists($table, ['userid' => $userid])) {
                 return true;
             }

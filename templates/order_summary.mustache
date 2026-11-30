@@ -20,46 +20,17 @@
     Coupon box and totals, shared by the cart and checkout pages.
 
     Context variables required for this template:
-    * carturl, sesskey - page context.
-    * coupon - {code, description} when a coupon is applied, else null.
-    * couponreturnurl - local URL to come back to after applying a coupon.
     * totals - {subtotal, hasdiscount, discount, hastax, taxlabel, taxrate, taxinclusive, tax, total}.
-    * showcoupon - whether to show the coupon form.
+    * showcoupon - reserved for an add-on that adds its own coupon form to a storefront_html slot.
 
     Example context (json):
     {
-        "carturl": "https://example.com/local/learncommerce/cart.php",
-        "sesskey": "abc123",
-        "coupon": {"code": "WELCOME20", "description": "20% off"},
-        "couponreturnurl": "/local/learncommerce/cart.php",
-        "showcoupon": true,
+        "showcoupon": false,
         "totals": {"subtotal": "$128.00", "hasdiscount": true, "discount": "$25.60", "hastax": true,
             "taxlabel": "VAT", "taxrate": "20", "taxinclusive": false, "tax": "$20.48", "total": "$122.88"}
     }
 }}
 <div class="lc-stack">
-    {{#showcoupon}}
-    {{#coupon}}
-    <form class="lc-coupon" method="post" action="{{carturl}}">
-        <input type="hidden" name="sesskey" value="{{sesskey}}">
-        <input type="hidden" name="action" value="removecoupon">
-        <input type="hidden" name="returnurl" value="{{couponreturnurl}}">
-        <p class="lc-note success">{{#str}} couponappliedcode, local_learncommerce, {"code": {{#quote}}{{code}}{{/quote}}, "description": {{#quote}}{{description}}{{/quote}}} {{/str}}</p>
-        <button type="submit" class="lc-btn lc-btn-link">{{#str}} remove {{/str}}</button>
-    </form>
-    {{/coupon}}
-    {{^coupon}}
-    <form class="lc-coupon" method="post" action="{{carturl}}">
-        <input type="hidden" name="sesskey" value="{{sesskey}}">
-        <input type="hidden" name="action" value="applycoupon">
-        <input type="hidden" name="returnurl" value="{{couponreturnurl}}">
-        <label class="visually-hidden sr-only" for="lc-couponcode">{{#str}} couponcode, local_learncommerce {{/str}}</label>
-        <input class="lc-input" id="lc-couponcode" type="text" name="couponcode" placeholder="{{#str}} couponcode, local_learncommerce {{/str}}" autocomplete="off">
-        <button type="submit" class="lc-btn">{{#str}} apply, local_learncommerce {{/str}}</button>
-    </form>
-    {{/coupon}}
-    {{/showcoupon}}
-
     {{#totals}}
     <dl class="lc-totals">
         <dt>{{#str}} subtotal, local_learncommerce {{/str}}</dt>

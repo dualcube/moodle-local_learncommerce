@@ -40,7 +40,7 @@
             "reference": "LC-000042", "date": "27 October 2026, 10:00 AM",
             "status": {"label": "Completed", "tone": "success"}, "iscompleted": true, "ispending": false, "isonhold": false,
             "method": "Online payment", "gateway": "PayPal", "subtotal": "$49.00", "hasdiscount": false, "discount": "",
-            "couponcode": "", "hastax": false, "tax": "", "taxlabel": "Tax", "taxrate": "0", "taxinclusive": false, "total": "$49.00",
+            "hastax": false, "tax": "", "taxlabel": "Tax", "taxrate": "0", "taxinclusive": false, "total": "$49.00",
             "receipturl": "#",
             "items": [{"coursename": "Data Analysis with Python", "courseurl": "#", "price": "$49.00", "discount": "",
                 "total": "$49.00", "enrolled": true, "access": "Lifetime access"}]
@@ -142,7 +142,7 @@
                 <dt>{{#str}} subtotal, local_learncommerce {{/str}}</dt>
                 <dd>{{subtotal}}</dd>
                 {{#hasdiscount}}
-                <dt>{{#str}} discountcode, local_learncommerce, {{couponcode}} {{/str}}</dt>
+                <dt>{{#str}} discount, local_learncommerce {{/str}}</dt>
                 <dd class="lc-discount">&minus;{{discount}}</dd>
                 {{/hasdiscount}}
                 {{#hastax}}

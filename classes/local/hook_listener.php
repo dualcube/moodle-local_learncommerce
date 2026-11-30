@@ -152,5 +152,15 @@ class hook_listener {
             null,
             'local_learncommerce_shop'
         );
+
+        if (has_capability('local/learncommerce:manageproducts', \core\context\system::instance())) {
+            $hook->get_primaryview()->add(
+                get_string('products', 'local_learncommerce'),
+                new \moodle_url('/local/learncommerce/admin/products.php'),
+                \navigation_node::TYPE_CUSTOM,
+                null,
+                'local_learncommerce_products'
+            );
+        }
     }
 }

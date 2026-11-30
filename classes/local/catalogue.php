@@ -412,7 +412,9 @@ class catalogue {
 
         $userid = $cart->get_userid();
         $incart = array_flip($cart->get_courseids());
-        $wishlist = $userid ? array_flip(wishlist::get_courseids($userid)) : [];
+        $wishlistclass = '\\local_learncommerce_pro\\local\\wishlist';
+        $wishlist = ($userid && class_exists($wishlistclass))
+            ? array_flip($wishlistclass::get_courseids($userid)) : [];
         $state = [];
 
         foreach ($courseids as $courseid) {

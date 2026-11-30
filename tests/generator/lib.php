@@ -23,7 +23,6 @@
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-use local_learncommerce\local\coupon;
 use local_learncommerce\local\product;
 
 /**
@@ -45,27 +44,5 @@ class local_learncommerce_generator extends component_generator_base {
             'saleend' => 0,
             'durationdays' => 0,
         ]));
-    }
-
-    /**
-     * Create a coupon.
-     *
-     * @param array $record Must include code; defaults to 10% off site-wide.
-     * @return stdClass The coupon record.
-     */
-    public function create_coupon(array $record): stdClass {
-        global $DB;
-
-        $id = coupon::save((object) ($record + [
-            'discounttype' => coupon::TYPE_PERCENT,
-            'amount' => 10,
-            'courseid' => 0,
-            'maxuses' => 0,
-            'timestart' => 0,
-            'timeend' => 0,
-            'enabled' => 1,
-        ]));
-
-        return $DB->get_record(coupon::TABLE, ['id' => $id]);
     }
 }
