@@ -412,17 +412,16 @@ class catalogue {
 
         $userid = $cart->get_userid();
         $incart = array_flip($cart->get_courseids());
-        $wishlistclass = '\\local_learncommerce_pro\\local\\wishlist';
-        $wishlist = ($userid && class_exists($wishlistclass))
-            ? array_flip($wishlistclass::get_courseids($userid)) : [];
+        // Add-ons mark courses too, such as being in the buyer's wishlist.
+        $hook = new \local_learncommerce\hook\course_state(array_values($courseids), (int) $userid);
+        hooks::dispatch($hook);
         $state = [];
 
         foreach ($courseids as $courseid) {
             $state[$courseid] = [
                 'incart' => isset($incart[$courseid]),
-                'inwishlist' => isset($wishlist[$courseid]),
                 'enrolled' => $userid && $userid == $USER->id && enrolment::is_enrolled($courseid, $userid),
-            ];
+            ] + $hook->get_flags((int) $courseid) + ['inwishlist' => false];
         }
 
         return $state;

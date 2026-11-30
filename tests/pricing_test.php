@@ -108,4 +108,37 @@ final class pricing_test extends \advanced_testcase {
         $this->assertEqualsWithDelta(330.0, $result['discount'], 0.001);
         $this->assertEqualsWithDelta(670.0, $result['total'], 0.001);
     }
+
+    public function test_line_tax_hook_taxes_each_line(): void {
+        // Course 1 at 10%, course 2 at 0%.
+        $this->redirectHook(\local_learncommerce\hook\line_tax::class, static function ($hook): void {
+            $hook->set_taxes(array_map(static fn($line) => $line['courseid'] === 1 ? $line['total'] * 0.1 : 0.0, $hook->lines));
+        });
+        $tax = ['enabled' => true, 'rate' => 10.0, 'inclusive' => false, 'label' => 'Tax'];
+
+        $result = pricing::calculate(
+            [['courseid' => 1, 'price' => 100.0], ['courseid' => 2, 'price' => 100.0, 'discount' => 50.0]],
+            $tax,
+            'USD'
+        );
+
+        $this->assertEqualsWithDelta(10.0, $result['lines'][0]['tax'], 0.001);
+        $this->assertEqualsWithDelta(0.0, $result['lines'][1]['tax'], 0.001);
+        $this->assertEqualsWithDelta(10.0, $result['tax'], 0.001);
+        $this->assertEqualsWithDelta(160.0, $result['total'], 0.001);
+        $this->assertEqualsWithDelta(6.6667, $result['taxrate'], 0.001);
+    }
+
+    public function test_line_tax_hook_with_inclusive_prices(): void {
+        $this->redirectHook(\local_learncommerce\hook\line_tax::class, static function ($hook): void {
+            $hook->set_taxes(array_map(static fn($line) => $line['total'] - $line['total'] / 1.2, $hook->lines));
+        });
+        $tax = ['enabled' => true, 'rate' => 20.0, 'inclusive' => true, 'label' => 'VAT'];
+
+        $result = pricing::calculate([['courseid' => 1, 'price' => 120.0]], $tax, 'USD');
+
+        $this->assertEqualsWithDelta(20.0, $result['tax'], 0.001);
+        $this->assertEqualsWithDelta(120.0, $result['total'], 0.001);
+        $this->assertEqualsWithDelta(20.0, $result['taxrate'], 0.001);
+    }
 }

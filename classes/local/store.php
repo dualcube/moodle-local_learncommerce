@@ -26,6 +26,7 @@
 namespace local_learncommerce\local;
 
 use core_payment\helper as payment_helper;
+use moodle_url;
 
 /**
  * Store-wide settings and money helpers.
@@ -56,13 +57,18 @@ class store {
     }
 
     /**
-     * Whether LearnCommerce Pro is installed, for storefront links to pages (my purchases,
-     * wishlist, receipts, order management) that moved there from this free plugin.
+     * A link to a page an add-on provides (purchases, wishlist, receipt, adminorder),
+     * or null when none does. See \local_learncommerce\hook\store_url.
      *
-     * @return bool
+     * @param string $name
+     * @param array $params
+     * @return moodle_url|null
      */
-    public static function pro_installed(): bool {
-        return \core_component::get_component_directory('local_learncommerce_pro') !== null;
+    public static function addon_url(string $name, array $params = []): ?moodle_url {
+        $hook = new \local_learncommerce\hook\store_url($name, $params);
+        hooks::dispatch($hook);
+
+        return $hook->get_url();
     }
 
     /**
@@ -242,7 +248,8 @@ class store {
         );
         hooks::dispatch($hook);
 
-        return $hook->get_tax();
+        // Who the rule is for travels with it, for listeners taxing order lines.
+        return ['userid' => $userid] + $hook->get_tax();
     }
 
     /**

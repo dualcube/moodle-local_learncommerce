@@ -42,6 +42,9 @@ class pricing {
      * With inclusive tax, prices already contain tax and the tax is the part of the
      * discounted total that is tax; with exclusive tax, it is added on top.
      *
+     * An add-on can tax each line differently (tax classes, stacked or tiered rates)
+     * through the line_tax hook.
+     *
      * @param array $lines Each an array with at least 'courseid' (int) and 'price' (float),
      *                     and optionally 'discount' (float).
      * @param array $tax As returned by store::get_tax_settings_for().
@@ -70,11 +73,70 @@ class pricing {
         $discount = store::round($discount, $currency);
         $taxable = store::round(max(0.0, $subtotal - $discount), $currency);
 
+        if (!empty($tax['enabled'])) {
+            $hook = new \local_learncommerce\hook\line_tax(
+                $lines,
+                $tax,
+                !empty($tax['inclusive']),
+                $currency,
+                (int) ($tax['userid'] ?? 0)
+            );
+            hooks::dispatch($hook);
+
+            if (($linetaxes = $hook->get_taxes()) !== null) {
+                return self::apply_line_tax($lines, $linetaxes, $subtotal, $discount, $taxable, $tax, $currency);
+            }
+        }
+
         return [
             'lines' => $lines,
             'subtotal' => $subtotal,
             'discount' => $discount,
         ] + self::apply_tax($taxable, $tax, $currency);
+    }
+
+    /**
+     * Totals from line taxes an add-on worked out. The order's rate is then the effective
+     * rate over the whole order.
+     *
+     * @param array $lines With 'total' set.
+     * @param float[] $linetaxes Keyed like $lines.
+     * @param float $subtotal
+     * @param float $discount
+     * @param float $taxable
+     * @param array $tax
+     * @param string $currency
+     * @return array As calculate() returns.
+     */
+    protected static function apply_line_tax(
+        array $lines,
+        array $linetaxes,
+        float $subtotal,
+        float $discount,
+        float $taxable,
+        array $tax,
+        string $currency
+    ): array {
+        $inclusive = !empty($tax['inclusive']);
+        $taxamount = 0.0;
+
+        foreach (array_keys($lines) as $key) {
+            $lines[$key]['tax'] = store::round(max(0.0, (float) ($linetaxes[$key] ?? 0)), $currency);
+            $taxamount += $lines[$key]['tax'];
+        }
+
+        $taxamount = store::round($taxamount, $currency);
+        $net = $inclusive ? $taxable - $taxamount : $taxable;
+
+        return [
+            'lines' => $lines,
+            'subtotal' => $subtotal,
+            'discount' => $discount,
+            'tax' => $taxamount,
+            'total' => $inclusive ? $taxable : store::round($taxable + $taxamount, $currency),
+            'taxrate' => $net > 0 ? round($taxamount / $net * 100, 4) : (float) ($tax['rate'] ?? 0),
+            'taxinclusive' => $inclusive,
+        ];
     }
 
     /**

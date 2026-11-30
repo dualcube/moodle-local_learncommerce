@@ -118,6 +118,7 @@ $string['accessended'] = 'Access ended {$a}';
 $string['accesslifetime'] = 'Lifetime access';
 $string['accessremoved'] = 'Access removed';
 $string['accessuntil'] = 'Access until {$a}';
+$string['addproduct'] = 'Add product';
 $string['confirmremoveproduct'] = 'Remove "{$a}" from the store? Buyers keep the access they already paid for, and past orders are kept.';
 $string['durationdays'] = 'Access length (days)';
 $string['durationdays_help'] = 'How many days of access each purchase gives. 0 gives lifetime access. Buyers get a reminder before time-limited access ends.';

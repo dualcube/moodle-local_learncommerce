@@ -56,8 +56,8 @@ class service_provider implements \core_payment\local\callback\service_provider 
 
     /**
      * Where the buyer lands after paying: the order page, which shows what they bought.
-     * An unknown payment area falls back to the buyer's purchases (LearnCommerce Pro) or,
-     * without Pro, the shop front page.
+     * An unknown payment area falls back to the buyer's purchases page, when an add-on
+     * provides one, else the shop front page.
      *
      * @param string $paymentarea Payment area
      * @param int $itemid Order id
@@ -65,9 +65,7 @@ class service_provider implements \core_payment\local\callback\service_provider 
      */
     public static function get_success_url(string $paymentarea, int $itemid): \moodle_url {
         if ($paymentarea !== store::PAYMENT_AREA) {
-            return store::pro_installed()
-                ? new \moodle_url('/local/learncommerce_pro/purchases.php')
-                : new \moodle_url('/local/learncommerce/index.php');
+            return store::addon_url('purchases') ?? new \moodle_url('/local/learncommerce/index.php');
         }
 
         return new \moodle_url('/local/learncommerce/order.php', ['id' => $itemid, 'paid' => 1]);

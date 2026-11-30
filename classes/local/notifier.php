@@ -102,7 +102,8 @@ class notifier {
             'u.id ASC'
         );
 
-        $url = new moodle_url('/local/learncommerce_pro/admin/order.php', ['id' => $order->id]);
+        $url = store::addon_url('adminorder', ['orderid' => (int) $order->id])
+            ?? new moodle_url('/local/learncommerce/order.php', ['id' => $order->id]);
         $a = (object) [
             'orderref' => order_manager::reference($order),
             'buyer' => fullname($buyer),

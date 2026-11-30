@@ -126,12 +126,8 @@ class product {
         $DB->delete_records(self::TABLE, ['courseid' => $courseid]);
         $DB->delete_records('local_learncommerce_cart', ['courseid' => $courseid]);
 
-        // Wishlists live in LearnCommerce Pro, if installed.
-        $wishlistclass = '\\local_learncommerce_pro\\local\\wishlist';
-
-        if (class_exists($wishlistclass)) {
-            $wishlistclass::delete_for_course($courseid);
-        }
+        // Add-ons forget what they keep for the course, such as wishlist entries.
+        hooks::dispatch(new \local_learncommerce\hook\product_deleted($courseid));
     }
 
     /**

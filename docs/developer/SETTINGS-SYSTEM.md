@@ -10,7 +10,7 @@ All configuration is in `config_plugins` under component `local_learncommerce` a
 store::config(string $name, $default = '')   // get_config() with a default for unset values
 ```
 
-Typed helpers wrap the common ones: `store::get_name()`, `get_currency()`, `get_payment_account_id()`, `offline_enabled()`, `guest_checkout_enabled()`, `get_accent_color()`, `get_logo_url()`, `pro_installed()`. Use them instead of reading keys directly, so defaults and hooks apply in one place.
+Typed helpers wrap the common ones: `store::get_name()`, `get_currency()`, `get_payment_account_id()`, `offline_enabled()`, `guest_checkout_enabled()`, `get_accent_color()`, `get_logo_url()`. Use them instead of reading keys directly, so defaults and hooks apply in one place.
 
 `store::get_tax_settings()` is **not** a config-backed getter: it hardcodes `enabled => false, rate => 0.0` (no tax). `get_tax_settings_for($userid, $currency)` dispatches the `tax_settings` hook over that hardcoded default, which is how LearnCommerce Pro supplies a real rate — there is no `taxenabled`/`taxrate` config in this plugin.
 

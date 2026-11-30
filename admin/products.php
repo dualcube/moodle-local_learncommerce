@@ -133,6 +133,23 @@ foreach (['all', 'instore', 'published', 'notinstore'] as $option) {
 echo $OUTPUT->header();
 echo $OUTPUT->heading(get_string('products', 'local_learncommerce'));
 
+// Products are made per course: "Add product" lists the courses not yet in the store, each with its own add link.
+$buttons = html_writer::link(
+    new moodle_url('/local/learncommerce/admin/products.php', ['filter' => 'notinstore']),
+    get_string('addproduct', 'local_learncommerce'),
+    ['class' => 'btn btn-primary me-2 mr-2']
+);
+
+// Add-ons add their own, such as a bundle.
+$actions = new \local_learncommerce\hook\admin_page_actions('products');
+\local_learncommerce\local\hooks::dispatch($actions);
+
+foreach ($actions->get_actions() as $action) {
+    $buttons .= html_writer::link($action['url'], s($action['label']), ['class' => 'btn btn-secondary me-2 mr-2']);
+}
+
+echo html_writer::div($buttons, 'mb-3');
+
 echo $OUTPUT->render_from_template('local_learncommerce/admin_filter', [
     'action' => $baseurl->out_omit_querystring(),
     'search' => $search,

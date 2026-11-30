@@ -44,8 +44,6 @@ class checkout {
      * @throws moodle_exception When the cart is empty or the method isn't available.
      */
     public static function place_order(cart $cart, string $method): \stdClass {
-        global $DB;
-
         $userid = $cart->get_userid();
 
         if (!$userid) {
@@ -58,9 +56,39 @@ class checkout {
             throw new moodle_exception('errorcartempty', 'local_learncommerce');
         }
 
-        $totals = $summary['totals'];
-        $method = self::resolve_method($method, (float) $totals['total'], $summary['currency']);
+        $clearcart = static function () use ($cart): void {
+            $cart->clear();
+        };
 
+        return self::create_order($userid, $summary['totals'], $summary['currency'], $method, '', $clearcart);
+    }
+
+    /**
+     * Save an order from priced lines, then complete it when free or tell the buyer and store
+     * managers when it is paid offline. Used by the cart checkout and by add-ons selling
+     * outside the cart (bundles, gifts, single sections).
+     *
+     * @param int $userid Buyer.
+     * @param array $totals As pricing::calculate() returns them; lines need courseid, coursename and durationdays.
+     * @param string $currency
+     * @param string $method One of the order_manager::METHOD_ constants; ignored for free orders.
+     * @param string $note Order note.
+     * @param callable|null $oncreated Called as fn(\stdClass $order) before the order is committed,
+     *                                 to save related records in the same transaction.
+     * @return \stdClass The order.
+     * @throws moodle_exception When the method isn't available.
+     */
+    public static function create_order(
+        int $userid,
+        array $totals,
+        string $currency,
+        string $method,
+        string $note = '',
+        ?callable $oncreated = null
+    ): \stdClass {
+        global $DB;
+
+        $method = self::resolve_method($method, (float) $totals['total'], $currency);
         $now = time();
         $transaction = $DB->start_delegated_transaction();
 
@@ -68,13 +96,14 @@ class checkout {
             'userid' => $userid,
             'status' => $method === order_manager::METHOD_OFFLINE ? order_manager::STATUS_ONHOLD : order_manager::STATUS_PENDING,
             'paymentmethod' => $method,
-            'currency' => $summary['currency'],
+            'currency' => $currency,
             'subtotal' => $totals['subtotal'],
             'discount' => $totals['discount'],
             'tax' => $totals['tax'],
             'total' => $totals['total'],
             'taxrate' => $totals['taxrate'],
             'taxinclusive' => $totals['taxinclusive'] ? 1 : 0,
+            'notes' => $note !== '' ? $note : null,
             'usermodified' => $userid,
             'timecreated' => $now,
             'timemodified' => $now,
@@ -90,7 +119,7 @@ class checkout {
                 'price' => $line['price'],
                 'discount' => $line['discount'],
                 'total' => $line['total'],
-                'durationdays' => $line['durationdays'],
+                'durationdays' => (int) $line['durationdays'],
                 'enrolled' => 0,
                 'timestart' => 0,
                 'timeend' => 0,
@@ -99,8 +128,11 @@ class checkout {
             ]);
         }
 
+        if ($oncreated) {
+            $oncreated($order);
+        }
+
         $transaction->allow_commit();
-        $cart->clear();
 
         order_created::create([
             'objectid' => $order->id,
