@@ -69,7 +69,7 @@ gateway callback               payment\service_provider::deliver_order()
 | `local\hook_listener` | Listeners for core hooks (wizard redirect and reminder, "Shop" and "Products" primary-nav links) |
 | `payment\service_provider` | `get_payable`, `get_success_url`, `deliver_order` for payment area `order` |
 
-Coupons, tax config, admin order browsing/approval/refund, PDF receipts, buyer purchase history, wishlists, sales reports and "Enrolment on payment" migration are implemented entirely in LearnCommerce Pro (`local_learncommerce_pro\local\coupon`, `tax`, `wishlist`, `receipt`/`receipt_pdf`, `report`, `importer`, and Pro's own `admin/order.php`/`admin/orders.php`/`admin/coupon.php`/`admin/coupons.php`/`admin/reports.php`/`admin/import.php`), not in this plugin.
+Coupons, tax config, admin order browsing/refund, PDF receipts, buyer purchase history, wishlists, sales reports and "Enrolment on payment" migration are implemented entirely in LearnCommerce Pro (`local_learncommerce_pro\local\coupon`, `tax`, `wishlist`, `receipt`/`receipt_pdf`, `report`, `importer`, and Pro's own `admin/order.php`/`admin/orders.php`/`admin/coupon.php`/`admin/coupons.php`/`admin/reports.php`/`admin/import.php`), not in this plugin.
 
 ## 5. Request lifecycle details
 

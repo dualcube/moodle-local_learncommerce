@@ -95,12 +95,7 @@ class notifier {
             return;
         }
 
-        $managers = get_users_by_capability(
-            \core\context\system::instance(),
-            'moodle/site:config',
-            'u.*',
-            'u.id ASC'
-        );
+        $managers = self::get_staff('moodle/site:config');
 
         $url = store::addon_url('adminorder', ['orderid' => (int) $order->id])
             ?? new moodle_url('/local/learncommerce/order.php', ['id' => $order->id]);
@@ -121,6 +116,17 @@ class notifier {
                 $a->orderref
             );
         }
+    }
+
+    /**
+     * Who to tell about something that needs a store manager: everyone with the capability, and the
+     * site admins, whom get_users_by_capability() leaves out.
+     *
+     * @param string $capability
+     * @return \stdClass[] Users, keyed by id.
+     */
+    public static function get_staff(string $capability): array {
+        return get_users_by_capability(\core\context\system::instance(), $capability, 'u.*', 'u.id ASC') + get_admins();
     }
 
     /**

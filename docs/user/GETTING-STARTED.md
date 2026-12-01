@@ -86,7 +86,7 @@ The readiness check looks at: the store currency, whether online payments are se
 
 **Inside a course** - the course's **More** menu has **Sell in store**, which opens that course's product page.
 
-**For buyers** - the shop's address is `yoursite/local/learncommerce/index.php`. See [STOREFRONT](STOREFRONT.md). Orders, coupons, reports, PDF receipts, buyer purchase history ("My purchases") and wishlists all require LearnCommerce Pro — without it, the free edition sells courses and enrols buyers with none of those extras.
+**For buyers** - the shop's address is `yoursite/local/learncommerce/index.php`. See [STOREFRONT](STOREFRONT.md). The order list, refunds, coupons, reports, PDF receipts, buyer purchase history ("My purchases") and wishlists all require LearnCommerce Pro — without it, the free edition sells courses and enrols buyers with none of those extras.
 
 ## 6. Ideas you will see everywhere
 

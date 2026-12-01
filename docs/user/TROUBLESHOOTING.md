@@ -49,7 +49,7 @@ Online orders can't be approved by hand. If a Pending online order really was pa
 ## The order is stuck on Pending
 
 - **Online order:** the buyer hasn't finished paying, or the gateway didn't confirm. The buyer can pay from their order page. Unpaid orders are cancelled after **Cancel unpaid orders after** days.
-- **Bank transfer orders** are **On hold**, not Pending: approving them requires LearnCommerce Pro's order management screen once the money arrives.
+- **Bank transfer orders** are **On hold**, not Pending: once the money arrives, approve them from the link in the **order awaiting approval** notification.
 
 ## "Message was not sent" when approving an order
 

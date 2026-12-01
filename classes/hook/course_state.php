@@ -54,10 +54,9 @@ final class course_state {
      *
      * @param int $courseid
      * @param string $flag
-     * @param bool $value
      */
-    public function set_flag(int $courseid, string $flag, bool $value = true): void {
-        $this->flags[$courseid][$flag] = $value;
+    public function set_flag(int $courseid, string $flag): void {
+        $this->flags[$courseid][$flag] = true;
     }
 
     /**

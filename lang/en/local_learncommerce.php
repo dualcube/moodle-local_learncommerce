@@ -149,8 +149,12 @@ $string['warncoursehidden'] = 'This course is hidden from students, so it won\'t
 $string['warnmanualenrol'] = 'Buyers are enrolled through the "Manual enrolments" method, which is disabled site-wide or in this course. Enable it, or buyers won\'t get access after paying.';
 
 // Orders.
+$string['approvepayment'] = 'Approve payment';
+$string['orderapproved'] = 'Payment approved. The buyer now has access.';
+$string['errornotonhold'] = 'This order is no longer waiting for approval.';
 $string['approve_desc'] = 'Approve once you have received payment. The buyer gets access to the courses and a receipt.';
 $string['buyer'] = 'Buyer';
+$string['cancelledbystaff'] = 'Cancelled by a store manager.';
 $string['cancelledbybuyer'] = 'Cancelled by the buyer.';
 $string['cancelledunpaid'] = 'Cancelled automatically: not paid within {$a} days.';
 $string['datepaid'] = 'Paid';

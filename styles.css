@@ -1184,3 +1184,14 @@ body.path-local-learncommerce_pro #page.drawers .main-inner {
         justify-content: space-between;
     }
 }
+
+/* A wide table scrolls inside its panel on small screens, and long links wrap. */
+.local-learncommerce .lc-panel {
+    overflow-wrap: anywhere;
+}
+
+.local-learncommerce .lc-panel:has(> .lc-table) {
+    position: relative; /* Keeps screen-reader-only headings inside the scroll area. */
+    overflow-x: auto;
+    overflow-wrap: normal;
+}

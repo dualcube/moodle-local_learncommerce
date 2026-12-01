@@ -58,7 +58,7 @@ All in `\local_learncommerce\hook\`, tagged `learncommerce` in **Site administra
 | `store_style` | `store::get_style_attribute()` | `get_style()` | `set_style($style)` (`''` for none) | `--lc-accent` from the Accent colour setting |
 | `line_tax` | `pricing::calculate()`, when tax is on | `lines` (with `total` after discount), `tax`, `inclusive`, `currency`, `userid` | `set_taxes([$key => $tax])` keyed like the lines | The order's single rate on the whole order |
 | `store_url` | `store::addon_url($name, $params)` | `name` (`purchases`, `wishlist`, `receipt`, `adminorder`), `params` (`orderid`) | `set_url($url)` | No link; the store hides it |
-| `course_state` | `catalogue::get_user_state()` | `courseids`, `userid` | `set_flag($courseid, $flag, $value)` | `inwishlist` false |
+| `course_state` | `catalogue::get_user_state()` | `courseids`, `userid` | `set_flag($courseid, $flag)` | `inwishlist` false |
 | `product_deleted` | `product::delete()` | `courseid` | (notification only) | Nothing |
 | `admin_page_actions` | `admin/products.php` | `page` (`products`) | `add_action($url, $label)` | Only the store's own buttons |
 

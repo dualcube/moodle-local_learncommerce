@@ -36,8 +36,9 @@ class storefront {
      *
      * @param moodle_url $url
      * @param string $title Page title, before the store name.
+     * @param string $navkey Key of the primary navigation link to highlight.
      */
-    public static function setup_page(moodle_url $url, string $title): void {
+    public static function setup_page(moodle_url $url, string $title, string $navkey = 'local_learncommerce_shop'): void {
         global $PAGE;
 
         $PAGE->set_context(\core\context\system::instance());
@@ -45,6 +46,7 @@ class storefront {
         $PAGE->set_pagelayout('standard');
         $PAGE->set_title($title . \moodle_page::TITLE_SEPARATOR . store::get_name());
         $PAGE->set_heading(store::get_name());
+        $PAGE->set_primary_active_tab($navkey);
         $PAGE->add_body_class('local-learncommerce-page');
         $PAGE->navbar->add(get_string('shop', 'local_learncommerce'), new moodle_url('/local/learncommerce/index.php'));
     }

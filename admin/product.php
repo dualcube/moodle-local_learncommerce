@@ -33,6 +33,9 @@ use local_learncommerce\local\store;
 
 $courseid = required_param('courseid', PARAM_INT);
 
+// Show this page under its list page in the breadcrumbs and menus.
+navigation_node::override_active_url(new moodle_url('/local/learncommerce/admin/products.php'), true);
+$PAGE->set_primary_active_tab('local_learncommerce_products');
 admin_externalpage_setup('local_learncommerce_products', '', ['courseid' => $courseid], '/local/learncommerce/admin/product.php');
 
 $course = get_course($courseid);
@@ -100,6 +103,7 @@ if ($product) {
     $form->set_data((object) ['courseid' => $courseid, 'status' => product::STATUS_PUBLISHED]);
 }
 
+$PAGE->navbar->add(get_string($product ? 'editproduct' : 'sellinstore', 'local_learncommerce') . ': ' . $coursename);
 echo $OUTPUT->header();
 echo $OUTPUT->heading(get_string($product ? 'editproduct' : 'sellinstore', 'local_learncommerce') . ': ' . $coursename);
 
