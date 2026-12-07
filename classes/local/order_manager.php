@@ -413,8 +413,8 @@ class order_manager {
             'taxinclusive' => (bool) $order->taxinclusive,
             'total' => store::format_price((float) $order->total, $currency),
             'url' => (new moodle_url('/local/learncommerce/order.php', ['id' => $order->id]))->out(false),
-            'receipturl' => store::pro_installed()
-                ? (new moodle_url('/local/learncommerce_pro/receipt.php', ['id' => $order->id]))->out(false) : '',
+            'receipturl' => ($receipt = store::addon_url('receipt', ['orderid' => (int) $order->id]))
+                ? $receipt->out(false) : '',
         ];
     }
 

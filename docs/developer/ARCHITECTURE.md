@@ -6,7 +6,7 @@ Reading order: this page, then [ORDER-LIFECYCLE](ORDER-LIFECYCLE.md), then the a
 
 ## 1. Design in one paragraph
 
-LearnCommerce is a `local` plugin that adds a storefront and store management to Moodle without changing any course. A **product** row sits next to a course with its price and access length. Buyers fill a **cart**, **checkout** turns it into an **order**, Moodle's **payment subsystem** takes the money through any installed gateway, and on payment `order_manager` enrols the buyer through the course's **manual enrolment** instance. The free edition stops there: order creation, payment, and enrolment are core. Coupons, tax, admin order management (browsing/approving/refunding), receipts, buyer purchase history, wishlists, sales reports and migration from "Enrolment on payment" all live in **LearnCommerce Pro**, which plugs in through this plugin's **hooks** (for coupons and tax) and by calling `order_manager` directly for everything else (admin order UI, receipts). The free plugin degrades gracefully when Pro is absent: `store::pro_installed()` and `class_exists()` guards on Pro's classes keep those links/buttons hidden rather than fatal.
+LearnCommerce is a `local` plugin that adds a storefront and store management to Moodle without changing any course. A **product** row sits next to a course with its price and access length. Buyers fill a **cart**, **checkout** turns it into an **order**, Moodle's **payment subsystem** takes the money through any installed gateway, and on payment `order_manager` enrols the buyer through the course's **manual enrolment** instance. The free edition stops there: order creation, payment, and enrolment are core. Coupons, tax, admin order management (browsing/approving/refunding), receipts, buyer purchase history, wishlists, sales reports and migration from "Enrolment on payment" all live in **LearnCommerce Pro**, which plugs in only through this plugin's **hooks** and by calling `order_manager` directly from its own pages. The free plugin contains no Pro code and never names Pro: links to pages it doesn't have (purchases, wishlist, receipts, order management) come from the `store_url` hook, wishlist state from `course_state`, per-line tax from `line_tax`, and extra admin buttons from `admin_page_actions`. Without a listener, those links and buttons are simply not shown.
 
 ## 2. Folders
 
@@ -53,7 +53,7 @@ gateway callback               payment\service_provider::deliver_order()
 
 | Class | Role |
 |---|---|
-| `local\store` | Config access with defaults; currency, payment account, gateways, tax settings (zero by default — Pro overrides via the `tax_settings` hook), rounding and price formatting; logo, accent colour; `pro_installed()` to detect LearnCommerce Pro |
+| `local\store` | Config access with defaults; currency, payment account, gateways, tax settings (zero by default — Pro overrides via the `tax_settings` hook), rounding and price formatting; logo, accent colour; `addon_url()` for links add-ons provide (dispatches `store_url`) |
 | `local\product` | Product records; sale window; `resolve_price()` (dispatches `product_price`); `check_purchase()` (dispatches `purchase_check`); availability |
 | `local\catalogue` | Shop listing, filters, sorting, cards, covers, instructors and syllabus preview; wishlist state read through a `class_exists()` guard on Pro's `local_learncommerce_pro\local\wishlist` when present |
 | `local\cart` | Cart storage (session or `local_learncommerce_cart`); `get_summary()` (dispatches `cart_lines` — this is how Pro applies a coupon discount; the free edition stores no coupon code of its own and applies none) |
@@ -62,14 +62,14 @@ gateway callback               payment\service_provider::deliver_order()
 | `local\checkout` | `place_order()`: cart to order |
 | `local\order_manager` | Order statuses and full lifecycle: complete, grant/revoke access, cancel, refund, export. This is core data-layer API, called directly by this plugin's own checkout/task code **and** by Pro's admin order-management pages — it stays fully standalone whether or not Pro is installed |
 | `local\enrolment` | The course's manual instance: find or create, enrol with an end date, unenrol, "already has access" |
-| `local\notifier` | Buyer and manager messages from editable templates; `commit()` for transactions that queue messages. The order-paid email links to a receipt only when `store::pro_installed()` is true |
+| `local\notifier` | Buyer and manager messages from editable templates; `commit()` for transactions that queue messages. The manager's "awaiting approval" message links to the `adminorder` page an add-on provides, else the order page |
 | `local\setup_wizard` | Wizard steps (Store, Payments, Summary), progress and readiness checks |
-| `local\storefront` | `setup_page()`, `base_context()` (store bar), `extra_html()` (dispatches `storefront_html`); exposes `haspurchases`/`haswishlist`/Pro page URLs to templates, all gated on `store::pro_installed()` |
+| `local\storefront` | `setup_page()`, `base_context()` (store bar), `extra_html()` (dispatches `storefront_html`); exposes `haspurchases`/`haswishlist` and their URLs to templates, from `store::addon_url()` |
 | `local\account` | Usernames for accounts created at checkout |
 | `local\hook_listener` | Listeners for core hooks (wizard redirect and reminder, "Shop" and "Products" primary-nav links) |
 | `payment\service_provider` | `get_payable`, `get_success_url`, `deliver_order` for payment area `order` |
 
-Coupons, tax config, admin order browsing/approval/refund, PDF receipts, buyer purchase history, wishlists, sales reports and "Enrolment on payment" migration are implemented entirely in LearnCommerce Pro (`local_learncommerce_pro\local\coupon`, `tax`, `wishlist`, `receipt`/`receipt_pdf`, `report`, `importer`, and Pro's own `admin/order.php`/`admin/orders.php`/`admin/coupon.php`/`admin/coupons.php`/`admin/reports.php`/`admin/import.php`), not in this plugin.
+Coupons, tax config, admin order browsing/refund, PDF receipts, buyer purchase history, wishlists, sales reports and "Enrolment on payment" migration are implemented entirely in LearnCommerce Pro (`local_learncommerce_pro\local\coupon`, `tax`, `wishlist`, `receipt`/`receipt_pdf`, `report`, `importer`, and Pro's own `admin/order.php`/`admin/orders.php`/`admin/coupon.php`/`admin/coupons.php`/`admin/reports.php`/`admin/import.php`), not in this plugin.
 
 ## 5. Request lifecycle details
 

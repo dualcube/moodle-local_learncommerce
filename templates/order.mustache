@@ -172,6 +172,20 @@
             <a class="lc-btn lc-btn-block" href="{{receipturl}}">{{#pix}} receipt, local_learncommerce {{/pix}} {{#str}} downloadreceipt, local_learncommerce {{/str}}</a>
             {{/canreceipt}}
 
+            {{#canapprove}}
+            <p class="lc-muted">{{#str}} approve_desc, local_learncommerce {{/str}}</p>
+            <form method="post" action="{{actionurl}}">
+                <input type="hidden" name="sesskey" value="{{sesskey}}">
+                <input type="hidden" name="action" value="approve">
+                <button type="submit" class="lc-btn lc-btn-primary lc-btn-block">{{#str}} approvepayment, local_learncommerce {{/str}}</button>
+            </form>
+            <form method="post" action="{{actionurl}}">
+                <input type="hidden" name="sesskey" value="{{sesskey}}">
+                <input type="hidden" name="action" value="cancel">
+                <button type="submit" class="lc-btn lc-btn-link">{{#str}} cancelorder, local_learncommerce {{/str}}</button>
+            </form>
+            {{/canapprove}}
+
             {{#cancancel}}
             <form method="post" action="{{actionurl}}">
                 <input type="hidden" name="sesskey" value="{{sesskey}}">

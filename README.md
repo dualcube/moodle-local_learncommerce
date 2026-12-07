@@ -52,8 +52,9 @@ Already selling with WooCommerce? See
 * **Enrolment** - automatic enrolment on payment, lifetime or N-day access, an expiry reminder
   before access ends, and manual grant / remove access from the order.
 * **Orders** - every purchase is recorded and tracked through to payment, approval and enrolment;
-  stale unpaid orders are cancelled automatically. Browsing, approving offline payments,
-  cancelling, refunding and PDF receipts are a LearnCommerce Pro feature.
+  stale unpaid orders are cancelled automatically. Site administrators approve or
+  cancel bank transfer orders from the order page. Browsing orders, refunds and PDF receipts are
+  LearnCommerce Pro features.
 * **Emails** - order placed (with payment instructions), enrolment and expiry reminder, each
   editable with placeholders, sent through Moodle's messaging so users keep control of their
   notification preferences. The order-paid email links to a receipt when LearnCommerce Pro is
@@ -133,8 +134,8 @@ More menu). The shop is at `/local/learncommerce/index.php` and linked as "Shop"
 menu.
 
 Store staff who are not site administrators can be given the `local/learncommerce:manageproducts`
-capability; the Manager role has it by default. Managing orders (approving offline payments,
-cancelling, refunding) requires LearnCommerce Pro and the `moodle/site:config` capability.
+capability; the Manager role has it by default. Approving or cancelling a bank transfer order
+needs the `moodle/site:config` capability. Browsing and refunding orders need LearnCommerce Pro.
 
 [(Back to top)](#table-of-contents)
 
@@ -174,7 +175,8 @@ courses with no coupons and no tax, exactly as described above.
 Pages
 -----
 The storefront pages (`index.php`, `product.php`, `cart.php`, `checkout.php`, `order.php`) are at
-the plugin root; `admin/` has the product management pages. Order browsing, approval, refunds,
+the plugin root; `admin/` has the product management pages. Bank transfer orders
+are approved or cancelled on `order.php`. Order browsing, refunds,
 receipts, buyer purchase history and wishlists are LearnCommerce Pro pages.
 
 Templates and styles

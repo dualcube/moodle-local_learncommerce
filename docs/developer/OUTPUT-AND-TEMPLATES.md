@@ -14,7 +14,7 @@ echo $OUTPUT->header(), $OUTPUT->render_from_template('local_learncommerce/cart'
 ```
 
 - `setup_page()` sets the system context, `standard` layout, a title ending in the store name, the body class `local-learncommerce-page`, and a "Shop" breadcrumb.
-- `base_context($active, $cart)` returns `style` (the accent colour as a CSS variable), `sesskey`, `loggedin`, cart URL, and `header`, the context of the `store_header` partial (store name, logo, shop/cart links, cart count and the active tab). The wishlist URL and the purchases link are only filled in when `store::pro_installed()` is true, pointing at LearnCommerce Pro's pages; otherwise they are empty and the template hides them.
+- `base_context($active, $cart)` returns `style` (the accent colour as a CSS variable), `sesskey`, `loggedin`, cart URL, and `header`, the context of the `store_header` partial (store name, logo, shop/cart links, cart count and the active tab). The wishlist URL and the purchases link are only filled in when an add-on provides them through the `store_url` hook; otherwise they are empty and the template hides them.
 - Admin pages use `admin_externalpage_setup()` and Moodle's standard admin markup, not the storefront look.
 
 ## 2. Templates
@@ -53,7 +53,7 @@ Every template has a doc comment with a valid **Example context (json)**; Mustac
 
 ## 5. Receipts (LearnCommerce Pro)
 
-PDF receipt generation (`local\receipt::create_pdf($order)` rendering a `receipt_pdf` template into a `local\receipt_pdf` TCPDF document) and the `receipt.php` page that serves it are implemented entirely in LearnCommerce Pro, built from the free plugin's store name and logo (Pro has its own invoice footer setting). See Pro's own developer documentation for the TCPDF details. The free plugin's `store::pro_installed()` guard, and the `receipturl` it builds in `order_manager::export_order()`, are what link a free-plugin order page to Pro's receipt when Pro is present.
+PDF receipt generation (`local\receipt::create_pdf($order)` rendering a `receipt_pdf` template into a `local\receipt_pdf` TCPDF document) and the `receipt.php` page that serves it are implemented entirely in LearnCommerce Pro, built from the free plugin's store name and logo (Pro has its own invoice footer setting). See Pro's own developer documentation for the TCPDF details. The free plugin links an order page to a receipt only through the `receipturl` in `order_manager::export_order()`, which comes from the `store_url` hook (`receipt`).
 
 ## 6. Messages
 

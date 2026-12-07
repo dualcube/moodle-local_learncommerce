@@ -26,6 +26,7 @@
 require(__DIR__ . '/../../config.php');
 require_once($CFG->libdir . '/adminlib.php');
 
+use local_learncommerce\local\settings_menus;
 use local_learncommerce\local\setup_wizard;
 use local_learncommerce\local\store;
 use local_learncommerce\settings\payments_form;
@@ -60,33 +61,44 @@ if (data_submitted() && optional_param('restartwizard', 0, PARAM_BOOL)) {
 $nexturl = new moodle_url('/local/learncommerce/setup_wizard.php', ['step' => setup_wizard::get_next_step($step)]);
 $content = '';
 
+// Run a settings step's form: save what was submitted (through $save) and move on when asked,
+// else show the $current values. Returns the "saved" notification, if any.
+$savestep = static function (moodleform $form, array $current, callable $save) use ($step, $nexturl, $OUTPUT): string {
+    $data = $form->get_data();
+
+    if (!$data) {
+        $form->set_data((object) $current);
+
+        return '';
+    }
+
+    $save($data);
+
+    if (!empty($data->saveandcontinue)) {
+        setup_wizard::mark_step_complete($step);
+        redirect($nexturl);
+    }
+
+    return $OUTPUT->notification(get_string('settingssaved', 'local_learncommerce'), 'success');
+};
+
 switch ($step) {
     case 'store':
         $paymentsurl = new moodle_url('/payment/accounts.php');
         $form = new store_form($pageurl, [
-            'currencies' => store::get_currency_choices(),
-            'accounts' => store::get_payment_account_choices(),
+            'currencies' => settings_menus::get_currency_choices(),
+            'accounts' => settings_menus::get_payment_account_choices(),
             'accountshelp' => get_string('paymentaccount_desc', 'local_learncommerce', $paymentsurl->out()),
         ]);
-        $notification = '';
-
-        if ($data = $form->get_data()) {
+        $notification = $savestep($form, [
+            'storename' => store::config('storename'),
+            'currency' => store::get_currency(),
+            'paymentaccount' => store::get_payment_account_id(),
+        ], static function (\stdClass $data): void {
             set_config('storename', trim($data->storename), 'local_learncommerce');
             set_config('currency', $data->currency, 'local_learncommerce');
             set_config('paymentaccount', (int) $data->paymentaccount, 'local_learncommerce');
-            $notification = $OUTPUT->notification(get_string('settingssaved', 'local_learncommerce'), 'success');
-
-            if (!empty($data->saveandcontinue)) {
-                setup_wizard::mark_step_complete($step);
-                redirect($nexturl);
-            }
-        } else {
-            $form->set_data((object) [
-                'storename' => store::config('storename'),
-                'currency' => store::get_currency(),
-                'paymentaccount' => store::get_payment_account_id(),
-            ]);
-        }
+        });
 
         $content = $OUTPUT->render_from_template('local_learncommerce/step', [
             'heading' => get_string('step_store', 'local_learncommerce'),
@@ -98,25 +110,15 @@ switch ($step) {
 
     case 'payments':
         $form = new payments_form($pageurl);
-        $notification = '';
-
-        if ($data = $form->get_data()) {
+        $notification = $savestep($form, [
+            'guestcheckout' => (bool) store::config('guestcheckout', 0),
+            'enableoffline' => store::offline_enabled(),
+            'offlineinstructions' => store::config('offlineinstructions'),
+        ], static function (\stdClass $data): void {
             set_config('guestcheckout', (int) !empty($data->guestcheckout), 'local_learncommerce');
             set_config('enableoffline', (int) !empty($data->enableoffline), 'local_learncommerce');
             set_config('offlineinstructions', trim($data->offlineinstructions), 'local_learncommerce');
-            $notification = $OUTPUT->notification(get_string('settingssaved', 'local_learncommerce'), 'success');
-
-            if (!empty($data->saveandcontinue)) {
-                setup_wizard::mark_step_complete($step);
-                redirect($nexturl);
-            }
-        } else {
-            $form->set_data((object) [
-                'guestcheckout' => (bool) store::config('guestcheckout', 0),
-                'enableoffline' => store::offline_enabled(),
-                'offlineinstructions' => store::config('offlineinstructions'),
-            ]);
-        }
+        });
 
         $gatewaynote = store::has_online_payments()
             ? $OUTPUT->notification(get_string(

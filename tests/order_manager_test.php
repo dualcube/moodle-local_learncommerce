@@ -177,4 +177,17 @@ final class order_manager_test extends \advanced_testcase {
         $this->assertCount(2, $summary['removed']);
         $this->assertSame(0, $cart->count());
     }
+
+    public function test_site_admins_are_told_with_the_store_staff(): void {
+        $this->resetAfterTest();
+        $manager = $this->getDataGenerator()->create_user();
+        $roleid = $this->getDataGenerator()->create_role();
+        assign_capability('local/learncommerce:manageproducts', CAP_ALLOW, $roleid, \core\context\system::instance());
+        role_assign($roleid, $manager->id, \core\context\system::instance());
+
+        $staff = \local_learncommerce\local\notifier::get_staff('local/learncommerce:manageproducts');
+
+        $this->assertArrayHasKey($manager->id, $staff);
+        $this->assertArrayHasKey(get_admin()->id, $staff);
+    }
 }

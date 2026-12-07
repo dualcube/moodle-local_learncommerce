@@ -54,7 +54,7 @@ Payment uses Moodle's payment subsystem with component `local_learncommerce`, pa
 | Callback | Behaviour |
 |---|---|
 | `get_payable()` | The order's total and currency, and `store::get_payment_account_id($currency)` (which dispatches `payment_account`). Throws `errororder` for an unknown order or area. |
-| `get_success_url()` | `order.php?id=…&paid=1`; for an unknown area, falls back to `/local/learncommerce/purchases.php` — **note:** that page no longer exists in the free plugin (purchases moved to LearnCommerce Pro's `purchases.php`); this fallback path is effectively dead code left over from the move and should be fixed to point at Pro's page (gated on `store::pro_installed()`) or to `index.php` |
+| `get_success_url()` | `order.php?id=…&paid=1`; for an unknown area, the `purchases` page an add-on provides through `store_url`, else `index.php` |
 | `deliver_order()` | Checks the area and that the payer is the order's buyer, reads the gateway name from `payments`, calls `complete_order()`. Returns `true` when the order is completed, including when an earlier retry already completed it. Exceptions are caught and reported with `debugging()` so the gateway gets `false`, not a crash. |
 
 ## 5. Completing an order
@@ -69,7 +69,7 @@ Payment uses Moodle's payment subsystem with component `local_learncommerce`, pa
    - dispatches `before_access_granted`; a listener that calls `skip()` takes over delivery of that item (Pro uses this for gifts, programs and units);
    - otherwise `enrolment::enrol()` and stores `enrolled`, `timestart`, `timeend`.
 5. Commits with `notifier::commit($transaction)`.
-6. Triggers `order_paid`, sends the order-paid email (linking to a PDF receipt only when `store::pro_installed()` is true), and sends an access message per enrolled item.
+6. Triggers `order_paid`, sends the order-paid email, and sends an access message per enrolled item.
 
 ### Why `notifier::commit()`
 

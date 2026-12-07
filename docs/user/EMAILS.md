@@ -30,7 +30,7 @@ LearnCommerce sends buyers a message when they place a bank transfer order, when
 
 The expiry reminder is sent once per course purchase, by a task that runs every morning. Lifetime access never sends one.
 
-The free edition still sends the **order awaiting approval** notification when a bank transfer order is placed, but approving it requires LearnCommerce Pro's order management screen (see [ORDERS](ORDERS.md)). The order-paid email links to a PDF receipt only when LearnCommerce Pro is installed.
+The **order awaiting approval** notification links to the order page, where a site administrator can approve or cancel the order. With LearnCommerce Pro active, it links to Pro's order management page instead. The order-paid email links to a PDF receipt only when LearnCommerce Pro is installed.
 
 ## Edit a message
 

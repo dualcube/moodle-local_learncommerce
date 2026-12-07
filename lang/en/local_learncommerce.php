@@ -118,6 +118,7 @@ $string['accessended'] = 'Access ended {$a}';
 $string['accesslifetime'] = 'Lifetime access';
 $string['accessremoved'] = 'Access removed';
 $string['accessuntil'] = 'Access until {$a}';
+$string['addproduct'] = 'Add product';
 $string['confirmremoveproduct'] = 'Remove "{$a}" from the store? Buyers keep the access they already paid for, and past orders are kept.';
 $string['durationdays'] = 'Access length (days)';
 $string['durationdays_help'] = 'How many days of access each purchase gives. 0 gives lifetime access. Buyers get a reminder before time-limited access ends.';
@@ -148,8 +149,12 @@ $string['warncoursehidden'] = 'This course is hidden from students, so it won\'t
 $string['warnmanualenrol'] = 'Buyers are enrolled through the "Manual enrolments" method, which is disabled site-wide or in this course. Enable it, or buyers won\'t get access after paying.';
 
 // Orders.
+$string['approvepayment'] = 'Approve payment';
+$string['orderapproved'] = 'Payment approved. The buyer now has access.';
+$string['errornotonhold'] = 'This order is no longer waiting for approval.';
 $string['approve_desc'] = 'Approve once you have received payment. The buyer gets access to the courses and a receipt.';
 $string['buyer'] = 'Buyer';
+$string['cancelledbystaff'] = 'Cancelled by a store manager.';
 $string['cancelledbybuyer'] = 'Cancelled by the buyer.';
 $string['cancelledunpaid'] = 'Cancelled automatically: not paid within {$a} days.';
 $string['datepaid'] = 'Paid';

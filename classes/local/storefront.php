@@ -36,8 +36,9 @@ class storefront {
      *
      * @param moodle_url $url
      * @param string $title Page title, before the store name.
+     * @param string $navkey Key of the primary navigation link to highlight.
      */
-    public static function setup_page(moodle_url $url, string $title): void {
+    public static function setup_page(moodle_url $url, string $title, string $navkey = 'local_learncommerce_shop'): void {
         global $PAGE;
 
         $PAGE->set_context(\core\context\system::instance());
@@ -45,6 +46,7 @@ class storefront {
         $PAGE->set_pagelayout('standard');
         $PAGE->set_title($title . \moodle_page::TITLE_SEPARATOR . store::get_name());
         $PAGE->set_heading(store::get_name());
+        $PAGE->set_primary_active_tab($navkey);
         $PAGE->add_body_class('local-learncommerce-page');
         $PAGE->navbar->add(get_string('shop', 'local_learncommerce'), new moodle_url('/local/learncommerce/index.php'));
     }
@@ -60,22 +62,22 @@ class storefront {
         $cart = $cart ?? cart::for_current_user();
         $logourl = store::get_logo_url();
         $loggedin = isloggedin() && !isguestuser();
-        $haspro = store::pro_installed();
+        $purchasesurl = store::addon_url('purchases');
+        $wishlisturl = store::addon_url('wishlist');
 
         return [
             'style' => store::get_style_attribute(),
             'sesskey' => sesskey(),
             'loggedin' => $loggedin,
-            'haspurchases' => $haspro,
-            'haswishlist' => $haspro,
+            'haspurchases' => $purchasesurl !== null,
+            'haswishlist' => $wishlisturl !== null,
             'header' => [
                 'storename' => store::get_name(),
                 'logourl' => $logourl ? $logourl->out(false) : '',
                 'shopurl' => (new moodle_url('/local/learncommerce/index.php'))->out(false),
                 'carturl' => (new moodle_url('/local/learncommerce/cart.php'))->out(false),
-                'purchasesurl' => $haspro
-                    ? (new moodle_url('/local/learncommerce_pro/purchases.php'))->out(false) : '',
-                'haspurchases' => $haspro,
+                'purchasesurl' => $purchasesurl ? $purchasesurl->out(false) : '',
+                'haspurchases' => $purchasesurl !== null,
                 'cartcount' => $cart->count(),
                 'loggedin' => $loggedin,
                 'isshop' => $active === 'shop',
@@ -83,7 +85,7 @@ class storefront {
                 'ispurchases' => $active === 'purchases',
             ],
             'carturl' => (new moodle_url('/local/learncommerce/cart.php'))->out(false),
-            'wishlisturl' => $haspro ? (new moodle_url('/local/learncommerce_pro/wishlist.php'))->out(false) : '',
+            'wishlisturl' => $wishlisturl ? $wishlisturl->out(false) : '',
         ];
     }
 
