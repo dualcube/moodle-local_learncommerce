@@ -25,11 +25,11 @@
 
 defined('MOODLE_INTERNAL') || die();
 
-$plugin->version = 2026120702;
+$plugin->version = 2026120700;
 // Moodle 4.5 LTS, the oldest release still in security support.
 $plugin->requires = 2024100700;
 // Tested against Moodle 4.5 LTS through 5.2 (branches 405-502).
 $plugin->supported = [405, 502];
 $plugin->component = 'local_learncommerce';
-$plugin->maturity = MATURITY_BETA;
-$plugin->release = '1.0.0 (Build: 2026120702)';
+$plugin->maturity = MATURITY_STABLE;
+$plugin->release = '1.0.0 (Build: 2026120700)';
