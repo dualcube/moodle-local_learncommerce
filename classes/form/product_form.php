@@ -25,6 +25,8 @@
 
 namespace local_learncommerce\form;
 
+use local_learncommerce\hook\product_form_fields;
+use local_learncommerce\local\hooks;
 use moodleform;
 
 defined('MOODLE_INTERNAL') || die();
@@ -41,9 +43,21 @@ class product_form extends moodleform {
     public function definition() {
         $mform = $this->_form;
         $currency = $this->_customdata['currency'];
+        $courseid = (int) ($this->_customdata['courseid'] ?? 0);
 
         $mform->addElement('hidden', 'courseid');
         $mform->setType('courseid', PARAM_INT);
+
+        // A listener (e.g. subscriptions) can add more options to this element directly,
+        // since it gets the same $mform below.
+        $mform->addElement(
+            'select',
+            'paymenttype',
+            get_string('paymenttype', 'local_learncommerce'),
+            ['onetime' => get_string('paymenttype_onetime', 'local_learncommerce')]
+        );
+        $mform->addHelpButton('paymenttype', 'paymenttype', 'local_learncommerce');
+        $mform->setDefault('paymenttype', 'onetime');
 
         $mform->addElement(
             'advcheckbox',
@@ -72,6 +86,14 @@ class product_form extends moodleform {
         $mform->setType('durationdays', PARAM_INT);
         $mform->setDefault('durationdays', 0);
         $mform->addHelpButton('durationdays', 'durationdays', 'local_learncommerce');
+
+        // These one-time fields make no sense for a recurring subscription; a listener adds
+        // its own fields and hides them the other way round (paymenttype eq 'onetime').
+        foreach (['status', 'price', 'saleheader', 'saleprice', 'salestart', 'saleend', 'accessheader', 'durationdays'] as $name) {
+            $mform->hideIf($name, 'paymenttype', 'neq', 'onetime');
+        }
+
+        hooks::dispatch(new product_form_fields($courseid, $mform));
 
         $this->add_action_buttons();
     }

@@ -27,7 +27,10 @@ require(__DIR__ . '/../../../config.php');
 require_once($CFG->libdir . '/adminlib.php');
 
 use local_learncommerce\form\product_form;
+use local_learncommerce\hook\product_form_fields;
+use local_learncommerce\hook\product_form_saved;
 use local_learncommerce\local\enrolment;
+use local_learncommerce\local\hooks;
 use local_learncommerce\local\product;
 use local_learncommerce\local\store;
 
@@ -72,7 +75,7 @@ if ($product && optional_param('removeproduct', 0, PARAM_BOOL)) {
     die();
 }
 
-$form = new product_form($pageurl, ['currency' => store::get_currency()]);
+$form = new product_form($pageurl, ['currency' => store::get_currency(), 'courseid' => $courseid]);
 
 if ($form->is_cancelled()) {
     redirect($listurl);
@@ -81,6 +84,7 @@ if ($form->is_cancelled()) {
 if ($data = $form->get_data()) {
     $data->saleprice = $data->saleprice === '' ? null : unformat_float($data->saleprice, true);
     product::save($data);
+    hooks::dispatch(new product_form_saved($courseid, $data));
     redirect(
         $listurl,
         get_string('productsaved', 'local_learncommerce', $coursename),
@@ -89,18 +93,25 @@ if ($data = $form->get_data()) {
     );
 }
 
+$defaultshook = hooks::dispatch(new product_form_fields($courseid));
+
 if ($product) {
-    $form->set_data((object) [
+    $form->set_data((object) ($defaultshook->get_defaults() + [
         'courseid' => $courseid,
+        'paymenttype' => 'onetime',
         'status' => (int) $product->status,
         'price' => (float) $product->price,
         'saleprice' => $product->saleprice === null ? '' : format_float((float) $product->saleprice, 2),
         'salestart' => (int) $product->salestart,
         'saleend' => (int) $product->saleend,
         'durationdays' => (int) $product->durationdays,
-    ]);
+    ]));
 } else {
-    $form->set_data((object) ['courseid' => $courseid, 'status' => product::STATUS_PUBLISHED]);
+    $form->set_data((object) ($defaultshook->get_defaults() + [
+        'courseid' => $courseid,
+        'paymenttype' => 'onetime',
+        'status' => product::STATUS_PUBLISHED,
+    ]));
 }
 
 $PAGE->navbar->add(get_string($product ? 'editproduct' : 'sellinstore', 'local_learncommerce') . ': ' . $coursename);
