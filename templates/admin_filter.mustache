@@ -17,19 +17,28 @@
 {{!
     @template local_learncommerce/admin_filter
 
-    Search box and drop-down filter above an admin list.
+    Search box and one or two drop-down filters above an admin list. The second
+    drop-down is optional: omit extraselectname (or hasextraselect) to leave it out.
 
     Example context (json):
     {
         "action": "https://example.com/local/learncommerce/admin/orders.php",
         "search": "", "searchlabel": "Search orders",
         "selectname": "status", "selectlabel": "Status",
-        "options": [{"value": "", "label": "All statuses", "selected": true}, {"value": "pending", "label": "Pending"}]
+        "options": [{"value": "", "label": "All statuses", "selected": true}, {"value": "pending", "label": "Pending"}],
+        "hasextraselect": true,
+        "extraselectname": "type", "extraselectlabel": "Type",
+        "extraoptions": [{"value": "", "label": "All types", "selected": true}, {"value": "order", "label": "Course order"}]
     }
 }}
 <form method="get" action="{{action}}" class="d-flex flex-wrap gap-2 mb-3 form-inline">
     <input type="search" name="search" value="{{search}}" class="form-control me-2 mr-2"
         placeholder="{{searchlabel}}" aria-label="{{searchlabel}}">
+    {{#hasextraselect}}
+        <select name="{{extraselectname}}" class="form-select custom-select me-2 mr-2" aria-label="{{extraselectlabel}}">
+            {{#extraoptions}}<option value="{{value}}"{{#selected}} selected{{/selected}}>{{label}}</option>{{/extraoptions}}
+        </select>
+    {{/hasextraselect}}
     <select name="{{selectname}}" class="form-select custom-select me-2 mr-2" aria-label="{{selectlabel}}">
         {{#options}}<option value="{{value}}"{{#selected}} selected{{/selected}}>{{label}}</option>{{/options}}
     </select>

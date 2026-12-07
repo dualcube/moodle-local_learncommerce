@@ -41,6 +41,12 @@ $ADMIN->add(
 $pages = [
     'setup_wizard' => ['setupwizard', '/local/learncommerce/setup_wizard.php', 'moodle/site:config', false],
     'products' => ['products', '/local/learncommerce/admin/products.php', 'local/learncommerce:manageproducts', true],
+    'paymentmethods' => [
+        'paymentmethods',
+        '/local/learncommerce/admin/paymentmethods.php',
+        'moodle/payment:manageaccounts',
+        false,
+    ],
 ];
 
 foreach ($pages as $name => [$string, $path, $capability, $hidden]) {
@@ -142,6 +148,14 @@ $ADMIN->add('local_learncommerce', $settings);
 $settings = new admin_settingpage('local_learncommerce_payments', get_string('settings_payments', 'local_learncommerce'));
 
 if ($ADMIN->fulltree) {
+    $settings->add(new admin_setting_heading(
+        'local_learncommerce/paymentmethodslink',
+        '',
+        get_string('paymentmethodslink_desc', 'local_learncommerce', (new moodle_url(
+            '/local/learncommerce/admin/paymentmethods.php'
+        ))->out())
+    ));
+
     $settings->add(new admin_setting_configselect(
         'local_learncommerce/paymentaccount',
         get_string('paymentaccount', 'local_learncommerce'),
