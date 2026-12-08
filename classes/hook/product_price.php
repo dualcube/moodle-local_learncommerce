@@ -60,6 +60,8 @@ final class product_price {
         private ?float $regularprice,
         /** @var string Short note shown next to the price, e.g. "/month" or "+ $5 signup fee". */
         private string $note = '',
+        /** @var string|null Replaces the "Lifetime access"/"N days access" line; null keeps it. */
+        private ?string $access = null,
     ) {
     }
 
@@ -111,5 +113,23 @@ final class product_price {
      */
     public function set_note(string $note): void {
         $this->note = $note;
+    }
+
+    /**
+     * Replacement for the "Lifetime access"/"N days access" line, or null to keep it.
+     *
+     * @return string|null
+     */
+    public function get_access(): ?string {
+        return $this->access;
+    }
+
+    /**
+     * Replace the "Lifetime access"/"N days access" line, e.g. with the billing frequency.
+     *
+     * @param string $access
+     */
+    public function set_access(string $access): void {
+        $this->access = $access;
     }
 }

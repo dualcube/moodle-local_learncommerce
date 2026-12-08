@@ -138,6 +138,11 @@ $context = storefront::base_context('cart', $cart) + cart_view::export($summary)
     'loginurl' => (new moodle_url('/login/index.php'))->out(false),
     'methods' => $methods,
     'hasmethods' => !empty($methods),
+    'singlemethod' => count($methods) === 1,
+    'submitlabel' => count($methods) === 1 && $methods[0]['value'] === order_manager::METHOD_ONLINE
+        ? get_string('paynow', 'local_learncommerce', store::format_price($summary['totals']['total'], $summary['currency']))
+        : get_string('placeorder', 'local_learncommerce'),
+    'stepcheckout' => true,
     'isfree' => $isfree,
     'cannotpay' => !$isfree && !$methods,
     'showcoupon' => false,

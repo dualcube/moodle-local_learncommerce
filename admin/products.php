@@ -15,7 +15,9 @@
 // along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
 /**
- * Products: every course, with its store price and status.
+ * Products: an "All" tab with every kind of product together, a "Courses" tab, and a tab
+ * for every other kind an add-on lists (such as bundles), each with its own price and
+ * status.
  *
  * @package    local_learncommerce
  * @author     DualCube <admin@dualcube.com>
@@ -26,60 +28,134 @@
 require(__DIR__ . '/../../../config.php');
 require_once($CFG->libdir . '/adminlib.php');
 
+use local_learncommerce\hook\admin_product_rows;
+use local_learncommerce\local\hooks;
 use local_learncommerce\local\product;
 use local_learncommerce\local\store;
 
+$tab = optional_param('tab', 'all', PARAM_ALPHA);
 $search = optional_param('search', '', PARAM_NOTAGS);
 $filter = optional_param('filter', 'all', PARAM_ALPHA);
 $page = optional_param('page', 0, PARAM_INT);
 $perpage = 25;
+$isall = $tab === 'all';
+$iscourse = $tab === 'course';
+$showcourses = $isall || $iscourse;
 
-admin_externalpage_setup('local_learncommerce_products', '', array_filter(['search' => $search, 'filter' => $filter]));
+$urlparams = array_filter(['tab' => $isall ? '' : $tab, 'search' => $search, 'filter' => $filter]);
+admin_externalpage_setup('local_learncommerce_products', '', $urlparams);
 
-$baseurl = new moodle_url('/local/learncommerce/admin/products.php', array_filter(['search' => $search, 'filter' => $filter]));
+$baseurl = new moodle_url('/local/learncommerce/admin/products.php', $urlparams);
 
-$where = ['c.id <> :siteid'];
-$params = ['siteid' => SITEID];
+// Add-ons add their own tabs (such as bundles) and, on their tab or the combined "All" tab, its rows.
+$extra = hooks::dispatch(new admin_product_rows($tab, $search, $filter, $baseurl));
+$extrarows = $iscourse ? [] : $extra->get_rows();
 
-if ($search !== '') {
-    $where[] = '(' . $DB->sql_like('c.fullname', ':search1', false) . ' OR '
-        . $DB->sql_like('c.shortname', ':search2', false) . ')';
-    $params['search1'] = '%' . $DB->sql_like_escape($search) . '%';
-    $params['search2'] = $params['search1'];
-}
+$statusbadge = static function (?bool $published): string {
+    if ($published === null) {
+        return html_writer::span(get_string('notinstore', 'local_learncommerce'), 'badge bg-light text-dark border');
+    }
 
-if ($filter === 'instore') {
-    $where[] = 'p.id IS NOT NULL';
-} else if ($filter === 'published') {
-    $where[] = 'p.status = :published';
-    $params['published'] = product::STATUS_PUBLISHED;
-} else if ($filter === 'notinstore') {
-    $where[] = 'p.id IS NULL';
-}
+    return html_writer::span(
+        get_string($published ? 'productpublished' : 'productdraft', 'local_learncommerce'),
+        'badge ' . ($published ? 'bg-success text-bg-success' : 'bg-secondary text-bg-secondary')
+    );
+};
 
-$from = "{course} c LEFT JOIN {local_learncommerce_product} p ON p.courseid = c.id";
-$wheresql = implode(' AND ', $where);
-$total = $DB->count_records_sql("SELECT COUNT(1) FROM $from WHERE $wheresql", $params);
-$records = $DB->get_records_sql(
-    "SELECT c.id, c.fullname, c.visible, p.id AS productid, p.courseid, p.status, p.price, p.saleprice, p.salestart,
-            p.saleend, p.durationdays
-       FROM $from
-      WHERE $wheresql
-   ORDER BY c.fullname",
-    $params,
-    $page * $perpage,
-    $perpage
-);
+$notnull = static fn($cell) => $cell !== null;
 
 $table = new html_table();
-$table->head = [
-    get_string('course'),
+$table->head = array_values(array_filter([
+    get_string('name'),
+    $isall ? get_string('producttype', 'local_learncommerce') : null,
     get_string('price', 'local_learncommerce', store::get_currency()),
     get_string('access', 'local_learncommerce'),
     get_string('status'),
     get_string('actions'),
-];
+], $notnull));
+$table->colclasses = array_values(array_filter([
+    '',
+    $isall ? '' : null,
+    'text-nowrap',
+    '',
+    '',
+    'text-nowrap',
+], $notnull));
 $table->attributes['class'] = 'generaltable local-learncommerce-products';
+
+$coursetotal = 0;
+$records = [];
+
+if ($showcourses) {
+    $where = ['c.id <> :siteid'];
+    $params = ['siteid' => SITEID];
+
+    if ($search !== '') {
+        $where[] = '(' . $DB->sql_like('c.fullname', ':search1', false) . ' OR '
+            . $DB->sql_like('c.shortname', ':search2', false) . ')';
+        $params['search1'] = '%' . $DB->sql_like_escape($search) . '%';
+        $params['search2'] = $params['search1'];
+    }
+
+    if ($iscourse && $filter === 'instore') {
+        $where[] = 'p.id IS NOT NULL';
+    } else if ($filter === 'published') {
+        $where[] = 'p.status = :published';
+        $params['published'] = product::STATUS_PUBLISHED;
+    } else if ($iscourse && $filter === 'notinstore') {
+        $where[] = 'p.id IS NULL';
+    } else if ($isall && $filter === 'draft') {
+        $where[] = 'p.id IS NOT NULL AND p.status = :draft';
+        $params['draft'] = product::STATUS_DRAFT;
+    }
+
+    $from = "{course} c LEFT JOIN {local_learncommerce_product} p ON p.courseid = c.id";
+    $wheresql = implode(' AND ', $where);
+    $coursetotal = $DB->count_records_sql("SELECT COUNT(1) FROM $from WHERE $wheresql", $params);
+}
+
+// On the combined tab, add-on rows (such as bundles) are listed first, then courses fill the rest of the page.
+$total = count($extrarows) + $coursetotal;
+$start = $page * $perpage;
+$pagerows = array_slice($extrarows, $start, $perpage);
+$courselimit = $perpage - count($pagerows);
+
+if ($showcourses && $courselimit > 0) {
+    $records = $DB->get_records_sql(
+        "SELECT c.id, c.fullname, c.visible, p.id AS productid, p.courseid, p.status, p.price, p.saleprice, p.salestart,
+                p.saleend, p.durationdays
+           FROM $from
+          WHERE $wheresql
+       ORDER BY c.fullname",
+        $params,
+        max(0, $start - count($extrarows)),
+        $courselimit
+    );
+}
+
+foreach ($pagerows as $row) {
+    $actions = $OUTPUT->action_icon($row['editurl'], new pix_icon('t/edit', get_string('edit')));
+
+    if (!empty($row['viewurl'])) {
+        $actions .= $OUTPUT->action_icon(
+            $row['viewurl'],
+            new pix_icon('t/preview', get_string('viewinstore', 'local_learncommerce'))
+        );
+    }
+
+    if (!empty($row['deleteurl'])) {
+        $actions .= $OUTPUT->action_icon($row['deleteurl'], new pix_icon('t/delete', get_string('delete')));
+    }
+
+    $table->data[] = array_values(array_filter([
+        html_writer::link($row['editurl'], s($row['name'])),
+        $isall ? s($row['type'] ?? '') : null,
+        s($row['price']),
+        s($row['access']),
+        $statusbadge((bool) $row['published']),
+        $actions,
+    ], $notnull));
+}
 
 foreach ($records as $record) {
     $courselink = html_writer::link(
@@ -87,14 +163,18 @@ foreach ($records as $record) {
         format_string($record->fullname),
         ['class' => $record->visible ? '' : 'dimmed']
     );
-    $editlink = html_writer::link(
-        new moodle_url('/local/learncommerce/admin/product.php', ['courseid' => $record->id]),
-        $record->productid ? get_string('edit') : get_string('sellinstore', 'local_learncommerce'),
-        ['class' => 'btn btn-sm ' . ($record->productid ? 'btn-secondary' : 'btn-primary')]
-    );
+    $editurl = new moodle_url('/local/learncommerce/admin/product.php', ['courseid' => $record->id]);
+    $coursetype = $isall ? get_string('producttype_course', 'local_learncommerce') : null;
 
     if (!$record->productid) {
-        $table->data[] = [$courselink, '-', '-', get_string('notinstore', 'local_learncommerce'), $editlink];
+        $table->data[] = array_values(array_filter([
+            $courselink,
+            $coursetype,
+            '-',
+            '-',
+            $statusbadge(null),
+            $OUTPUT->action_icon($editurl, new pix_icon('t/add', get_string('sellinstore', 'local_learncommerce'))),
+        ], $notnull));
         continue;
     }
 
@@ -105,25 +185,25 @@ foreach ($records as $record) {
         $price .= ' ' . html_writer::tag('del', s($pricing['regularprice']), ['class' => 'text-muted']);
     }
 
-    $published = (int) $record->status === product::STATUS_PUBLISHED;
-    $status = html_writer::span(
-        get_string($published ? 'productpublished' : 'productdraft', 'local_learncommerce'),
-        'badge ' . ($published ? 'bg-success text-bg-success badge-success' : 'bg-secondary text-bg-secondary badge-secondary')
-    );
-
-    $viewlink = html_writer::link(
-        new moodle_url('/local/learncommerce/product.php', ['id' => $record->id]),
-        get_string('viewinstore', 'local_learncommerce'),
-        ['class' => 'btn btn-sm btn-link']
-    );
-
-    $table->data[] = [$courselink, $price, s($pricing['access']), $status, $editlink . ' ' . $viewlink];
+    $table->data[] = array_values(array_filter([
+        $courselink,
+        $coursetype,
+        $price,
+        s($pricing['access']),
+        $statusbadge((int) $record->status === product::STATUS_PUBLISHED),
+        $OUTPUT->action_icon($editurl, new pix_icon('t/edit', get_string('edit'))) .
+            $OUTPUT->action_icon(
+                new moodle_url('/local/learncommerce/product.php', ['id' => $record->id]),
+                new pix_icon('t/preview', get_string('viewinstore', 'local_learncommerce'))
+            ),
+    ], $notnull));
 }
 
-$options = [];
+$statusoptions = [];
+$statusvalues = $iscourse ? ['all', 'instore', 'published', 'notinstore'] : ['all', 'published', 'draft'];
 
-foreach (['all', 'instore', 'published', 'notinstore'] as $option) {
-    $options[] = [
+foreach ($statusvalues as $option) {
+    $statusoptions[] = [
         'value' => $option,
         'label' => get_string('filter_' . $option, 'local_learncommerce'),
         'selected' => $option === $filter,
@@ -131,39 +211,67 @@ foreach (['all', 'instore', 'published', 'notinstore'] as $option) {
 }
 
 echo $OUTPUT->header();
-echo $OUTPUT->heading(get_string('products', 'local_learncommerce'));
 
-// Products are made per course: "Add product" lists the courses not yet in the store, each with its own add link.
-$buttons = html_writer::link(
-    new moodle_url('/local/learncommerce/admin/products.php', ['filter' => 'notinstore']),
-    get_string('addproduct', 'local_learncommerce'),
-    ['class' => 'btn btn-primary me-2 mr-2']
-);
+$tabs = [
+    new tabobject('all', new moodle_url('/local/learncommerce/admin/products.php'), get_string('filter_alltypes', 'local_learncommerce')),
+    new tabobject(
+        'course',
+        new moodle_url('/local/learncommerce/admin/products.php', ['tab' => 'course']),
+        get_string('producttype_course', 'local_learncommerce')
+    ),
+];
 
-// Add-ons add their own, such as a bundle.
-$actions = new \local_learncommerce\hook\admin_page_actions('products');
-\local_learncommerce\local\hooks::dispatch($actions);
-
-foreach ($actions->get_actions() as $action) {
-    $buttons .= html_writer::link($action['url'], s($action['label']), ['class' => 'btn btn-secondary me-2 mr-2']);
+foreach ($extra->get_tabs() as $extratab) {
+    $tabs[] = new tabobject(
+        $extratab['key'],
+        new moodle_url('/local/learncommerce/admin/products.php', ['tab' => $extratab['key']]),
+        $extratab['label']
+    );
 }
 
-echo html_writer::div($buttons, 'mb-3');
+// "Add course" lists the courses not yet in the store, each with its own add icon; a tab
+// added by an add-on (such as bundles) can offer its own "Add" button, and both always show
+// together, regardless of which tab is open, so either kind of product can be added from any tab.
+$addbuttons = $OUTPUT->single_button(
+    new moodle_url('/local/learncommerce/admin/products.php', ['tab' => 'course', 'filter' => 'notinstore']),
+    get_string('addproduct', 'local_learncommerce'),
+    'get',
+    ['type' => single_button::BUTTON_PRIMARY]
+);
 
-echo $OUTPUT->render_from_template('local_learncommerce/admin_filter', [
+foreach ($extra->get_tabs() as $extratab) {
+    if ($extratab['addurl']) {
+        $addbuttons .= $OUTPUT->single_button($extratab['addurl'], $extratab['addlabel'], 'get');
+    }
+}
+
+// Heading and its "Add" buttons on one row, Moodle's usual list-page layout.
+echo html_writer::div(
+    $OUTPUT->heading(get_string('products', 'local_learncommerce'), 2, 'mb-0') .
+        html_writer::div($addbuttons, 'd-flex flex-wrap gap-2'),
+    'd-flex flex-wrap justify-content-between align-items-center gap-2'
+);
+
+echo $OUTPUT->tabtree($tabs, $tab);
+
+$filterhtml = $OUTPUT->render_from_template('local_learncommerce/admin_filter', [
     'action' => $baseurl->out_omit_querystring(),
     'search' => $search,
-    'searchlabel' => get_string('searchcourses'),
+    'searchlabel' => get_string('search'),
     'selectname' => 'filter',
-    'selectlabel' => get_string('filter'),
-    'options' => $options,
+    'selectlabel' => get_string('status'),
+    'options' => $statusoptions,
+    'hiddenfields' => $isall ? [] : [['name' => 'tab', 'value' => $tab]],
 ]);
+
+// The filter bar on its own row, right-aligned.
+echo html_writer::div($filterhtml, 'd-flex justify-content-end');
 
 if ($total) {
     echo html_writer::table($table);
     echo $OUTPUT->paging_bar($total, $page, $perpage, $baseurl);
 } else {
-    echo $OUTPUT->notification(get_string('nocoursesfound', 'local_learncommerce'), 'info');
+    echo $OUTPUT->notification(get_string('noproductsfound', 'local_learncommerce'), 'info');
 }
 
 echo $OUTPUT->footer();

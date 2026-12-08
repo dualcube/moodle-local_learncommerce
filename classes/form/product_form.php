@@ -60,11 +60,15 @@ class product_form extends moodleform {
         $mform->setDefault('paymenttype', 'onetime');
 
         $mform->addElement(
-            'advcheckbox',
+            'select',
             'status',
             get_string('productstatus', 'local_learncommerce'),
-            get_string('productpublished', 'local_learncommerce')
+            [
+                \local_learncommerce\local\product::STATUS_PUBLISHED => get_string('productpublished', 'local_learncommerce'),
+                \local_learncommerce\local\product::STATUS_DRAFT => get_string('productdraft', 'local_learncommerce'),
+            ]
         );
+        $mform->setType('status', PARAM_INT);
         $mform->addHelpButton('status', 'productstatus', 'local_learncommerce');
 
         $mform->addElement('float', 'price', get_string('price', 'local_learncommerce', $currency));
@@ -94,9 +98,37 @@ class product_form extends moodleform {
             $mform->hideIf($name, 'paymenttype', 'neq', 'onetime');
         }
 
+        // hideIf only hides these visually - the inputs still submit and still get
+        // validated (e.g. "sale price must be below price"), so without also disabling
+        // them, switching to a non-one-time payment type could fail validation on a
+        // field the buyer can no longer even see. disabledIf has no effect on headers.
+        foreach (['price', 'saleprice', 'salestart', 'saleend', 'durationdays'] as $name) {
+            $mform->disabledIf($name, 'paymenttype', 'neq', 'onetime');
+        }
+
         hooks::dispatch(new product_form_fields($courseid, $mform));
 
-        $this->add_action_buttons();
+        $removeurl = $this->_customdata['removeurl'] ?? null;
+
+        if ($removeurl) {
+            // On the same row as Save/Cancel, not a separate button below the form.
+            $buttons = [
+                $mform->createElement('submit', 'submitbutton', get_string('savechanges')),
+                $mform->createElement('cancel'),
+                $mform->createElement(
+                    'static',
+                    'removebutton',
+                    '',
+                    \html_writer::link($removeurl, get_string('removefromstore', 'local_learncommerce'), [
+                        'class' => 'btn btn-danger ms-2',
+                    ])
+                ),
+            ];
+            $mform->addGroup($buttons, 'buttonar', '', [' '], false);
+            $mform->closeHeaderBefore('buttonar');
+        } else {
+            $this->add_action_buttons();
+        }
     }
 
     /**
@@ -109,7 +141,13 @@ class product_form extends moodleform {
     public function validation($data, $files) {
         $errors = parent::validation($data, $files);
 
-        if ((float) $data['price'] < 0) {
+        if (($data['paymenttype'] ?? 'onetime') !== 'onetime') {
+            // These fields are disabled (so not even submitted) for any other payment type -
+            // a listener validates its own fields instead.
+            return $errors;
+        }
+
+        if ((float) ($data['price'] ?? 0) < 0) {
             $errors['price'] = get_string('errornegative', 'local_learncommerce');
         }
 
@@ -123,7 +161,7 @@ class product_form extends moodleform {
             $errors['saleend'] = get_string('errorsaleend', 'local_learncommerce');
         }
 
-        if ((int) $data['durationdays'] < 0) {
+        if ((int) ($data['durationdays'] ?? 0) < 0) {
             $errors['durationdays'] = get_string('errornegative', 'local_learncommerce');
         }
 

@@ -75,14 +75,19 @@ if ($product && optional_param('removeproduct', 0, PARAM_BOOL)) {
     die();
 }
 
-$form = new product_form($pageurl, ['currency' => store::get_currency(), 'courseid' => $courseid]);
+$form = new product_form($pageurl, [
+    'currency' => store::get_currency(),
+    'courseid' => $courseid,
+    'removeurl' => $product ? new moodle_url($pageurl, ['removeproduct' => 1, 'sesskey' => sesskey()]) : null,
+]);
 
 if ($form->is_cancelled()) {
     redirect($listurl);
 }
 
 if ($data = $form->get_data()) {
-    $data->saleprice = $data->saleprice === '' ? null : unformat_float($data->saleprice, true);
+    // Disabled for any payment type other than one-time, so not submitted at all.
+    $data->saleprice = empty($data->saleprice) ? null : unformat_float($data->saleprice, true);
     product::save($data);
     hooks::dispatch(new product_form_saved($courseid, $data));
     redirect(
@@ -126,15 +131,8 @@ if (!$course->visible) {
     echo $OUTPUT->notification(get_string('warncoursehidden', 'local_learncommerce'), 'warning');
 }
 
+echo html_writer::start_div('lc-product-form');
 $form->display();
-
-if ($product) {
-    echo $OUTPUT->single_button(
-        new moodle_url($pageurl, ['removeproduct' => 1]),
-        get_string('removefromstore', 'local_learncommerce'),
-        'post',
-        ['type' => single_button::BUTTON_DANGER]
-    );
-}
+echo html_writer::end_div();
 
 echo $OUTPUT->footer();

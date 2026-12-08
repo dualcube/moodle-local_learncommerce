@@ -60,7 +60,7 @@ All in `\local_learncommerce\hook\`, tagged `learncommerce` in **Site administra
 | `store_url` | `store::addon_url($name, $params)` | `name` (`purchases`, `wishlist`, `receipt`, `adminorder`), `params` (`orderid`) | `set_url($url)` | No link; the store hides it |
 | `course_state` | `catalogue::get_user_state()` | `courseids`, `userid` | `set_flag($courseid, $flag)` | `inwishlist` false |
 | `product_deleted` | `product::delete()` | `courseid` | (notification only) | Nothing |
-| `admin_page_actions` | `admin/products.php` | `page` (`products`) | `add_action($url, $label)` | Only the store's own buttons |
+| `admin_product_rows` | `admin/products.php` | `tab`, `search`, `status`, `returnurl`, `wants($key)` | `add_tab($key, $label, ?$addurl, $addlabel)`, `add_row($row)` | Only the store's own tab and rows |
 
 ### Details
 

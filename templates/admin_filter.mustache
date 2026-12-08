@@ -28,10 +28,12 @@
         "options": [{"value": "", "label": "All statuses", "selected": true}, {"value": "pending", "label": "Pending"}],
         "hasextraselect": true,
         "extraselectname": "type", "extraselectlabel": "Type",
-        "extraoptions": [{"value": "", "label": "All types", "selected": true}, {"value": "order", "label": "Course order"}]
+        "extraoptions": [{"value": "", "label": "All types", "selected": true}, {"value": "order", "label": "Course order"}],
+        "hiddenfields": [{"name": "tab", "value": "bundles"}]
     }
 }}
 <form method="get" action="{{action}}" class="d-flex flex-wrap gap-2 mb-3 form-inline">
+    {{#hiddenfields}}<input type="hidden" name="{{name}}" value="{{value}}">{{/hiddenfields}}
     <input type="search" name="search" value="{{search}}" class="form-control me-2 mr-2"
         placeholder="{{searchlabel}}" aria-label="{{searchlabel}}">
     {{#hasextraselect}}

@@ -304,6 +304,84 @@ body.path-local-learncommerce_pro #page.drawers .main-inner {
     color: var(--lc-text-3);
 }
 
+/* ---------- Catalogue layout: filters on the left, results on the right ---------- */
+.local-learncommerce .lc-shop-layout {
+    display: flex;
+    align-items: flex-start;
+    gap: 28px;
+}
+
+.local-learncommerce .lc-shop-sidebar {
+    flex: none;
+    width: 260px;
+    position: sticky;
+    top: 16px;
+}
+
+.local-learncommerce .lc-shop-main {
+    flex: 1;
+    min-width: 0;
+}
+
+.local-learncommerce .lc-filters {
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    padding: 18px;
+    background: var(--lc-surface);
+    border: 1px solid var(--lc-border);
+    border-radius: var(--lc-radius);
+}
+
+.local-learncommerce .lc-filter-field {
+    display: flex;
+    flex-direction: column;
+    gap: 6px;
+}
+
+.local-learncommerce .lc-filter-label {
+    font-size: 0.75rem;
+    font-weight: 600;
+    color: var(--lc-text-3);
+    text-transform: uppercase;
+    letter-spacing: 0.03em;
+}
+
+.local-learncommerce .lc-filters .lc-select {
+    width: 100%;
+    min-width: 0;
+}
+
+.local-learncommerce .lc-catlist {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+}
+
+.local-learncommerce .lc-catlink {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px;
+    padding: 7px 10px;
+    font-size: 0.8125rem;
+    font-weight: 500;
+    color: var(--lc-text-2);
+    text-decoration: none;
+    border-radius: var(--lc-radius-sm);
+}
+
+.local-learncommerce .lc-catlink:hover {
+    color: var(--lc-text);
+    text-decoration: none;
+    background: var(--lc-surface-muted);
+}
+
+.local-learncommerce .lc-catlink.active {
+    color: var(--lc-surface);
+    background: var(--lc-accent);
+}
+
 /* ---------- Catalogue toolbar ---------- */
 .local-learncommerce .lc-toolbar {
     display: flex;
@@ -556,6 +634,17 @@ body.path-local-learncommerce_pro #page.drawers .main-inner {
 .local-learncommerce .lc-card-access {
     font-size: 0.75rem;
     color: var(--lc-text-3);
+}
+
+/* Above the full-card title link, so the button acts on its own. */
+.local-learncommerce .lc-card-cart {
+    position: relative;
+    z-index: 2;
+    margin-top: 10px;
+}
+
+.local-learncommerce .lc-card-cart form {
+    margin: 0;
 }
 
 /* ---------- Prices ---------- */
@@ -1145,6 +1234,189 @@ body.path-local-learncommerce_pro #page.drawers .main-inner {
     margin-top: 20px;
 }
 
+/* ---------- Purchase steps ---------- */
+.local-learncommerce .lc-steps {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin: 0 0 20px;
+    padding: 0;
+    list-style: none;
+    counter-reset: none;
+}
+
+.local-learncommerce .lc-step {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    gap: 10px;
+    font-size: 0.875rem;
+    font-weight: 600;
+    color: var(--lc-text-3);
+}
+
+.local-learncommerce .lc-step:not(:last-child)::after {
+    content: "";
+    flex: 1;
+    height: 2px;
+    margin: 0 4px;
+    background: var(--lc-border);
+    border-radius: 2px;
+}
+
+.local-learncommerce .lc-step.done:not(:last-child)::after {
+    background: var(--lc-accent);
+}
+
+.local-learncommerce .lc-step-dot {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex: none;
+    width: 28px;
+    height: 28px;
+    font-size: 0.8125rem;
+    color: var(--lc-text-3);
+    background: var(--lc-surface);
+    border: 2px solid var(--lc-border-strong);
+    border-radius: 999px;
+}
+
+.local-learncommerce .lc-step-dot .icon {
+    width: 14px;
+    height: 14px;
+    font-size: 14px;
+}
+
+.local-learncommerce .lc-step.current {
+    color: var(--lc-text);
+}
+
+.local-learncommerce .lc-step.current .lc-step-dot {
+    color: #fff;
+    background: var(--lc-accent);
+    border-color: var(--lc-accent);
+    box-shadow: var(--lc-focus);
+}
+
+.local-learncommerce .lc-step.done {
+    color: var(--lc-text-2);
+}
+
+.local-learncommerce .lc-step.done .lc-step-dot {
+    color: var(--lc-accent-text);
+    background: var(--lc-accent-soft);
+    border-color: var(--lc-accent);
+}
+
+/* ---------- Order summary column: sticky, with the page's main button in it ---------- */
+.local-learncommerce .lc-summary {
+    position: sticky;
+    top: 80px;
+    box-shadow: var(--lc-shadow-sm);
+}
+
+.local-learncommerce .lc-summary-head {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 12px;
+}
+
+.local-learncommerce .lc-summary-head .lc-h2 {
+    margin: 0;
+}
+
+.local-learncommerce .lc-summary .lc-line .lc-cover {
+    width: 72px;
+}
+
+.local-learncommerce .lc-btn-lg {
+    min-height: 48px;
+    font-size: 0.9375rem;
+    border-radius: var(--lc-radius-sm);
+}
+
+.local-learncommerce .lc-btn-center {
+    align-self: center;
+}
+
+.local-learncommerce .lc-trust {
+    display: flex;
+    align-items: flex-start;
+    gap: 8px;
+    margin: 0;
+    font-size: 0.75rem;
+    line-height: 1.45;
+    color: var(--lc-text-3);
+}
+
+.local-learncommerce .lc-trust .icon {
+    flex: none;
+    margin-top: 2px;
+    color: var(--lc-success);
+}
+
+.local-learncommerce .lc-btn .icon {
+    color: inherit;
+}
+
+.local-learncommerce .lc-banner-action {
+    flex: none;
+    margin-left: auto;
+}
+
+/* ---------- Buy box ---------- */
+.local-learncommerce .lc-buy .lc-cover {
+    border-bottom: 1px solid var(--lc-border);
+}
+
+.local-learncommerce .lc-buy-body > .lc-buy-cta .lc-btn-primary {
+    min-height: 48px;
+    font-size: 0.9375rem;
+}
+
+.local-learncommerce .lc-buy-actions .lc-buy-cta {
+    flex: 1;
+}
+
+/* ---------- Card and cart row polish ---------- */
+.local-learncommerce .lc-card .lc-cover {
+    transition: transform 0.3s ease;
+}
+
+.local-learncommerce .lc-card:hover .lc-cover {
+    transform: scale(1.03);
+}
+
+.local-learncommerce .lc-card-title {
+    display: -webkit-box;
+    overflow: hidden;
+    -webkit-line-clamp: 2;
+    -webkit-box-orient: vertical;
+}
+
+.local-learncommerce .lc-card-foot .lc-price-now {
+    font-size: 1.125rem;
+}
+
+.local-learncommerce .lc-line-title {
+    text-decoration: none;
+}
+
+.local-learncommerce .lc-line-title:hover {
+    color: var(--lc-accent-text);
+}
+
+.local-learncommerce .lc-line .lc-inline-form .lc-btn-link {
+    font-size: 0.8125rem;
+    color: var(--lc-text-3);
+}
+
+.local-learncommerce .lc-line .lc-inline-form .lc-btn-link:hover {
+    color: var(--lc-error);
+}
+
 /* ---------- Responsive ---------- */
 @media (max-width: 991.98px) {
     .local-learncommerce .lc-layout {
@@ -1161,6 +1433,19 @@ body.path-local-learncommerce_pro #page.drawers .main-inner {
 
     .local-learncommerce .lc-checkout {
         grid-template-columns: minmax(0, 1fr);
+    }
+
+    .local-learncommerce .lc-summary {
+        position: static;
+    }
+
+    .local-learncommerce .lc-shop-layout {
+        flex-direction: column;
+    }
+
+    .local-learncommerce .lc-shop-sidebar {
+        position: static;
+        width: 100%;
     }
 }
 
@@ -1189,6 +1474,23 @@ body.path-local-learncommerce_pro #page.drawers .main-inner {
         width: 100%;
         justify-content: space-between;
     }
+
+    .local-learncommerce .lc-step-label {
+        display: none;
+    }
+
+    .local-learncommerce .lc-step.current .lc-step-label {
+        display: inline;
+    }
+
+    .local-learncommerce .lc-banner {
+        flex-wrap: wrap;
+    }
+
+    .local-learncommerce .lc-banner-action {
+        width: 100%;
+        margin-left: 0;
+    }
 }
 
 /* A wide table scrolls inside its panel on small screens, and long links wrap. */
@@ -1200,4 +1502,18 @@ body.path-local-learncommerce_pro #page.drawers .main-inner {
     position: relative; /* Keeps screen-reader-only headings inside the scroll area. */
     overflow-x: auto;
     overflow-wrap: normal;
+}
+
+/* ---------- Product admin form ---------- */
+/* Not scoped under .local-learncommerce: this is an admin page, not the storefront. Keeps
+   every field on one line - the date pickers' day/month/year/hour/minute selects and the
+   calendar button in particular, which otherwise wrap onto several lines once the "Enable"
+   checkbox and the first couple of selects are added. */
+.lc-product-form .felement,
+.lc-product-form .fdate_time_selector {
+    flex-wrap: nowrap;
+}
+
+.lc-product-form .felement {
+    overflow-x: auto;
 }

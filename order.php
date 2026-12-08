@@ -31,6 +31,7 @@ use local_learncommerce\local\storefront;
 
 $id = required_param('id', PARAM_INT);
 $justpaid = optional_param('paid', 0, PARAM_BOOL);
+$autopay = optional_param('pay', 0, PARAM_BOOL);
 
 require_login(null, false);
 
@@ -97,6 +98,8 @@ $context = storefront::base_context('purchases') + [
     'justpaid' => $justpaid && $data['iscompleted'],
     'processing' => $justpaid && !$data['iscompleted'] && $order->status === order_manager::STATUS_PENDING,
     'canpay' => $canpay,
+    'autopay' => $canpay && $autopay,
+    'stepdone' => $isowner && ($justpaid || $autopay),
     'canapprove' => $canapprove,
     'cancancel' => $isowner && !$canapprove
         && in_array($order->status, [order_manager::STATUS_PENDING, order_manager::STATUS_ONHOLD], true),

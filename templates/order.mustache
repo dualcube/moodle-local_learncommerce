@@ -25,6 +25,7 @@
     * justpaid - the buyer just came back from a successful payment.
     * processing - the buyer came back from the gateway but payment isn't confirmed yet.
     * canpay - show the pay button; payment - {component, paymentarea, itemid, cost, description, successurl}.
+    * autopay - open the payment window on load (straight from checkout); stepdone - show the purchase steps.
     * cancancel - show the cancel button; actionurl - form URL.
     * instructions - formatted offline payment instructions, or empty.
     * canreceipt - show the receipt download.
@@ -61,6 +62,8 @@
 <div class="local-learncommerce lc-orderpage" style="{{style}}">
     {{#header}}{{> local_learncommerce/store_header }}{{/header}}
 
+    {{#stepdone}}{{> local_learncommerce/checkout_steps }}{{/stepdone}}
+
     {{#order}}
     {{#justpaid}}
     <div class="lc-banner">
@@ -69,6 +72,9 @@
             <p class="lc-banner-title">{{#str}} thankyou, local_learncommerce {{/str}}</p>
             <p>{{#str}} thankyou_desc, local_learncommerce {{/str}}</p>
         </div>
+        {{#items.0}}{{#enrolled}}
+        <a class="lc-btn lc-btn-primary lc-btn-lg lc-banner-action" href="{{courseurl}}">{{#str}} startlearning, local_learncommerce {{/str}}</a>
+        {{/enrolled}}{{/items.0}}
     </div>
     {{/justpaid}}
 
@@ -166,6 +172,13 @@
                 data-description="{{description}}">
                 {{#str}} paynow, local_learncommerce, {{cost}} {{/str}}
             </button>
+            {{#autopay}}
+            {{#js}}
+            require(['core_payment/gateways_modal'], function() {
+                document.getElementById('gateways-modal-trigger-{{uniqid}}').click();
+            });
+            {{/js}}
+            {{/autopay}}
             {{/payment}}{{/canpay}}
 
             {{#canreceipt}}

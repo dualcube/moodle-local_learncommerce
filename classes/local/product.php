@@ -202,6 +202,7 @@ class product {
             'regularprice' => store::round(max($price, $regularprice), $currency),
             'currency' => $currency,
             'note' => $hook->get_note(),
+            'access' => $hook->get_access(),
         ];
     }
 
@@ -258,7 +259,7 @@ class product {
             'saleends' => ($onsale && self::is_on_sale($product) && $product->saleend)
                 ? userdate($product->saleend, get_string('strftimedatefullshort', 'langconfig'))
                 : '',
-            'access' => self::describe_access((int) $product->durationdays),
+            'access' => $resolved['access'] ?? self::describe_access((int) $product->durationdays),
             'note' => $resolved['note'],
         ];
     }

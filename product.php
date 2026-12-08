@@ -88,6 +88,7 @@ $context = storefront::base_context('', $cart) + [
     'editurl' => (new moodle_url('/local/learncommerce/admin/product.php', ['courseid' => $course->id]))->out(false),
     'checkouturl' => (new moodle_url('/local/learncommerce/checkout.php'))->out(false),
     'blockedreason' => $blockedreason,
+    'buytophtml' => storefront::extra_html('product', 'buytop', ['courseid' => (int) $course->id]),
     'buyextrahtml' => storefront::extra_html('product', 'buy', ['courseid' => (int) $course->id]),
     'mainextrahtml' => storefront::extra_html('product', 'main', ['courseid' => (int) $course->id]),
 ];
