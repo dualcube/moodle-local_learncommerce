@@ -583,6 +583,12 @@ body.path-local-learncommerce_pro #page.drawers .main-inner {
     color: var(--lc-success);
 }
 
+.local-learncommerce .lc-price-note {
+    font-size: 0.8125rem;
+    color: var(--lc-text-3);
+    display: block;
+}
+
 .local-learncommerce .lc-price-lg .lc-price-now {
     font-size: 1.75rem;
     letter-spacing: -0.02em;

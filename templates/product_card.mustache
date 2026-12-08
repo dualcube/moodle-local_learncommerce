@@ -78,6 +78,7 @@
             <span class="lc-price">
                 <span class="lc-price-now {{#pricing.isfree}}lc-price-free{{/pricing.isfree}}">{{pricing.price}}</span>
                 {{#pricing.onsale}}<span class="lc-price-was">{{pricing.regularprice}}</span>{{/pricing.onsale}}
+                {{#pricing.note}}<span class="lc-price-note">{{pricing.note}}</span>{{/pricing.note}}
             </span>
             <span class="lc-card-access">{{pricing.access}}</span>
         </div>

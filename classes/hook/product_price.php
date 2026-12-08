@@ -58,6 +58,8 @@ final class product_price {
         private ?float $price,
         /** @var float|null Regular price. */
         private ?float $regularprice,
+        /** @var string Short note shown next to the price, e.g. "/month" or "+ $5 signup fee". */
+        private string $note = '',
     ) {
     }
 
@@ -91,5 +93,23 @@ final class product_price {
         if ($regularprice !== null) {
             $this->regularprice = max(0.0, $regularprice);
         }
+    }
+
+    /**
+     * A short note shown next to the price, e.g. "/month" or "+ $5 signup fee".
+     *
+     * @return string
+     */
+    public function get_note(): string {
+        return $this->note;
+    }
+
+    /**
+     * Set the note shown next to the price.
+     *
+     * @param string $note
+     */
+    public function set_note(string $note): void {
+        $this->note = $note;
     }
 }

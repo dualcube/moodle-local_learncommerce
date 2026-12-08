@@ -66,7 +66,7 @@ Already selling with WooCommerce? See
 
 # Plugin Version
 
-v1.0.0 (Build: 2026120703) - Stable
+v1.0.0 (Build: 2026120705) - Stable
 
 [(Back to top)](#table-of-contents)
 

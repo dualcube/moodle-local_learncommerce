@@ -87,9 +87,10 @@ class product_form extends moodleform {
         $mform->setDefault('durationdays', 0);
         $mform->addHelpButton('durationdays', 'durationdays', 'local_learncommerce');
 
-        // These one-time fields make no sense for a recurring subscription; a listener adds
-        // its own fields and hides them the other way round (paymenttype eq 'onetime').
-        foreach (['status', 'price', 'saleheader', 'saleprice', 'salestart', 'saleend', 'accessheader', 'durationdays'] as $name) {
+        // "Show in store" applies to every payment type; the rest only make sense for a
+        // one-time price. A listener adds its own fields and hides them the other way round
+        // (paymenttype eq 'onetime').
+        foreach (['price', 'saleheader', 'saleprice', 'salestart', 'saleend', 'accessheader', 'durationdays'] as $name) {
             $mform->hideIf($name, 'paymenttype', 'neq', 'onetime');
         }
 

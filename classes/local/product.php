@@ -172,7 +172,7 @@ class product {
      * @param \stdClass $product
      * @param int|null $now
      * @param string|null $currency Defaults to the buyer's currency.
-     * @return array{price: float, regularprice: float, currency: string}
+     * @return array{price: float, regularprice: float, currency: string, note: string}
      */
     public static function resolve_price(\stdClass $product, ?int $now = null, ?string $currency = null): array {
         global $USER;
@@ -201,6 +201,7 @@ class product {
             'price' => store::round($price, $currency),
             'regularprice' => store::round(max($price, $regularprice), $currency),
             'currency' => $currency,
+            'note' => $hook->get_note(),
         ];
     }
 
@@ -258,6 +259,7 @@ class product {
                 ? userdate($product->saleend, get_string('strftimedatefullshort', 'langconfig'))
                 : '',
             'access' => self::describe_access((int) $product->durationdays),
+            'note' => $resolved['note'],
         ];
     }
 

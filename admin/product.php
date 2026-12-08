@@ -83,11 +83,6 @@ if ($form->is_cancelled()) {
 
 if ($data = $form->get_data()) {
     $data->saleprice = $data->saleprice === '' ? null : unformat_float($data->saleprice, true);
-
-    if (($data->paymenttype ?? 'onetime') !== 'onetime') {
-        $data->status = product::STATUS_PUBLISHED;
-    }
-
     product::save($data);
     hooks::dispatch(new product_form_saved($courseid, $data));
     redirect(
