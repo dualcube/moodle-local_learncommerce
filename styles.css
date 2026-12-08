@@ -383,12 +383,6 @@ body.path-local-learncommerce_pro #page.drawers .main-inner {
 }
 
 /* ---------- Catalogue toolbar ---------- */
-.local-learncommerce .lc-toolbar {
-    display: flex;
-    gap: 10px;
-    margin-bottom: 14px;
-}
-
 .local-learncommerce .lc-search {
     position: relative;
     flex: 1;
@@ -1450,10 +1444,6 @@ body.path-local-learncommerce_pro #page.drawers .main-inner {
 }
 
 @media (max-width: 575.98px) {
-    .local-learncommerce .lc-toolbar {
-        flex-wrap: wrap;
-    }
-
     .local-learncommerce .lc-select {
         flex: 1;
     }

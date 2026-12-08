@@ -71,21 +71,6 @@ class order_manager {
     public const METHOD_FREE = 'free';
 
     /**
-     * Every status, in lifecycle order.
-     *
-     * @return string[]
-     */
-    public static function get_statuses(): array {
-        return [
-            self::STATUS_PENDING,
-            self::STATUS_ONHOLD,
-            self::STATUS_COMPLETED,
-            self::STATUS_CANCELLED,
-            self::STATUS_REFUNDED,
-        ];
-    }
-
-    /**
      * Human order number, e.g. "LC-000042".
      *
      * @param \stdClass $order
