@@ -31,13 +31,13 @@ require_once($CFG->dirroot . '/login/lib.php');
 require_once($CFG->dirroot . '/user/editlib.php');
 
 use local_learncommerce\form\account_form;
-use local_learncommerce\local\account;
-use local_learncommerce\local\cart;
-use local_learncommerce\local\cart_view;
-use local_learncommerce\local\checkout;
-use local_learncommerce\local\order_manager;
-use local_learncommerce\local\store;
-use local_learncommerce\local\storefront;
+use local_learncommerce\local\store\account;
+use local_learncommerce\local\order\cart;
+use local_learncommerce\local\order\cart_view;
+use local_learncommerce\local\order\checkout;
+use local_learncommerce\local\order\order_manager;
+use local_learncommerce\local\store\store;
+use local_learncommerce\local\store\storefront;
 
 $url = new moodle_url('/local/learncommerce/checkout.php');
 $loggedin = isloggedin() && !isguestuser();

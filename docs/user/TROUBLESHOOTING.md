@@ -77,7 +77,7 @@ The new buyer has to confirm their email address before they can pay. If they do
 - **Shop**: tick **Show "Shop" in the main menu** in **LearnCommerce → General**.
 - **Products**: only shows for users with `local/learncommerce:manageproducts`.
 - With **Force users to log in** on, both links only show to signed-in users.
-- Some themes replace the primary navigation; link to `yoursite/local/learncommerce/index.php` (shop) or `yoursite/local/learncommerce/admin/products.php` (products) from the theme's own menu instead.
+- Some themes replace the primary navigation; link to `yoursite/local/learncommerce/index.php` (shop) or `yoursite/local/learncommerce/manageproducts.php` (products) from the theme's own menu instead.
 
 ## Expiry reminders or order clean-up don't run
 

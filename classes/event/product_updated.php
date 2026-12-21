@@ -63,7 +63,7 @@ class product_updated extends \core\event\base {
      * @return \moodle_url
      */
     public function get_url() {
-        return new \moodle_url('/local/learncommerce/admin/product.php', ['courseid' => $this->courseid]);
+        return new \moodle_url('/local/learncommerce/manageproducts.php', ['courseid' => $this->courseid]);
     }
 
     /**

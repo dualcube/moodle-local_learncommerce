@@ -33,7 +33,7 @@ use core_privacy\local\request\contextlist;
 use core_privacy\local\request\transform;
 use core_privacy\local\request\userlist;
 use core_privacy\local\request\writer;
-use local_learncommerce\local\order_manager;
+use local_learncommerce\local\order\order_manager;
 
 /**
  * Privacy Subsystem implementation for local_learncommerce.

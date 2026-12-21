@@ -22,9 +22,9 @@ use core_privacy\local\request\approved_userlist;
 use core_privacy\local\request\userlist;
 use core_privacy\local\request\writer;
 use core_privacy\tests\provider_testcase;
-use local_learncommerce\local\cart;
-use local_learncommerce\local\checkout;
-use local_learncommerce\local\order_manager;
+use local_learncommerce\local\order\cart;
+use local_learncommerce\local\order\checkout;
+use local_learncommerce\local\order\order_manager;
 
 /**
  * Privacy provider tests for local_learncommerce.

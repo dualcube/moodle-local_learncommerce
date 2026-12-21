@@ -25,9 +25,9 @@
 
 defined('MOODLE_INTERNAL') || die;
 
-use local_learncommerce\local\notifier;
-use local_learncommerce\local\settings_menus;
-use local_learncommerce\local\store;
+use local_learncommerce\local\order\notifier;
+use local_learncommerce\local\store\settings_menus;
+use local_learncommerce\local\store\store;
 
 // Core only creates "Local plugins" for users with site config, so store staff get the pages under "Plugins".
 $ADMIN->add(
@@ -40,7 +40,7 @@ $ADMIN->add(
 // hidden here; the page is still registered so admin_externalpage_setup() finds it.
 $pages = [
     'setup_wizard' => ['setupwizard', '/local/learncommerce/setup_wizard.php', 'moodle/site:config', false],
-    'products' => ['products', '/local/learncommerce/admin/products.php', 'local/learncommerce:manageproducts', true],
+    'products' => ['products', '/local/learncommerce/manageproducts.php', 'local/learncommerce:manageproducts', true],
 ];
 
 foreach ($pages as $name => [$string, $path, $capability, $hidden]) {

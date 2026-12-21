@@ -27,12 +27,12 @@
 // phpcs:ignore moodle.Files.RequireLogin.Missing
 require(__DIR__ . '/../../config.php');
 
-use local_learncommerce\hook\catalogue_cards;
-use local_learncommerce\local\cart;
-use local_learncommerce\local\catalogue;
+use local_learncommerce\hook\catalogue\catalogue_cards;
+use local_learncommerce\local\order\cart;
+use local_learncommerce\local\catalogue\catalogue;
 use local_learncommerce\local\hooks;
-use local_learncommerce\local\store;
-use local_learncommerce\local\storefront;
+use local_learncommerce\local\store\store;
+use local_learncommerce\local\store\storefront;
 
 if (!empty($CFG->forcelogin)) {
     require_login();

@@ -25,7 +25,7 @@
 
 namespace local_learncommerce\form;
 
-use local_learncommerce\local\account;
+use local_learncommerce\local\store\account;
 use moodleform;
 
 defined('MOODLE_INTERNAL') || die();

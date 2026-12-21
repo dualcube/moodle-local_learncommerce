@@ -27,11 +27,11 @@
 // phpcs:ignore moodle.Files.RequireLogin.Missing
 require(__DIR__ . '/../../config.php');
 
-use local_learncommerce\local\cart;
-use local_learncommerce\local\catalogue;
-use local_learncommerce\local\course_details;
-use local_learncommerce\local\product;
-use local_learncommerce\local\storefront;
+use local_learncommerce\local\order\cart;
+use local_learncommerce\local\catalogue\catalogue;
+use local_learncommerce\local\catalogue\course_details;
+use local_learncommerce\local\catalogue\product;
+use local_learncommerce\local\store\storefront;
 
 if (!empty($CFG->forcelogin)) {
     require_login();
@@ -85,7 +85,7 @@ $context = storefront::base_context('', $cart) + [
     'returnurl' => $returnurl,
     'isdraft' => !product::is_available($product),
     'canmanage' => $canmanage,
-    'editurl' => (new moodle_url('/local/learncommerce/admin/product.php', ['courseid' => $course->id]))->out(false),
+    'editurl' => (new moodle_url('/local/learncommerce/manageproducts.php', ['courseid' => $course->id]))->out(false),
     'checkouturl' => (new moodle_url('/local/learncommerce/checkout.php'))->out(false),
     'blockedreason' => $blockedreason,
     'buytophtml' => storefront::extra_html('product', 'buytop', ['courseid' => (int) $course->id]),

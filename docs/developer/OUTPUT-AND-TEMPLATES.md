@@ -30,7 +30,7 @@ echo $OUTPUT->header(), $OUTPUT->render_from_template('local_learncommerce/cart'
 | `checkout` | `checkout.php` | Account form for visitors, then payment method choice |
 | `order` | `order.php` | Pay button, offline instructions, or the courses bought |
 | `store_header` | Every storefront template | The store bar |
-| `admin_filter` | `admin/products.php` | Search box and drop-down filter |
+| `admin_filter` | `manageproducts.php` | Search box and drop-down filter |
 | `step` | `setup_wizard.php` | One wizard step |
 | `summary` | `setup_wizard.php` | The wizard's readiness table |
 

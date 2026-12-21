@@ -25,8 +25,8 @@
 
 namespace local_learncommerce\task;
 
-use local_learncommerce\local\order_manager;
-use local_learncommerce\local\store;
+use local_learncommerce\local\order\order_manager;
+use local_learncommerce\local\store\store;
 
 /**
  * Cancel online orders that were never paid.

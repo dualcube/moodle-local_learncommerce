@@ -16,10 +16,10 @@
 
 namespace local_learncommerce;
 
-use local_learncommerce\local\cart;
-use local_learncommerce\local\checkout;
-use local_learncommerce\local\enrolment;
-use local_learncommerce\local\order_manager;
+use local_learncommerce\local\order\cart;
+use local_learncommerce\local\order\checkout;
+use local_learncommerce\local\order\enrolment;
+use local_learncommerce\local\order\order_manager;
 use local_learncommerce\payment\service_provider;
 
 /**
@@ -29,9 +29,9 @@ use local_learncommerce\payment\service_provider;
  * @author     DualCube <admin@dualcube.com>
  * @copyright  2026 DualCube Team(https://dualcube.com)
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
- * @covers     \local_learncommerce\local\order_manager
- * @covers     \local_learncommerce\local\cart
- * @covers     \local_learncommerce\local\checkout
+ * @covers     \local_learncommerce\local\order\order_manager
+ * @covers     \local_learncommerce\local\order\cart
+ * @covers     \local_learncommerce\local\order\checkout
  * @covers     \local_learncommerce\payment\service_provider
  */
 final class order_manager_test extends \advanced_testcase {
@@ -185,7 +185,7 @@ final class order_manager_test extends \advanced_testcase {
         assign_capability('local/learncommerce:manageproducts', CAP_ALLOW, $roleid, \core\context\system::instance());
         role_assign($roleid, $manager->id, \core\context\system::instance());
 
-        $staff = \local_learncommerce\local\notifier::get_staff('local/learncommerce:manageproducts');
+        $staff = \local_learncommerce\local\order\notifier::get_staff('local/learncommerce:manageproducts');
 
         $this->assertArrayHasKey($manager->id, $staff);
         $this->assertArrayHasKey(get_admin()->id, $staff);

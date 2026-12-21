@@ -25,9 +25,9 @@
 
 require(__DIR__ . '/../../config.php');
 
-use local_learncommerce\local\order_manager;
-use local_learncommerce\local\store;
-use local_learncommerce\local\storefront;
+use local_learncommerce\local\order\order_manager;
+use local_learncommerce\local\store\store;
+use local_learncommerce\local\store\storefront;
 
 $id = required_param('id', PARAM_INT);
 $justpaid = optional_param('paid', 0, PARAM_BOOL);

@@ -28,16 +28,7 @@ namespace local_learncommerce\event;
 /**
  * Event fired when an order is marked refunded.
  */
-class order_refunded extends \core\event\base {
-    /**
-     * Init method.
-     */
-    protected function init() {
-        $this->data['crud'] = 'u';
-        $this->data['edulevel'] = self::LEVEL_OTHER;
-        $this->data['objecttable'] = 'local_learncommerce_orders';
-    }
-
+class order_refunded extends order_event {
     /**
      * Returns localised general event name.
      *
@@ -54,23 +45,5 @@ class order_refunded extends \core\event\base {
      */
     public function get_description() {
         return "The user with id '{$this->userid}' marked the order with id '{$this->objectid}' as refunded.";
-    }
-
-    /**
-     * Returns relevant URL.
-     *
-     * @return \moodle_url
-     */
-    public function get_url() {
-        return new \moodle_url('/local/learncommerce/order.php', ['id' => $this->objectid]);
-    }
-
-    /**
-     * Object id mapping for backup and restore; store records are not part of course backups.
-     *
-     * @return array
-     */
-    public static function get_objectid_mapping() {
-        return ['db' => 'local_learncommerce_orders', 'restore' => \core\event\base::NOT_MAPPED];
     }
 }

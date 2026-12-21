@@ -16,7 +16,7 @@
 
 namespace local_learncommerce;
 
-use local_learncommerce\local\pricing;
+use local_learncommerce\local\store\pricing;
 
 /**
  * Tests for cart totals: line discounts and tax.
@@ -25,7 +25,7 @@ use local_learncommerce\local\pricing;
  * @author     DualCube <admin@dualcube.com>
  * @copyright  2026 DualCube Team(https://dualcube.com)
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
- * @covers     \local_learncommerce\local\pricing
+ * @covers     \local_learncommerce\local\store\pricing
  */
 final class pricing_test extends \advanced_testcase {
     /** @var array Tax switched off. */
@@ -111,7 +111,7 @@ final class pricing_test extends \advanced_testcase {
 
     public function test_line_tax_hook_taxes_each_line(): void {
         // Course 1 at 10%, course 2 at 0%.
-        $this->redirectHook(\local_learncommerce\hook\line_tax::class, static function ($hook): void {
+        $this->redirectHook(\local_learncommerce\hook\pricing\line_tax::class, static function ($hook): void {
             $hook->set_taxes(array_map(static fn($line) => $line['courseid'] === 1 ? $line['total'] * 0.1 : 0.0, $hook->lines));
         });
         $tax = ['enabled' => true, 'rate' => 10.0, 'inclusive' => false, 'label' => 'Tax'];
@@ -130,7 +130,7 @@ final class pricing_test extends \advanced_testcase {
     }
 
     public function test_line_tax_hook_with_inclusive_prices(): void {
-        $this->redirectHook(\local_learncommerce\hook\line_tax::class, static function ($hook): void {
+        $this->redirectHook(\local_learncommerce\hook\pricing\line_tax::class, static function ($hook): void {
             $hook->set_taxes(array_map(static fn($line) => $line['total'] - $line['total'] / 1.2, $hook->lines));
         });
         $tax = ['enabled' => true, 'rate' => 20.0, 'inclusive' => true, 'label' => 'VAT'];

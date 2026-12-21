@@ -25,7 +25,8 @@
 
 namespace local_learncommerce\form;
 
-use local_learncommerce\hook\product_form_fields;
+use local_learncommerce\hook\product_form\product_form_fields;
+use local_learncommerce\local\catalogue\product;
 use local_learncommerce\local\hooks;
 use moodleform;
 
@@ -64,8 +65,8 @@ class product_form extends moodleform {
             'status',
             get_string('productstatus', 'local_learncommerce'),
             [
-                \local_learncommerce\local\product::STATUS_PUBLISHED => get_string('productpublished', 'local_learncommerce'),
-                \local_learncommerce\local\product::STATUS_DRAFT => get_string('productdraft', 'local_learncommerce'),
+                product::STATUS_PUBLISHED => get_string('productpublished', 'local_learncommerce'),
+                product::STATUS_DRAFT => get_string('productdraft', 'local_learncommerce'),
             ]
         );
         $mform->setType('status', PARAM_INT);

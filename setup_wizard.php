@@ -26,9 +26,9 @@
 require(__DIR__ . '/../../config.php');
 require_once($CFG->libdir . '/adminlib.php');
 
-use local_learncommerce\local\settings_menus;
-use local_learncommerce\local\setup_wizard;
-use local_learncommerce\local\store;
+use local_learncommerce\local\store\settings_menus;
+use local_learncommerce\local\store\setup_wizard;
+use local_learncommerce\local\store\store;
 use local_learncommerce\settings\payments_form;
 use local_learncommerce\settings\store_form;
 
@@ -155,7 +155,7 @@ switch ($step) {
         }
 
         $shopurl = new moodle_url('/local/learncommerce/index.php');
-        $productsurl = new moodle_url('/local/learncommerce/admin/products.php');
+        $productsurl = new moodle_url('/local/learncommerce/manageproducts.php');
         $restarturl = new moodle_url('/local/learncommerce/setup_wizard.php', ['step' => $step, 'restartwizard' => 1]);
 
         setup_wizard::mark_step_complete($step);

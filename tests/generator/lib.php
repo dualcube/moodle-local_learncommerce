@@ -23,7 +23,7 @@
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
  */
 
-use local_learncommerce\local\product;
+use local_learncommerce\local\catalogue\product;
 
 /**
  * Data generator for local_learncommerce tests.

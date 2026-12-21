@@ -77,7 +77,7 @@ Coupons, tax config, admin order browsing/refund, PDF receipts, buyer purchase h
 
 **Admin reminder.** `before_standard_top_of_body_html()` shows a notice on admin pages until `setup_progress` reaches `summary`.
 
-**Navigation.** `primary_extend()` adds "Shop" when `showinnav` is on (and the user is logged in on force-login sites), and "Products" for anyone with `manageproducts` — both are primary-navigation links now; Products is no longer only reachable through the Site administration settings tree (its `admin_externalpage` registration in `settings.php` is kept, with `hidden` set, purely so `admin_externalpage_setup()` still validates `admin/product.php`/`admin/products.php`). `lib.php` adds "Sell in store" to the course's More menu for `manageproducts`. There is no "My purchases" profile link in the free plugin — Pro's own `lib.php` adds it when Pro is installed.
+**Navigation.** `primary_extend()` adds "Shop" when `showinnav` is on (and the user is logged in on force-login sites), and "Products" for anyone with `manageproducts` — both are primary-navigation links now; Products is no longer only reachable through the Site administration settings tree (its `admin_externalpage` registration in `settings.php` is kept, with `hidden` set, purely so `admin_externalpage_setup()` still validates `manageproducts.php`/`manageproducts.php`). `lib.php` adds "Sell in store" to the course's More menu for `manageproducts`. There is no "My purchases" profile link in the free plugin — Pro's own `lib.php` adds it when Pro is installed.
 
 **Storefront pages** call `storefront::setup_page($url, $title)` (system context, standard layout, the store CSS class on the body), build a context with `storefront::base_context()`, and render one template.
 
