@@ -20,7 +20,7 @@
     The courses in the cart, shared by the cart and checkout pages.
 
     Context variables required for this template:
-    * lines - array of {courseid, name, url, cover, access, isfree, price, regularprice, discount}.
+    * lines - array of {courseid, name, url, cover, access, isfree, price, regularprice, discount, note}.
     * removable - show a remove button on each line.
     * carturl, sesskey - page context.
 
@@ -43,6 +43,7 @@
         <div class="lc-line-body">
             <a class="lc-line-title" href="{{url}}">{{name}}</a>
             <div class="lc-line-meta">{{access}}</div>
+            {{#note}}<div class="lc-line-note lc-muted">{{note}}</div>{{/note}}
             {{#removable}}
             <form class="lc-inline-form" method="post" action="{{carturl}}">
                 <input type="hidden" name="sesskey" value="{{sesskey}}">

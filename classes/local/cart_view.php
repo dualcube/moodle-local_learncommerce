@@ -63,6 +63,7 @@ class cart_view {
                     : store::format_price($line['price'], $currency),
                 'regularprice' => $onsale ? store::format_price($line['regularprice'], $currency) : '',
                 'discount' => $line['discount'] > 0 ? store::format_price($line['discount'], $currency) : '',
+                'note' => $line['note'] ?? '',
             ];
         }
 

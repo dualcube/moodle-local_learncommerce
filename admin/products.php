@@ -229,11 +229,11 @@ foreach ($extra->get_tabs() as $extratab) {
     );
 }
 
-// "Add course" lists the courses not yet in the store, each with its own add icon; a tab
-// added by an add-on (such as bundles) can offer its own "Add" button, and both always show
-// together, regardless of which tab is open, so either kind of product can be added from any tab.
+// "Add course" takes the admin to Moodle's own "Add a new course" page; a tab added by an
+// add-on (such as bundles) can offer its own "Add" button, and both always show together,
+// regardless of which tab is open, so either kind of product can be added from any tab.
 $addbuttons = $OUTPUT->single_button(
-    new moodle_url('/local/learncommerce/admin/products.php', ['tab' => 'course', 'filter' => 'notinstore']),
+    new moodle_url('/course/edit.php', ['category' => \core_course_category::get_default()->id]),
     get_string('addproduct', 'local_learncommerce'),
     'get',
     ['type' => single_button::BUTTON_PRIMARY]

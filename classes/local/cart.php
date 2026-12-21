@@ -265,6 +265,7 @@ class cart {
                 'coursename' => format_string($course->fullname, true, ['context' => \core\context\course::instance($courseid)]),
                 'price' => $price['price'],
                 'regularprice' => $price['regularprice'],
+                'note' => $price['note'] ?? '',
                 'durationdays' => (int) $product->durationdays,
             ];
         }

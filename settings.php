@@ -37,7 +37,9 @@ $ADMIN->add(
 
 // Management pages, each gated by its own capability so store staff don't need site config.
 // Products has its own link in the primary navigation, beside "Shop", so its menu entry is
-// hidden here; the page is still registered so admin_externalpage_setup() finds it.
+// hidden here; the page is still registered so admin_externalpage_setup() finds it. Payment
+// methods is reached from the "Checkout and payments" settings page below, which groups every
+// kind of payment together, so its own menu entry is hidden too.
 $pages = [
     'setup_wizard' => ['setupwizard', '/local/learncommerce/setup_wizard.php', 'moodle/site:config', false],
     'products' => ['products', '/local/learncommerce/admin/products.php', 'local/learncommerce:manageproducts', true],
@@ -45,7 +47,7 @@ $pages = [
         'paymentmethods',
         '/local/learncommerce/admin/paymentmethods.php',
         'moodle/payment:manageaccounts',
-        false,
+        true,
     ],
 ];
 
