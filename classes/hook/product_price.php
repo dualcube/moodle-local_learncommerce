@@ -44,6 +44,8 @@ final class product_price {
      * @param int $now Time the price applies at.
      * @param float|null $price Price to pay; null while no-one could price this currency.
      * @param float|null $regularprice Price before any sale, shown struck through when higher.
+     * @param string $note Short note shown next to the price, e.g. "/month" or "+ $5 signup fee".
+     * @param string|null $access Replaces the "Lifetime access"/"N days access" line; null keeps it.
      */
     public function __construct(
         /** @var \stdClass Product record. */

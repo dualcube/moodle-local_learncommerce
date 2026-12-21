@@ -213,7 +213,11 @@ foreach ($statusvalues as $option) {
 echo $OUTPUT->header();
 
 $tabs = [
-    new tabobject('all', new moodle_url('/local/learncommerce/admin/products.php'), get_string('filter_alltypes', 'local_learncommerce')),
+    new tabobject(
+        'all',
+        new moodle_url('/local/learncommerce/admin/products.php'),
+        get_string('filter_alltypes', 'local_learncommerce')
+    ),
     new tabobject(
         'course',
         new moodle_url('/local/learncommerce/admin/products.php', ['tab' => 'course']),
@@ -229,8 +233,8 @@ foreach ($extra->get_tabs() as $extratab) {
     );
 }
 
-// "Add course" takes the admin to Moodle's own "Add a new course" page; a tab added by an
-// add-on (such as bundles) can offer its own "Add" button, and both always show together,
+// The "Add course" button takes the admin to Moodle's own "Add a new course" page; a tab added
+// by an add-on (such as bundles) can offer its own "Add" button, and both always show together,
 // regardless of which tab is open, so either kind of product can be added from any tab.
 $addbuttons = $OUTPUT->single_button(
     new moodle_url('/course/edit.php', ['category' => \core_course_category::get_default()->id]),

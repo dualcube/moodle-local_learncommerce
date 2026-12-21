@@ -91,14 +91,14 @@ class product_form extends moodleform {
         $mform->setDefault('durationdays', 0);
         $mform->addHelpButton('durationdays', 'durationdays', 'local_learncommerce');
 
-        // "Show in store" applies to every payment type; the rest only make sense for a
-        // one-time price. A listener adds its own fields and hides them the other way round
-        // (paymenttype eq 'onetime').
+        // The "Show in store" field applies to every payment type; the rest only make sense
+        // for a one-time price. A listener adds its own fields and hides them the other way
+        // round (paymenttype eq 'onetime').
         foreach (['price', 'saleheader', 'saleprice', 'salestart', 'saleend', 'accessheader', 'durationdays'] as $name) {
             $mform->hideIf($name, 'paymenttype', 'neq', 'onetime');
         }
 
-        // hideIf only hides these visually - the inputs still submit and still get
+        // The hideIf() calls above only hide these visually - the inputs still submit and still get
         // validated (e.g. "sale price must be below price"), so without also disabling
         // them, switching to a non-one-time payment type could fail validation on a
         // field the buyer can no longer even see. disabledIf has no effect on headers.
