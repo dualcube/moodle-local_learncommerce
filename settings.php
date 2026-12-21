@@ -63,12 +63,6 @@ foreach ($pages as $name => [$string, $path, $capability, $hidden]) {
 $settings = new admin_settingpage('local_learncommerce_general', get_string('settings_general', 'local_learncommerce'));
 
 if ($ADMIN->fulltree) {
-    $settings->add(new admin_setting_heading(
-        'local_learncommerce/settingssidebar_general',
-        '',
-        settings_menus::render_settings_sidebar('general')
-    ));
-
     $settings->add(
         new admin_setting_heading(
             'local_learncommerce/wizardheading',
@@ -155,12 +149,6 @@ $settings = new admin_settingpage('local_learncommerce_payments', get_string('se
 
 if ($ADMIN->fulltree) {
     $settings->add(new admin_setting_heading(
-        'local_learncommerce/settingssidebar_payments',
-        '',
-        settings_menus::render_settings_sidebar('payments')
-    ));
-
-    $settings->add(new admin_setting_heading(
         'local_learncommerce/paymentmethodslink',
         '',
         get_string('paymentmethodslink_desc', 'local_learncommerce', (new moodle_url(
@@ -220,12 +208,6 @@ $ADMIN->add('local_learncommerce', $settings);
 $settings = new admin_settingpage('local_learncommerce_emails', get_string('settings_emails', 'local_learncommerce'));
 
 if ($ADMIN->fulltree) {
-    $settings->add(new admin_setting_heading(
-        'local_learncommerce/settingssidebar_emails',
-        '',
-        settings_menus::render_settings_sidebar('emails')
-    ));
-
     $settings->add(new admin_setting_heading(
         'local_learncommerce/emailsintro',
         '',
