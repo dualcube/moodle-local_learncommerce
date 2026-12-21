@@ -301,6 +301,7 @@ $string['errormethodunavailable'] = 'That payment method isn\'t available.';
 $string['errornegative'] = 'Enter 0 or more.';
 $string['errornoenrolinstance'] = 'Manual enrolment is not available in course {$a}, so access could not be granted.';
 $string['errornopaymentmethod'] = 'The store isn\'t set up to take payments yet. Please contact the site administrator.';
+$string['paymentmethod'] = 'Payment method';
 $string['errornotforsale'] = 'This course isn\'t for sale.';
 $string['errororder'] = 'Order not found.';
 $string['errorsaleend'] = 'The end must be after the start.';
