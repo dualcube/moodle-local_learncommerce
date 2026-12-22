@@ -28,6 +28,7 @@ require(__DIR__ . '/../../config.php');
 use local_learncommerce\local\order\order_manager;
 use local_learncommerce\local\store\store;
 use local_learncommerce\local\store\storefront;
+use local_learncommerce_pro\local\order\order_export;
 
 $id = required_param('id', PARAM_INT);
 $justpaid = optional_param('paid', 0, PARAM_BOOL);
@@ -84,7 +85,7 @@ if (in_array($action, ['approve', 'cancel'], true)) {
     redirect($url, $message, null, \core\output\notification::NOTIFY_SUCCESS);
 }
 
-$data = order_manager::export_order($order);
+$data = order_export::export_order($order);
 $adminurl = store::addon_url('adminorder', ['orderid' => (int) $order->id]);
 $canpay = $isowner && $order->status === order_manager::STATUS_PENDING && store::has_online_payments($order->currency);
 
