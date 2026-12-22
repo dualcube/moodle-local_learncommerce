@@ -26,10 +26,13 @@
 namespace local_learncommerce\event;
 
 /**
- * What every order event (order_created, order_paid, order_cancelled, order_refunded) shares:
- * the object table, edulevel, URL, backup mapping, and the 'u' crud every one of them except
- * order_created uses. A subclass sets only what differs: crud (order_created only), name and
- * description.
+ * What every order event shares: the object table, edulevel, URL, backup mapping, and the
+ * 'u' crud every one of them except order_created uses. A subclass sets only what differs:
+ * crud (order_created only), name and description.
+ *
+ * This plugin's own order_created, order_paid and order_cancelled extend it. LearnCommerce
+ * Pro's order_refunded (classes/event/order_refunded.php there) extends it too, since
+ * refunding is a Pro-only feature but still a state of an order this plugin owns.
  */
 abstract class order_event extends \core\event\base {
     /**

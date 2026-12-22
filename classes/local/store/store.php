@@ -26,11 +26,13 @@
 namespace local_learncommerce\local\store;
 
 use core_payment\helper as payment_helper;
+use local_learncommerce\local\catalogue\product;
 use local_learncommerce\local\hooks;
 use moodle_url;
 
 /**
- * Store-wide settings and money helpers.
+ * Store-wide settings and money helpers, plus account creation during checkout, the
+ * settings menus' choice lists and the setup wizard's step registry and progress.
  *
  * Every other class reads configuration through here, so defaults live in one place.
  */
@@ -332,5 +334,202 @@ class store {
             $file->get_filepath(),
             $file->get_filename()
         );
+    }
+
+    /**
+     * A free username based on the buyer's email address.
+     *
+     * The email itself is tried first, since that is what buyers expect to log in
+     * with; a number is added only if another account already uses it as a username.
+     *
+     * @param string $email
+     * @return string
+     */
+    public static function unique_username(string $email): string {
+        global $CFG, $DB;
+
+        $base = \core_user::clean_field(\core_text::strtolower(trim($email)), 'username');
+
+        if ($base === '') {
+            $base = 'buyer';
+        }
+
+        $candidate = $base;
+        $suffix = 1;
+
+        while ($DB->record_exists('user', ['username' => $candidate, 'mnethostid' => $CFG->mnet_localhost_id])) {
+            $suffix++;
+            $candidate = $base . $suffix;
+        }
+
+        return $candidate;
+    }
+
+    /**
+     * Currencies the core payment subsystem knows about, for settings menus.
+     *
+     * @return string[] Keyed by currency code.
+     */
+    public static function get_currency_choices(): array {
+        $choices = [];
+
+        foreach (payment_helper::get_supported_currencies() as $code) {
+            $choices[$code] = get_string_manager()->string_exists($code, 'core_currencies')
+                ? get_string($code, 'core_currencies') . ' (' . $code . ')'
+                : $code;
+        }
+
+        \core_collator::asort($choices);
+
+        return $choices;
+    }
+
+    /**
+     * Core payment accounts, for settings menus, with a "none" choice first.
+     *
+     * @return string[] Keyed by account id.
+     */
+    public static function get_payment_account_choices(): array {
+        $choices = [0 => get_string('nopaymentaccount', 'local_learncommerce')];
+
+        return $choices + payment_helper::get_payment_accounts_menu(\core\context\system::instance());
+    }
+
+    /**
+     * Ordered list of setup wizard steps.
+     *
+     * @return array
+     */
+    public static function get_setup_steps(): array {
+        return [
+            'store' => get_string('step_store', 'local_learncommerce'),
+            'payments' => get_string('step_payments', 'local_learncommerce'),
+            'summary' => get_string('step_summary', 'local_learncommerce'),
+        ];
+    }
+
+    /**
+     * The setup wizard step to show when no step is requested and no progress is stored.
+     *
+     * @return string
+     */
+    public static function get_setup_first_step(): string {
+        $steps = array_keys(self::get_setup_steps());
+        return reset($steps);
+    }
+
+    /**
+     * The setup wizard step after the given one, or '' if it was the last step.
+     *
+     * @param string $currentstep
+     * @return string
+     */
+    public static function get_setup_next_step(string $currentstep): string {
+        $steps = array_keys(self::get_setup_steps());
+        $index = array_search($currentstep, $steps, true);
+
+        if ($index === false || !isset($steps[$index + 1])) {
+            return '';
+        }
+
+        return $steps[$index + 1];
+    }
+
+    /**
+     * Whether the given key is a valid setup wizard step.
+     *
+     * @param string $step
+     * @return bool
+     */
+    public static function is_valid_setup_step(string $step): bool {
+        return array_key_exists($step, self::get_setup_steps());
+    }
+
+    /**
+     * Build the setup wizard's step tabs, rendered via $OUTPUT->tabtree() so they use
+     * the same markup as the rest of Moodle's admin UI and follow the active theme.
+     *
+     * @return array{tabs: \tabobject[], inactive: string[]} tabs for $OUTPUT->tabtree(),
+     *         and the subset of step keys to render as inactive (not yet reachable).
+     */
+    public static function get_setup_tabs(): array {
+        $steps = self::get_setup_steps();
+        $stepkeys = array_keys($steps);
+
+        $furthest = get_config('local_learncommerce', 'setup_progress');
+        $furthestindex = $furthest ? array_search($furthest, $stepkeys, true) : -1;
+
+        $tabs = [];
+        $inactive = [];
+
+        foreach ($stepkeys as $index => $key) {
+            $url = new moodle_url('/local/learncommerce/setup_wizard.php', ['step' => $key]);
+            $tabs[] = new \tabobject($key, $url, $steps[$key]);
+
+            // A step can only be jumped to once the wizard has reached it at least once.
+            if ($index > $furthestindex + 1) {
+                $inactive[] = $key;
+            }
+        }
+
+        return ['tabs' => $tabs, 'inactive' => $inactive];
+    }
+
+    /**
+     * Record that the given setup wizard step has been completed, advancing stored progress.
+     *
+     * @param string $step
+     */
+    public static function mark_setup_step_complete(string $step): void {
+        $steps = array_keys(self::get_setup_steps());
+        $stored = get_config('local_learncommerce', 'setup_progress');
+        $storedindex = $stored ? array_search($stored, $steps, true) : -1;
+        $stepindex = array_search($step, $steps, true);
+
+        if ($stepindex !== false && $stepindex > $storedindex) {
+            set_config('setup_progress', $step, 'local_learncommerce');
+        }
+    }
+
+    /**
+     * Readiness checks shown on the setup wizard's Summary step.
+     *
+     * @return array[] Each with label, ok (bool) and an optional fix URL.
+     */
+    public static function get_setup_checks(): array {
+        global $DB;
+
+        $manualenabled = enrol_is_enabled('manual');
+        $enrolsettingsurl = new moodle_url('/admin/settings.php', ['section' => 'manageenrols']);
+        $paymentsurl = new moodle_url('/payment/accounts.php');
+        $hasonline = self::has_online_payments();
+
+        return [
+            [
+                'label' => get_string('check_currency', 'local_learncommerce', self::get_currency()),
+                'ok' => true,
+                'fixurl' => '',
+            ],
+            [
+                'label' => get_string('check_onlinepayments', 'local_learncommerce'),
+                'ok' => $hasonline,
+                'fixurl' => $hasonline ? '' : $paymentsurl->out(false),
+            ],
+            [
+                'label' => get_string('check_offlinepayments', 'local_learncommerce'),
+                'ok' => self::offline_enabled(),
+                'fixurl' => '',
+            ],
+            [
+                'label' => get_string('check_manualenrol', 'local_learncommerce'),
+                'ok' => $manualenabled,
+                'fixurl' => $manualenabled ? '' : $enrolsettingsurl->out(false),
+            ],
+            [
+                'label' => get_string('check_products', 'local_learncommerce'),
+                'ok' => $DB->record_exists(product::TABLE, ['status' => product::STATUS_PUBLISHED]),
+                'fixurl' => (new moodle_url('/local/learncommerce/manageproducts.php'))->out(false),
+            ],
+        ];
     }
 }

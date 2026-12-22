@@ -26,7 +26,6 @@
 defined('MOODLE_INTERNAL') || die;
 
 use local_learncommerce\local\order\notifier;
-use local_learncommerce\local\store\settings_menus;
 use local_learncommerce\local\store\store;
 
 // Core only creates "Local plugins" for users with site config, so store staff get the pages under "Plugins".
@@ -92,7 +91,7 @@ if ($ADMIN->fulltree) {
         get_string('currency', 'local_learncommerce'),
         get_string('currency_desc', 'local_learncommerce'),
         'USD',
-        settings_menus::get_currency_choices()
+        store::get_currency_choices()
     ));
 
     $settings->add(new admin_setting_configtextarea(
@@ -203,7 +202,7 @@ if ($ADMIN->fulltree) {
         get_string('paymentaccount', 'local_learncommerce'),
         $paymentaccountdesc,
         0,
-        settings_menus::get_payment_account_choices()
+        store::get_payment_account_choices()
     ));
 
     $settings->hide_if('local_learncommerce/paymenttype', 'local_learncommerce/paymentmode', 'eq', 'offline');

@@ -29,7 +29,6 @@ require(__DIR__ . '/../../config.php');
 
 use local_learncommerce\local\order\cart;
 use local_learncommerce\local\catalogue\catalogue;
-use local_learncommerce\local\catalogue\course_details;
 use local_learncommerce\local\catalogue\product;
 use local_learncommerce\local\store\storefront;
 
@@ -61,8 +60,8 @@ $category = core_course_category::get($course->category, IGNORE_MISSING, true);
 $course->categoryname = $category ? $category->name : '';
 
 $card = catalogue::export_card($course, $product, $state);
-$syllabus = course_details::export_syllabus($course);
-$instructors = course_details::export_instructors($course);
+$syllabus = catalogue::export_syllabus($course);
+$instructors = catalogue::export_instructors($course);
 
 $summary = file_rewrite_pluginfile_urls($course->summary, 'pluginfile.php', $coursecontext->id, 'course', 'summary', null);
 $summary = format_text($summary, $course->summaryformat, ['context' => $coursecontext, 'overflowdiv' => true]);

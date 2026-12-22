@@ -15,7 +15,7 @@
 // along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
 /**
- * Order lifecycle: place, complete, cancel, refund.
+ * Order lifecycle: place, complete, cancel.
  *
  * @package    local_learncommerce
  * @author     DualCube <admin@dualcube.com>
@@ -27,18 +27,18 @@ namespace local_learncommerce\local\order;
 
 use local_learncommerce\event\order_cancelled;
 use local_learncommerce\event\order_paid;
-use local_learncommerce\event\order_refunded;
 use local_learncommerce\local\store\store;
 use moodle_url;
 
 /**
- * Order lifecycle: place, complete, cancel, refund.
+ * Order lifecycle: place, complete, cancel.
  *
  * pending   - placed, waiting for an online payment.
  * onhold    - placed with bank transfer / offline payment, waiting for an admin to approve.
  * completed - paid (or free) and access granted.
  * cancelled - abandoned or rejected; no access was granted.
- * refunded  - marked refunded by an admin; access optionally removed.
+ * refunded  - LearnCommerce Pro's refunds feature marks an order this way; the free plugin
+ *             only defines the status and displays it, it never sets it itself.
  */
 class order_manager {
     /** @var string Orders table. */
@@ -250,55 +250,13 @@ class order_manager {
     }
 
     /**
-     * Record that a completed order was refunded outside Moodle (in the gateway's
-     * dashboard or by bank transfer). This plugin never moves money itself.
-     *
-     * @param \stdClass $order
-     * @param bool $revokeaccess Also unenrol the buyer from the order's courses.
-     * @param string $notes Optional reason, kept on the order.
-     * @return bool Whether the order was marked refunded.
-     */
-    public static function mark_refunded(\stdClass $order, bool $revokeaccess, string $notes = ''): bool {
-        global $DB, $USER;
-
-        if ($order->status !== self::STATUS_COMPLETED) {
-            return false;
-        }
-
-        if ($revokeaccess) {
-            foreach (self::get_items($order->id) as $item) {
-                if ($item->enrolled) {
-                    self::revoke_access($order, $item);
-                }
-            }
-        }
-
-        $DB->update_record(self::TABLE, (object) [
-            'id' => $order->id,
-            'status' => self::STATUS_REFUNDED,
-            'notes' => self::append_note($order, $notes),
-            'usermodified' => $USER->id,
-            'timemodified' => time(),
-        ]);
-
-        order_refunded::create([
-            'objectid' => $order->id,
-            'relateduserid' => $order->userid ?: null,
-            'context' => \core\context\system::instance(),
-            'other' => ['revokeaccess' => $revokeaccess],
-        ])->trigger();
-
-        return true;
-    }
-
-    /**
      * Add a dated line to the order's admin notes.
      *
      * @param \stdClass $order
      * @param string $note
      * @return string|null The notes, including the new line.
      */
-    protected static function append_note(\stdClass $order, string $note): ?string {
+    public static function append_note(\stdClass $order, string $note): ?string {
         $note = trim($note);
 
         if ($note === '') {

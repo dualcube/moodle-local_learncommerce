@@ -39,7 +39,6 @@ $string['messageprovider:orderplaced'] = 'Store orders placed with bank transfer
 $string['event_ordercancelled'] = 'Store order cancelled';
 $string['event_ordercreated'] = 'Store order placed';
 $string['event_orderpaid'] = 'Store order paid';
-$string['event_orderrefunded'] = 'Store order refunded';
 $string['event_productupdated'] = 'Store product updated';
 $string['task_cancelstaleorders'] = 'Cancel unpaid store orders';
 $string['task_sendexpiryreminders'] = 'Send course access expiry reminders';

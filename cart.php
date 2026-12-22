@@ -28,7 +28,6 @@
 require(__DIR__ . '/../../config.php');
 
 use local_learncommerce\local\order\cart;
-use local_learncommerce\local\order\cart_view;
 use local_learncommerce\local\order\checkout;
 use local_learncommerce\local\order\order_manager;
 use local_learncommerce\local\store\storefront;
@@ -96,7 +95,7 @@ foreach ($summary['removed'] as $name) {
     echo $OUTPUT->notification(get_string('removedfromcart', 'local_learncommerce', $name), 'info');
 }
 
-$context = storefront::base_context('cart', $cart) + cart_view::export($summary) + [
+$context = storefront::base_context('cart', $cart) + cart::export($summary) + [
     'checkouturl' => (new moodle_url('/local/learncommerce/checkout.php'))->out(false),
     'shopurl' => (new moodle_url('/local/learncommerce/index.php'))->out(false),
     'removable' => true,

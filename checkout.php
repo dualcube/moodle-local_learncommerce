@@ -31,9 +31,7 @@ require_once($CFG->dirroot . '/login/lib.php');
 require_once($CFG->dirroot . '/user/editlib.php');
 
 use local_learncommerce\form\account_form;
-use local_learncommerce\local\store\account;
 use local_learncommerce\local\order\cart;
-use local_learncommerce\local\order\cart_view;
 use local_learncommerce\local\order\checkout;
 use local_learncommerce\local\order\order_manager;
 use local_learncommerce\local\store\store;
@@ -67,7 +65,7 @@ if (!$loggedin) {
     $SESSION->wantsurl = $url->out(false);
 
     if ($data = $form->get_data()) {
-        $data->username = account::unique_username($data->email);
+        $data->username = store::unique_username($data->email);
         $user = signup_setup_new_user($data);
         core_login_post_signup_requests($user);
 
@@ -131,7 +129,7 @@ foreach ($summary['removed'] as $name) {
     echo $OUTPUT->notification(get_string('removedfromcart', 'local_learncommerce', $name), 'info');
 }
 
-$context = storefront::base_context('cart', $cart) + cart_view::export($summary) + [
+$context = storefront::base_context('cart', $cart) + cart::export($summary) + [
     'actionurl' => $url->out(false),
     'needsaccount' => !$loggedin,
     'accountformhtml' => $accountformhtml,

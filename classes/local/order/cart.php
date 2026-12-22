@@ -25,17 +25,20 @@
 
 namespace local_learncommerce\local\order;
 
+use local_learncommerce\local\catalogue\catalogue;
 use local_learncommerce\local\catalogue\product;
 use local_learncommerce\local\store\pricing;
 use local_learncommerce\local\store\store;
 use moodle_exception;
+use moodle_url;
 
 /**
  * Shopping cart.
  *
  * Signed-in users' carts are stored in the database so they follow the user across
  * devices; visitors' carts live in the session and move into the database as soon as
- * the visitor signs in or creates an account at checkout.
+ * the visitor signs in or creates an account at checkout. export() turns get_summary()'s
+ * raw totals into the display-ready data the cart and checkout page templates use.
  */
 class cart {
     /** @var string Table name. */
@@ -297,5 +300,62 @@ class cart {
         }
 
         return product::check_purchase($courseid, $this->userid) === '';
+    }
+
+    /**
+     * Export a cart summary for the cart and checkout page templates.
+     *
+     * @param array $summary From get_summary().
+     * @return array
+     */
+    public static function export(array $summary): array {
+        global $DB;
+
+        $totals = $summary['totals'];
+        $currency = $summary['currency'];
+        $courseids = array_column($totals['lines'], 'courseid');
+        $courses = $courseids ? $DB->get_records_list('course', 'id', $courseids) : [];
+
+        $lines = [];
+
+        foreach ($totals['lines'] as $line) {
+            $course = $courses[$line['courseid']];
+            $onsale = $line['price'] < $line['regularprice'];
+
+            $lines[] = [
+                'courseid' => $line['courseid'],
+                'name' => $line['coursename'],
+                'url' => (new moodle_url('/local/learncommerce/product.php', ['id' => $line['courseid']]))->out(false),
+                'cover' => catalogue::export_cover($course, $line['coursename']),
+                'access' => product::describe_access((int) $line['durationdays']),
+                'isfree' => $line['price'] <= 0,
+                'price' => $line['price'] <= 0
+                    ? get_string('free', 'local_learncommerce')
+                    : store::format_price($line['price'], $currency),
+                'regularprice' => $onsale ? store::format_price($line['regularprice'], $currency) : '',
+                'discount' => $line['discount'] > 0 ? store::format_price($line['discount'], $currency) : '',
+                'note' => $line['note'] ?? '',
+            ];
+        }
+
+        $tax = $summary['tax'];
+
+        return [
+            'lines' => $lines,
+            'haslines' => !empty($lines),
+            'itemcount' => catalogue::count_label(count($lines), 'coursecount'),
+            'totals' => [
+                'subtotal' => store::format_price($totals['subtotal'], $currency),
+                'hasdiscount' => $totals['discount'] > 0,
+                'discount' => store::format_price($totals['discount'], $currency),
+                'hastax' => $tax['enabled'] && $totals['taxrate'] > 0 && $totals['subtotal'] > 0,
+                'taxlabel' => $tax['label'],
+                'taxrate' => format_float($totals['taxrate'], -1),
+                'taxinclusive' => $totals['taxinclusive'],
+                'tax' => store::format_price($totals['tax'], $currency),
+                'total' => store::format_price($totals['total'], $currency),
+                'isfree' => $totals['total'] <= 0,
+            ],
+        ];
     }
 }

@@ -15,7 +15,7 @@
 // along with Moodle.  If not, see <http://www.gnu.org/licenses/>.
 
 /**
- * Storefront catalogue: listing, filtering and course details for templates.
+ * Storefront catalogue: listing, filtering, course details and cover art for templates.
  *
  * @package    local_learncommerce
  * @author     DualCube <admin@dualcube.com>
@@ -31,7 +31,7 @@ use local_learncommerce\local\order\enrolment;
 use moodle_url;
 
 /**
- * Storefront catalogue: listing, filtering and course details for templates.
+ * Storefront catalogue: listing, filtering, course details and cover art for templates.
  */
 class catalogue {
     /** @var string[] Sort options offered on the shop page. */
@@ -184,24 +184,219 @@ class catalogue {
     }
 
     /**
-     * Cover art for a course (see cover_art::export()). Themes use this too.
+     * Cover art: the course image, or a generated gradient with the course initials.
+     * Themes use this too.
      *
      * @param \stdClass $course
      * @param string $name Formatted course name.
      * @return array{imageurl: string, hasimage: bool, style: string, monogram: string}
      */
     public static function export_cover(\stdClass $course, string $name): array {
-        return cover_art::export($course, $name);
+        $imageurl = \core_course\external\course_summary_exporter::get_course_image($course);
+
+        if ($imageurl) {
+            return [
+                'imageurl' => $imageurl,
+                'hasimage' => true,
+                'style' => '',
+                'monogram' => '',
+            ];
+        }
+
+        // Every screen seeds it with the category, so a course keeps its colour from the shop to the cart.
+        if (!isset($course->categoryname)) {
+            $category = \core_course_category::get($course->category, IGNORE_MISSING, true);
+            $course->categoryname = $category ? $category->name : '';
+        }
+
+        $hue = self::cover_hue($course->categoryname !== '' ? $course->categoryname : $name);
+        $hue2 = ($hue + 25) % 360;
+
+        // Muted, so a page of covers reads as one palette and not a rainbow.
+        return [
+            'imageurl' => '',
+            'hasimage' => false,
+            'style' => "background: linear-gradient(135deg, hsl($hue, 42%, 58%), hsl($hue2, 45%, 42%));",
+            'monogram' => self::monogram($name),
+        ];
     }
 
     /**
-     * The hue of generated cover art (see cover_art::hue()). Themes use this too.
+     * A stable hue (0-359) from a string, for cover art without an image. Themes use
+     * this too.
      *
      * @param string $seed
      * @return int
      */
     public static function cover_hue(string $seed): int {
-        return cover_art::hue($seed);
+        $hash = 0;
+
+        foreach (mb_str_split($seed) as $char) {
+            $hash = ($hash * 31 + mb_ord($char)) % 360;
+        }
+
+        return $hash;
+    }
+
+    /**
+     * Up to two initials: "Data Analysis with Python" gives "DA".
+     *
+     * @param string $title
+     * @return string
+     */
+    protected static function monogram(string $title): string {
+        $words = preg_split('/\s+/u', trim($title)) ?: [];
+        $letters = '';
+
+        foreach ($words as $word) {
+            if (preg_match('/^[\p{L}\p{N}]/u', $word)) {
+                $letters .= \core_text::strtoupper(\core_text::substr($word, 0, 1));
+            }
+
+            if (\core_text::strlen($letters) >= 2) {
+                break;
+            }
+        }
+
+        return $letters;
+    }
+
+    /**
+     * Course contacts with their role and profile picture, for the product page.
+     *
+     * @param \stdClass $course
+     * @return array[]
+     */
+    public static function export_instructors(\stdClass $course): array {
+        global $OUTPUT;
+
+        $element = new \core_course_list_element($course);
+        $instructors = [];
+        $seen = [];
+
+        foreach ($element->get_course_contacts() as $contact) {
+            $user = $contact['user'];
+
+            if (isset($seen[$user->id])) {
+                continue;
+            }
+
+            $seen[$user->id] = true;
+            // Course contacts carry only name fields; the picture needs the full record.
+            $user = \core_user::get_user($user->id) ?: $user;
+            $instructors[] = [
+                'name' => $contact['username'],
+                'role' => $contact['rolename'],
+                'picture' => $OUTPUT->user_picture($user, ['size' => 56, 'link' => false, 'alttext' => false]),
+            ];
+        }
+
+        return $instructors;
+    }
+
+    /**
+     * Section names and activity titles, as a syllabus preview. No links: buyers see
+     * what the course covers, not its content.
+     *
+     * @param \stdClass $course
+     * @return array{sections: array[], activitycount: int, includes: array[]}
+     */
+    public static function export_syllabus(\stdClass $course): array {
+        $modinfo = get_fast_modinfo($course->id);
+        $fullcourse = $modinfo->get_course();
+        $sections = [];
+        $bytype = [];
+        $total = 0;
+
+        foreach ($modinfo->get_section_info_all() as $section) {
+            if (!self::is_listed_section($section)) {
+                continue;
+            }
+
+            $activities = [];
+
+            foreach (self::get_listed_cms($modinfo, $section) as $cm) {
+                $activities[] = [
+                    'name' => $cm->get_formatted_name(),
+                    'iconurl' => $cm->get_icon_url()->out(false),
+                    'modname' => get_string('modulename', $cm->modname),
+                ];
+
+                $bytype[$cm->modname] = ($bytype[$cm->modname] ?? 0) + 1;
+                $total++;
+            }
+
+            // Skip an empty, unnamed general section; it says nothing about the course.
+            if (!$activities && (int) $section->section === 0 && $section->name === null) {
+                continue;
+            }
+
+            $sections[] = [
+                'name' => get_section_name($fullcourse, $section),
+                'activities' => $activities,
+                'count' => count($activities),
+                'countlabel' => self::count_label(count($activities), 'activitycount'),
+                'expanded' => count($sections) === 0,
+            ];
+        }
+
+        return ['sections' => $sections, 'activitycount' => $total, 'includes' => self::export_includes($bytype)];
+    }
+
+    /**
+     * Whether a section belongs in the syllabus: visible, and not a subsection
+     * shown inside another section.
+     *
+     * @param \section_info $section
+     * @return bool
+     */
+    protected static function is_listed_section($section): bool {
+        if (!$section->visible) {
+            return false;
+        }
+
+        return !method_exists($section, 'is_delegated') || !$section->is_delegated();
+    }
+
+    /**
+     * A section's visible activities that have a page of their own.
+     *
+     * @param \course_modinfo $modinfo
+     * @param \section_info $section
+     * @return array Of \cm_info.
+     */
+    protected static function get_listed_cms($modinfo, $section): array {
+        $cms = [];
+
+        foreach ($modinfo->sections[$section->section] ?? [] as $cmid) {
+            $cm = $modinfo->cms[$cmid];
+
+            if ($cm->visible && !$cm->deletioninprogress && $cm->has_view()) {
+                $cms[] = $cm;
+            }
+        }
+
+        return $cms;
+    }
+
+    /**
+     * "What's included" list: activity counts by type, most common first.
+     *
+     * @param int[] $bytype Activity count keyed by module name.
+     * @return array[]
+     */
+    protected static function export_includes(array $bytype): array {
+        arsort($bytype);
+        $includes = [];
+
+        foreach ($bytype as $modname => $count) {
+            $includes[] = [
+                'count' => $count,
+                'label' => $count === 1 ? get_string('modulename', $modname) : get_string('modulenameplural', $modname),
+            ];
+        }
+
+        return $includes;
     }
 
     /**
