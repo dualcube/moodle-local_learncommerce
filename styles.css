@@ -1507,3 +1507,8 @@ body.path-local-learncommerce_pro #page.drawers .main-inner {
 .lc-product-form .felement {
     overflow-x: auto;
 }
+
+/* ---------- Settings panel ---------- */
+body.lc-settings-panel .lc-settings-tabs {
+    margin-bottom: 1.5rem;
+}

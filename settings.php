@@ -52,13 +52,22 @@ foreach ($pages as $name => [$string, $path, $capability, $hidden]) {
     ));
 }
 
-// Settings: General, Payments and Emails below, plus License, added by learncommerce_pro's
-// own settings.php when it is installed - every settings page filed in one place.
-$catsettings = 'local_learncommerce_cat_settings';
-$ADMIN->add('local_learncommerce', new admin_category($catsettings, get_string('catsettings', 'local_learncommerce')));
+if (!get_config('local_learncommerce_pro', 'version')) {
+    $ADMIN->add('local_learncommerce', new admin_externalpage(
+        'local_learncommerce_settings_panel',
+        get_string('catsettings', 'local_learncommerce'),
+        new moodle_url('/local/learncommerce/classes/pages/settings_panel.php'),
+        'moodle/site:config'
+    ));
+}
 
 // General.
-$settings = new admin_settingpage('local_learncommerce_general', get_string('settings_general', 'local_learncommerce'));
+$settings = new admin_settingpage(
+    'local_learncommerce_general',
+    get_string('settings_general', 'local_learncommerce'),
+    'moodle/site:config',
+    true
+);
 
 if ($ADMIN->fulltree) {
     $settings->add(
@@ -140,10 +149,15 @@ if ($ADMIN->fulltree) {
     ));
 }
 
-$ADMIN->add($catsettings, $settings);
+$ADMIN->add('local_learncommerce', $settings);
 
 // Payments.
-$settings = new admin_settingpage('local_learncommerce_payments', get_string('settings_payments', 'local_learncommerce'));
+$settings = new admin_settingpage(
+    'local_learncommerce_payments',
+    get_string('settings_payments', 'local_learncommerce'),
+    'moodle/site:config',
+    true
+);
 
 if ($ADMIN->fulltree) {
     // What this whole page covers, read top to bottom: which payment methods are live,
@@ -365,10 +379,15 @@ if ($ADMIN->fulltree) {
     }
 }
 
-$ADMIN->add($catsettings, $settings);
+$ADMIN->add('local_learncommerce', $settings);
 
 // Email templates.
-$settings = new admin_settingpage('local_learncommerce_emails', get_string('settings_emails', 'local_learncommerce'));
+$settings = new admin_settingpage(
+    'local_learncommerce_emails',
+    get_string('settings_emails', 'local_learncommerce'),
+    'moodle/site:config',
+    true
+);
 
 if ($ADMIN->fulltree) {
     $settings->add(new admin_setting_heading(
@@ -401,6 +420,6 @@ if ($ADMIN->fulltree) {
     }
 }
 
-$ADMIN->add($catsettings, $settings);
+$ADMIN->add('local_learncommerce', $settings);
 
 $settings = null;
