@@ -311,6 +311,58 @@ class order_manager {
     }
 
     /**
+     * Template data for an order: header, lines and totals.
+     *
+     * @param \stdClass $order
+     * @return array
+     */
+    public static function get_order_details(\stdClass $order): array {
+        $currency = $order->currency;
+        $taxsettings = store::get_tax_settings();
+        $items = [];
+
+        foreach (self::get_items($order->id) as $item) {
+            $items[] = [
+                'id' => (int) $item->id,
+                'courseid' => (int) $item->courseid,
+                'coursename' => format_string($item->coursename),
+                'courseurl' => (new moodle_url('/course/view.php', ['id' => $item->courseid]))->out(false),
+                'price' => store::format_price((float) $item->price, $currency),
+                'discount' => (float) $item->discount > 0 ? store::format_price((float) $item->discount, $currency) : '',
+                'total' => store::format_price((float) $item->total, $currency),
+                'enrolled' => (bool) $item->enrolled,
+                'access' => self::describe_item_access($item),
+            ];
+        }
+
+        return [
+            'id' => (int) $order->id,
+            'reference' => self::reference($order),
+            'date' => userdate($order->timecreated, get_string('strftimedatetime', 'langconfig')),
+            'datepaid' => $order->timepaid ? userdate($order->timepaid, get_string('strftimedatetime', 'langconfig')) : '',
+            'status' => self::export_status($order->status),
+            'iscompleted' => $order->status === self::STATUS_COMPLETED,
+            'ispending' => $order->status === self::STATUS_PENDING,
+            'isonhold' => $order->status === self::STATUS_ONHOLD,
+            'method' => self::get_method_label($order->paymentmethod),
+            'gateway' => $order->gateway ? get_string('pluginname', 'paygw_' . $order->gateway) : '',
+            'items' => $items,
+            'subtotal' => store::format_price((float) $order->subtotal, $currency),
+            'hasdiscount' => (float) $order->discount > 0,
+            'discount' => store::format_price((float) $order->discount, $currency),
+            'hastax' => (float) $order->tax > 0,
+            'tax' => store::format_price((float) $order->tax, $currency),
+            'taxlabel' => $taxsettings['label'],
+            'taxrate' => format_float((float) $order->taxrate, -1),
+            'taxinclusive' => (bool) $order->taxinclusive,
+            'total' => store::format_price((float) $order->total, $currency),
+            'url' => (new moodle_url('/local/learncommerce/order.php', ['id' => $order->id]))->out(false),
+            'receipturl' => ($receipt = store::addon_url('receipt', ['orderid' => (int) $order->id]))
+                ? $receipt->out(false) : '',
+        ];
+    }
+
+    /**
      * "Lifetime access", "Access until 3 March 2027", "Access removed", or "" before payment.
      *
      * @param \stdClass $item
