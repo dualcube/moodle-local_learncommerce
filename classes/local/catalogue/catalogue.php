@@ -27,6 +27,7 @@ namespace local_learncommerce\local\catalogue;
 
 use core\context\course as context_course;
 use local_learncommerce\local\hooks;
+use local_learncommerce\local\order\cart;
 use local_learncommerce\local\order\enrolment;
 use moodle_url;
 

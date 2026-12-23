@@ -302,6 +302,7 @@ $string['errornoenrolinstance'] = 'Manual enrolment is not available in course {
 $string['errornopaymentmethod'] = 'The store isn\'t set up to take payments yet. Please contact the site administrator.';
 $string['paymentmethod'] = 'Payment method';
 $string['errornotforsale'] = 'This course isn\'t for sale.';
+$string['errorneedpro'] = 'This feature requires LearnCommerce Pro.';
 $string['errororder'] = 'Order not found.';
 $string['errorsaleend'] = 'The end must be after the start.';
 $string['errorsaleprice'] = 'The sale price must be lower than the regular price.';
