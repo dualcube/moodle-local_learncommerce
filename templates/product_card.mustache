@@ -24,7 +24,8 @@
     * courseid, name, url, category, summary, teachers - course details.
     * cover - {imageurl, hasimage, style, monogram}.
     * pricing - {price, regularprice, onsale, isfree, access}.
-    * enrolled, inwishlist - booleans.
+    * courseurl - the course page, for enrolled buyers.
+    * enrolled, incart, inwishlist - booleans.
     * loggedin, sesskey, wishlisturl, carturl, returnurl - from the page context.
 
     Example context (json):
@@ -37,11 +38,14 @@
         "teachers": "Ada Lovelace",
         "cover": {"imageurl": "", "hasimage": false, "style": "background: #5b4ae6;", "monogram": "DA"},
         "pricing": {"price": "$49.00", "regularprice": "$79.00", "onsale": true, "isfree": false, "access": "Lifetime access"},
+        "courseurl": "https://example.com/course/view.php?id=5",
         "enrolled": false,
+        "incart": false,
         "inwishlist": false,
         "loggedin": true,
         "sesskey": "abc123",
         "wishlisturl": "https://example.com/local/learncommerce/wishlist.php",
+        "carturl": "https://example.com/local/learncommerce/cart.php",
         "returnurl": "/local/learncommerce/index.php"
     }
 }}
