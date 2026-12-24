@@ -29,10 +29,11 @@ require_once($CFG->libdir . '/adminlib.php');
 use core\output\notification;
 use local_learncommerce\form\settings_panel_form;
 
+$url = new moodle_url('/local/learncommerce/classes/pages/settings_panel.php');
+$PAGE->set_url($url);
+
 admin_externalpage_setup('local_learncommerce_settings_panel');
 require_capability('moodle/site:config', \core\context\system::instance());
-
-$url = new moodle_url('/local/learncommerce/classes/pages/settings_panel.php');
 
 $adminroot = admin_get_root();
 $corepages = [];
