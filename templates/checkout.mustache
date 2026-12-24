@@ -25,7 +25,8 @@
     * needsaccount - the visitor has to create an account or log in first.
     * accountformhtml - pre-rendered account form.
     * loginurl - login page URL.
-    * methods - array of {value, title, description, checked}; hasmethods.
+    * methods - array of {value, title, description, checked}; hasmethods; singlemethod hides the choice.
+    * submitlabel - text of the order button, e.g. "Pay $49.00".
     * isfree - nothing to pay.
     * cannotpay - something to pay but no payment method is set up.
     * lines, totals, showcoupon - see the cart partials.
@@ -42,6 +43,7 @@
         "loginurl": "https://example.com/login/index.php",
         "hasmethods": true,
         "methods": [{"value": "online", "title": "Pay online", "description": "Card or PayPal.", "checked": true}],
+        "singlemethod": true, "submitlabel": "Pay $49.00",
         "isfree": false,
         "cannotpay": false,
         "lines": [],
@@ -51,6 +53,8 @@
 }}
 <div class="local-learncommerce lc-checkoutpage" style="{{style}}">
     {{#header}}{{> local_learncommerce/store_header }}{{/header}}
+
+    {{> local_learncommerce/checkout_steps }}
 
     <div class="lc-head">
         <h2 class="lc-h1">{{#str}} checkout, local_learncommerce {{/str}}</h2>
@@ -67,20 +71,25 @@
             {{/needsaccount}}
 
             {{^needsaccount}}
-            <div class="lc-panel">
-                <form method="post" action="{{actionurl}}" class="lc-stack">
-                    <input type="hidden" name="sesskey" value="{{sesskey}}">
-                    <input type="hidden" name="placeorder" value="1">
+            <form method="post" action="{{actionurl}}" class="lc-stack" id="lc-checkout-form">
+                <input type="hidden" name="sesskey" value="{{sesskey}}">
+                <input type="hidden" name="placeorder" value="1">
 
-                    {{#isfree}}
+                {{#isfree}}
+                <section class="lc-panel">
                     <h3 class="lc-h2">{{#str}} freeorder, local_learncommerce {{/str}}</h3>
                     <p class="lc-muted">{{#str}} freeorder_desc, local_learncommerce {{/str}}</p>
-                    <button type="submit" class="lc-btn lc-btn-primary">{{#str}} completeenrolment, local_learncommerce {{/str}}</button>
-                    {{/isfree}}
+                </section>
+                {{/isfree}}
 
-                    {{{paymentextrahtml}}}
+                {{{paymentextrahtml}}}
 
-                    {{#hasmethods}}
+                {{#hasmethods}}
+                {{#singlemethod}}
+                {{#methods}}<input type="hidden" name="method" value="{{value}}">{{/methods}}
+                {{/singlemethod}}
+                {{^singlemethod}}
+                <section class="lc-panel">
                     <fieldset class="lc-methods">
                         <legend class="lc-h2">{{#str}} paymentmethod, local_learncommerce {{/str}}</legend>
                         {{#methods}}
@@ -93,23 +102,34 @@
                         </label>
                         {{/methods}}
                     </fieldset>
-                    <button type="submit" class="lc-btn lc-btn-primary">{{#str}} placeorder, local_learncommerce {{/str}}</button>
-                    {{/hasmethods}}
-
-                    {{#cannotpay}}
-                    <p class="lc-note warn">{{#str}} errornopaymentmethod, local_learncommerce {{/str}}</p>
-                    {{/cannotpay}}
-                </form>
-            </div>
+                </section>
+                {{/singlemethod}}
+                {{/hasmethods}}
+            </form>
             {{/needsaccount}}
         </div>
 
-        <aside class="lc-panel lc-stack">
-            <h3 class="lc-h2">{{#str}} ordersummary, local_learncommerce {{/str}}</h3>
+        <aside class="lc-panel lc-stack lc-summary">
+            <div class="lc-summary-head">
+                <h3 class="lc-h2">{{#str}} ordersummary, local_learncommerce {{/str}}</h3>
+                <a class="lc-btn lc-btn-link" href="{{carturl}}">{{#str}} editcart, local_learncommerce {{/str}}</a>
+            </div>
             {{> local_learncommerce/cart_lines }}
             {{> local_learncommerce/order_summary }}
             {{{summaryextrahtml}}}
-            <a class="lc-btn lc-btn-link" href="{{carturl}}">{{#str}} editcart, local_learncommerce {{/str}}</a>
+
+            {{^needsaccount}}
+            {{#isfree}}
+            <button type="submit" form="lc-checkout-form" class="lc-btn lc-btn-primary lc-btn-block lc-btn-lg">{{#str}} completeenrolment, local_learncommerce {{/str}}</button>
+            {{/isfree}}
+            {{#hasmethods}}
+            <button type="submit" form="lc-checkout-form" class="lc-btn lc-btn-primary lc-btn-block lc-btn-lg">{{#pix}} i/lock, core {{/pix}} {{submitlabel}}</button>
+            <p class="lc-trust">{{#pix}} i/lock, core {{/pix}} <span><strong>{{#str}} securecheckout, local_learncommerce {{/str}}</strong> &middot; {{#str}} securecheckout_desc, local_learncommerce {{/str}}</span></p>
+            {{/hasmethods}}
+            {{#cannotpay}}
+            <p class="lc-note warn">{{#str}} errornopaymentmethod, local_learncommerce {{/str}}</p>
+            {{/cannotpay}}
+            {{/needsaccount}}
         </aside>
     </div>
 </div>

@@ -84,7 +84,7 @@ function local_learncommerce_extend_navigation_course(navigation_node $navigatio
 
     $navigation->add(
         get_string('sellinstore', 'local_learncommerce'),
-        new moodle_url('/local/learncommerce/admin/product.php', ['courseid' => $course->id]),
+        new moodle_url('/local/learncommerce/manageproducts.php', ['courseid' => $course->id]),
         navigation_node::TYPE_SETTING,
         null,
         'local_learncommerce_product',

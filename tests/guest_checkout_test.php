@@ -17,8 +17,7 @@
 namespace local_learncommerce;
 
 use local_learncommerce\form\account_form;
-use local_learncommerce\local\account;
-use local_learncommerce\local\store;
+use local_learncommerce\local\store\store;
 
 /**
  * Tests for creating an account at checkout.
@@ -27,9 +26,9 @@ use local_learncommerce\local\store;
  * @author     DualCube <admin@dualcube.com>
  * @copyright  2026 DualCube Team(https://dualcube.com)
  * @license    http://www.gnu.org/copyleft/gpl.html GNU GPL v3 or later
- * @covers     \local_learncommerce\local\store::guest_checkout_enabled
+ * @covers     \local_learncommerce\local\store\store::guest_checkout_enabled
  * @covers     \local_learncommerce\form\account_form
- * @covers     \local_learncommerce\local\account::unique_username
+ * @covers     \local_learncommerce\local\store\store::unique_username
  */
 final class guest_checkout_test extends \advanced_testcase {
     protected function setUp(): void {
@@ -128,9 +127,9 @@ final class guest_checkout_test extends \advanced_testcase {
     }
 
     public function test_username_comes_from_the_email_and_avoids_taken_ones(): void {
-        $this->assertSame('ada@example.com', account::unique_username(' Ada@Example.com '));
+        $this->assertSame('ada@example.com', store::unique_username(' Ada@Example.com '));
 
         $this->getDataGenerator()->create_user(['username' => 'ada@example.com']);
-        $this->assertSame('ada@example.com2', account::unique_username('ada@example.com'));
+        $this->assertSame('ada@example.com2', store::unique_username('ada@example.com'));
     }
 }

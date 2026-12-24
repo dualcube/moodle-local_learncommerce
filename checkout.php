@@ -31,13 +31,11 @@ require_once($CFG->dirroot . '/login/lib.php');
 require_once($CFG->dirroot . '/user/editlib.php');
 
 use local_learncommerce\form\account_form;
-use local_learncommerce\local\account;
-use local_learncommerce\local\cart;
-use local_learncommerce\local\cart_view;
-use local_learncommerce\local\checkout;
-use local_learncommerce\local\order_manager;
-use local_learncommerce\local\store;
-use local_learncommerce\local\storefront;
+use local_learncommerce\local\order\cart;
+use local_learncommerce\local\order\checkout;
+use local_learncommerce\local\order\order_manager;
+use local_learncommerce\local\store\store;
+use local_learncommerce\local\store\storefront;
 
 $url = new moodle_url('/local/learncommerce/checkout.php');
 $loggedin = isloggedin() && !isguestuser();
@@ -67,7 +65,7 @@ if (!$loggedin) {
     $SESSION->wantsurl = $url->out(false);
 
     if ($data = $form->get_data()) {
-        $data->username = account::unique_username($data->email);
+        $data->username = store::unique_username($data->email);
         $user = signup_setup_new_user($data);
         core_login_post_signup_requests($user);
 
@@ -131,13 +129,18 @@ foreach ($summary['removed'] as $name) {
     echo $OUTPUT->notification(get_string('removedfromcart', 'local_learncommerce', $name), 'info');
 }
 
-$context = storefront::base_context('cart', $cart) + cart_view::export($summary) + [
+$context = storefront::base_context('cart', $cart) + cart::export($summary) + [
     'actionurl' => $url->out(false),
     'needsaccount' => !$loggedin,
     'accountformhtml' => $accountformhtml,
     'loginurl' => (new moodle_url('/login/index.php'))->out(false),
     'methods' => $methods,
     'hasmethods' => !empty($methods),
+    'singlemethod' => count($methods) === 1,
+    'submitlabel' => count($methods) === 1 && $methods[0]['value'] === order_manager::METHOD_ONLINE
+        ? get_string('paynow', 'local_learncommerce', store::format_price($summary['totals']['total'], $summary['currency']))
+        : get_string('placeorder', 'local_learncommerce'),
+    'stepcheckout' => true,
     'isfree' => $isfree,
     'cannotpay' => !$isfree && !$methods,
     'showcoupon' => false,

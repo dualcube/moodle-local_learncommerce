@@ -26,9 +26,7 @@
 require(__DIR__ . '/../../config.php');
 require_once($CFG->libdir . '/adminlib.php');
 
-use local_learncommerce\local\settings_menus;
-use local_learncommerce\local\setup_wizard;
-use local_learncommerce\local\store;
+use local_learncommerce\local\store\store;
 use local_learncommerce\settings\payments_form;
 use local_learncommerce\settings\store_form;
 
@@ -38,12 +36,12 @@ admin_externalpage_setup('local_learncommerce_setup_wizard');
 
 $step = optional_param('step', '', PARAM_ALPHA);
 
-if (!setup_wizard::is_valid_step($step)) {
+if (!store::is_valid_setup_step($step)) {
     $stored = get_config('local_learncommerce', 'setup_progress');
-    $step = $stored ? setup_wizard::get_next_step($stored) : '';
+    $step = $stored ? store::get_setup_next_step($stored) : '';
 
     if ($step === '') {
-        $step = setup_wizard::get_first_step();
+        $step = store::get_setup_first_step();
     }
 }
 
@@ -55,10 +53,10 @@ $PAGE->set_heading(get_string('setupwizard', 'local_learncommerce'));
 if (data_submitted() && optional_param('restartwizard', 0, PARAM_BOOL)) {
     require_sesskey();
     unset_config('setup_progress', 'local_learncommerce');
-    redirect(new moodle_url('/local/learncommerce/setup_wizard.php', ['step' => setup_wizard::get_first_step()]));
+    redirect(new moodle_url('/local/learncommerce/setup_wizard.php', ['step' => store::get_setup_first_step()]));
 }
 
-$nexturl = new moodle_url('/local/learncommerce/setup_wizard.php', ['step' => setup_wizard::get_next_step($step)]);
+$nexturl = new moodle_url('/local/learncommerce/setup_wizard.php', ['step' => store::get_setup_next_step($step)]);
 $content = '';
 
 // Run a settings step's form: save what was submitted (through $save) and move on when asked,
@@ -75,7 +73,7 @@ $savestep = static function (moodleform $form, array $current, callable $save) u
     $save($data);
 
     if (!empty($data->saveandcontinue)) {
-        setup_wizard::mark_step_complete($step);
+        store::mark_setup_step_complete($step);
         redirect($nexturl);
     }
 
@@ -86,8 +84,8 @@ switch ($step) {
     case 'store':
         $paymentsurl = new moodle_url('/payment/accounts.php');
         $form = new store_form($pageurl, [
-            'currencies' => settings_menus::get_currency_choices(),
-            'accounts' => settings_menus::get_payment_account_choices(),
+            'currencies' => store::get_currency_choices(),
+            'accounts' => store::get_payment_account_choices(),
             'accountshelp' => get_string('paymentaccount_desc', 'local_learncommerce', $paymentsurl->out()),
         ]);
         $notification = $savestep($form, [
@@ -143,7 +141,7 @@ switch ($step) {
     case 'summary':
         $rows = [];
 
-        foreach (setup_wizard::get_checks() as $check) {
+        foreach (store::get_setup_checks() as $check) {
             $label = get_string($check['ok'] ? 'enabled' : 'disabled', 'local_learncommerce');
             $value = $OUTPUT->pix_icon($check['ok'] ? 'i/valid' : 'i/invalid', $label) . ' ' . $label;
 
@@ -155,10 +153,10 @@ switch ($step) {
         }
 
         $shopurl = new moodle_url('/local/learncommerce/index.php');
-        $productsurl = new moodle_url('/local/learncommerce/admin/products.php');
+        $productsurl = new moodle_url('/local/learncommerce/manageproducts.php');
         $restarturl = new moodle_url('/local/learncommerce/setup_wizard.php', ['step' => $step, 'restartwizard' => 1]);
 
-        setup_wizard::mark_step_complete($step);
+        store::mark_setup_step_complete($step);
 
         $content = $OUTPUT->render_from_template('local_learncommerce/summary', [
             'heading' => get_string('step_summary', 'local_learncommerce'),
@@ -177,7 +175,7 @@ switch ($step) {
 }
 
 echo $OUTPUT->header();
-$tabdata = setup_wizard::get_tabs();
+$tabdata = store::get_setup_tabs();
 echo $OUTPUT->tabtree($tabdata['tabs'], $step, $tabdata['inactive']);
 echo $OUTPUT->box_start('generalbox local-learncommerce-setup-wizard');
 echo $content;

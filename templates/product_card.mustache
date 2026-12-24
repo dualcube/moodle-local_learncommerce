@@ -25,7 +25,7 @@
     * cover - {imageurl, hasimage, style, monogram}.
     * pricing - {price, regularprice, onsale, isfree, access}.
     * enrolled, inwishlist - booleans.
-    * loggedin, sesskey, wishlisturl, returnurl - from the page context.
+    * loggedin, sesskey, wishlisturl, carturl, returnurl - from the page context.
 
     Example context (json):
     {
@@ -78,8 +78,30 @@
             <span class="lc-price">
                 <span class="lc-price-now {{#pricing.isfree}}lc-price-free{{/pricing.isfree}}">{{pricing.price}}</span>
                 {{#pricing.onsale}}<span class="lc-price-was">{{pricing.regularprice}}</span>{{/pricing.onsale}}
+                {{#pricing.note}}<span class="lc-price-note">{{pricing.note}}</span>{{/pricing.note}}
             </span>
             <span class="lc-card-access">{{pricing.access}}</span>
+        </div>
+        <div class="lc-card-cart">
+            {{#enrolled}}
+            <a class="lc-btn lc-btn-primary lc-btn-block" href="{{courseurl}}">{{#str}} gotocourse, local_learncommerce {{/str}}</a>
+            {{/enrolled}}
+            {{^enrolled}}
+            {{#incart}}
+            <a class="lc-btn lc-btn-primary lc-btn-block" href="{{carturl}}">{{#str}} viewcart, local_learncommerce {{/str}}</a>
+            {{/incart}}
+            {{^incart}}
+            <form method="post" action="{{carturl}}">
+                <input type="hidden" name="sesskey" value="{{sesskey}}">
+                <input type="hidden" name="courseid" value="{{courseid}}">
+                <input type="hidden" name="action" value="add">
+                <input type="hidden" name="returnurl" value="{{returnurl}}">
+                <button type="submit" class="lc-btn lc-btn-primary lc-btn-block">
+                    {{#pix}} cart, local_learncommerce {{/pix}} {{#str}} addtocart, local_learncommerce {{/str}}
+                </button>
+            </form>
+            {{/incart}}
+            {{/enrolled}}
         </div>
     </div>
 </article>

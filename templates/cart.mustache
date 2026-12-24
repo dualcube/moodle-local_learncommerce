@@ -42,6 +42,8 @@
 <div class="local-learncommerce lc-cart" style="{{style}}">
     {{#header}}{{> local_learncommerce/store_header }}{{/header}}
 
+    {{#haslines}}{{> local_learncommerce/checkout_steps }}{{/haslines}}
+
     <div class="lc-head">
         <h2 class="lc-h1">{{#str}} cart, local_learncommerce {{/str}}</h2>
         {{#haslines}}<span class="lc-muted">{{itemcount}}</span>{{/haslines}}
@@ -55,12 +57,12 @@
             </div>
             {{{mainextrahtml}}}
         </section>
-        <aside class="lc-panel lc-stack">
+        <aside class="lc-panel lc-stack lc-summary">
             <h3 class="lc-h2">{{#str}} ordersummary, local_learncommerce {{/str}}</h3>
             {{> local_learncommerce/order_summary }}
             {{{summaryextrahtml}}}
-            <a class="lc-btn lc-btn-primary lc-btn-block" href="{{checkouturl}}">{{#str}} proceedtocheckout, local_learncommerce {{/str}}</a>
-            <a class="lc-btn lc-btn-link" href="{{shopurl}}">{{#str}} continueshopping, local_learncommerce {{/str}}</a>
+            <a class="lc-btn lc-btn-primary lc-btn-block lc-btn-lg" href="{{checkouturl}}">{{#str}} proceedtocheckout, local_learncommerce {{/str}}</a>
+            <a class="lc-btn lc-btn-link lc-btn-center" href="{{shopurl}}">{{#str}} continueshopping, local_learncommerce {{/str}}</a>
         </aside>
     </div>
     {{/haslines}}

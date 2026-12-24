@@ -27,6 +27,7 @@ namespace local_learncommerce\local;
 
 use core\hook\navigation\primary_extend;
 use core\hook\output\before_standard_top_of_body_html_generation;
+use local_learncommerce\local\store\store;
 
 /**
  * Listeners for core hooks, registered in db/hooks.php.
@@ -157,7 +158,7 @@ class hook_listener {
         if (has_capability('local/learncommerce:manageproducts', \core\context\system::instance())) {
             $hook->get_primaryview()->add(
                 get_string('products', 'local_learncommerce'),
-                new \moodle_url('/local/learncommerce/admin/products.php'),
+                new \moodle_url('/local/learncommerce/manageproducts.php'),
                 \navigation_node::TYPE_CUSTOM,
                 null,
                 'local_learncommerce_products'

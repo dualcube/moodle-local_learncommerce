@@ -28,14 +28,13 @@ namespace local_learncommerce\event;
 /**
  * Event fired when a buyer places an order.
  */
-class order_created extends \core\event\base {
+class order_created extends order_event {
     /**
      * Init method.
      */
     protected function init() {
+        parent::init();
         $this->data['crud'] = 'c';
-        $this->data['edulevel'] = self::LEVEL_OTHER;
-        $this->data['objecttable'] = 'local_learncommerce_orders';
     }
 
     /**
@@ -54,23 +53,5 @@ class order_created extends \core\event\base {
      */
     public function get_description() {
         return "The user with id '{$this->userid}' placed the order with id '{$this->objectid}'.";
-    }
-
-    /**
-     * Returns relevant URL.
-     *
-     * @return \moodle_url
-     */
-    public function get_url() {
-        return new \moodle_url('/local/learncommerce/order.php', ['id' => $this->objectid]);
-    }
-
-    /**
-     * Object id mapping for backup and restore; store records are not part of course backups.
-     *
-     * @return array
-     */
-    public static function get_objectid_mapping() {
-        return ['db' => 'local_learncommerce_orders', 'restore' => \core\event\base::NOT_MAPPED];
     }
 }

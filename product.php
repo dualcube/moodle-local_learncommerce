@@ -27,11 +27,10 @@
 // phpcs:ignore moodle.Files.RequireLogin.Missing
 require(__DIR__ . '/../../config.php');
 
-use local_learncommerce\local\cart;
-use local_learncommerce\local\catalogue;
-use local_learncommerce\local\course_details;
-use local_learncommerce\local\product;
-use local_learncommerce\local\storefront;
+use local_learncommerce\local\order\cart;
+use local_learncommerce\local\catalogue\catalogue;
+use local_learncommerce\local\catalogue\product;
+use local_learncommerce\local\store\storefront;
 
 if (!empty($CFG->forcelogin)) {
     require_login();
@@ -61,8 +60,8 @@ $category = core_course_category::get($course->category, IGNORE_MISSING, true);
 $course->categoryname = $category ? $category->name : '';
 
 $card = catalogue::export_card($course, $product, $state);
-$syllabus = course_details::export_syllabus($course);
-$instructors = course_details::export_instructors($course);
+$syllabus = catalogue::export_syllabus($course);
+$instructors = catalogue::export_instructors($course);
 
 $summary = file_rewrite_pluginfile_urls($course->summary, 'pluginfile.php', $coursecontext->id, 'course', 'summary', null);
 $summary = format_text($summary, $course->summaryformat, ['context' => $coursecontext, 'overflowdiv' => true]);
@@ -85,9 +84,10 @@ $context = storefront::base_context('', $cart) + [
     'returnurl' => $returnurl,
     'isdraft' => !product::is_available($product),
     'canmanage' => $canmanage,
-    'editurl' => (new moodle_url('/local/learncommerce/admin/product.php', ['courseid' => $course->id]))->out(false),
+    'editurl' => (new moodle_url('/local/learncommerce/manageproducts.php', ['courseid' => $course->id]))->out(false),
     'checkouturl' => (new moodle_url('/local/learncommerce/checkout.php'))->out(false),
     'blockedreason' => $blockedreason,
+    'buytophtml' => storefront::extra_html('product', 'buytop', ['courseid' => (int) $course->id]),
     'buyextrahtml' => storefront::extra_html('product', 'buy', ['courseid' => (int) $course->id]),
     'mainextrahtml' => storefront::extra_html('product', 'main', ['courseid' => (int) $course->id]),
 ];

@@ -25,7 +25,7 @@
 
 namespace local_learncommerce\form;
 
-use local_learncommerce\local\account;
+use local_learncommerce\local\store\store;
 use moodleform;
 
 defined('MOODLE_INTERNAL') || die();
@@ -99,7 +99,7 @@ class account_form extends moodleform {
         $errors = parent::validation($data, $files);
 
         // Core sign-up asks for a username and the email twice; checkout derives both.
-        $data['username'] = account::unique_username($data['email']);
+        $data['username'] = store::unique_username($data['email']);
         $data['email2'] = $data['email'];
 
         $errors += signup_validate_data($data, $files);

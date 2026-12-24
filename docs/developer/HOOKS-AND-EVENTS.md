@@ -11,7 +11,7 @@ Register callbacks in your plugin's `db/hooks.php`, then bump your version:
 ```php
 $callbacks = [
     [
-        'hook' => \local_learncommerce\hook\product_price::class,
+        'hook' => \local_learncommerce\hook\pricing\product_price::class,
         'callback' => [\local_myaddon\hook_listener::class, 'product_price'],
     ],
 ];
@@ -21,7 +21,7 @@ $callbacks = [
 namespace local_myaddon;
 
 class hook_listener {
-    public static function product_price(\local_learncommerce\hook\product_price $hook): void {
+    public static function product_price(\local_learncommerce\hook\pricing\product_price $hook): void {
         global $CFG;
         require_once($CFG->dirroot . '/cohort/lib.php');
 
@@ -60,7 +60,7 @@ All in `\local_learncommerce\hook\`, tagged `learncommerce` in **Site administra
 | `store_url` | `store::addon_url($name, $params)` | `name` (`purchases`, `wishlist`, `receipt`, `adminorder`), `params` (`orderid`) | `set_url($url)` | No link; the store hides it |
 | `course_state` | `catalogue::get_user_state()` | `courseids`, `userid` | `set_flag($courseid, $flag)` | `inwishlist` false |
 | `product_deleted` | `product::delete()` | `courseid` | (notification only) | Nothing |
-| `admin_page_actions` | `admin/products.php` | `page` (`products`) | `add_action($url, $label)` | Only the store's own buttons |
+| `admin_product_rows` | `manageproducts.php` | `tab`, `search`, `status`, `returnurl`, `wants($key)` | `add_tab($key, $label, ?$addurl, $addlabel)`, `add_row($row)` | Only the store's own tab and rows |
 
 ### Details
 

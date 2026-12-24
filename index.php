@@ -27,10 +27,12 @@
 // phpcs:ignore moodle.Files.RequireLogin.Missing
 require(__DIR__ . '/../../config.php');
 
-use local_learncommerce\local\cart;
-use local_learncommerce\local\catalogue;
-use local_learncommerce\local\store;
-use local_learncommerce\local\storefront;
+use local_learncommerce\hook\catalogue\catalogue_cards;
+use local_learncommerce\local\order\cart;
+use local_learncommerce\local\catalogue\catalogue;
+use local_learncommerce\local\hooks;
+use local_learncommerce\local\store\store;
+use local_learncommerce\local\store\storefront;
 
 if (!empty($CFG->forcelogin)) {
     require_login();
@@ -40,26 +42,41 @@ $categoryid = optional_param('category', 0, PARAM_INT);
 $search = optional_param('search', '', PARAM_NOTAGS);
 $sort = optional_param('sort', 'newest', PARAM_ALPHA);
 $page = optional_param('page', 0, PARAM_INT);
+$type = optional_param('type', '', PARAM_ALPHANUMEXT);
 
 if (!in_array($sort, catalogue::SORTS, true)) {
     $sort = 'newest';
 }
 
 $perpage = max(1, (int) store::config('perpage', 12));
-$params = array_filter(['category' => $categoryid, 'search' => $search, 'sort' => $sort === 'newest' ? '' : $sort]);
+$params = array_filter([
+    'category' => $categoryid, 'search' => $search, 'sort' => $sort === 'newest' ? '' : $sort, 'type' => $type,
+]);
 $url = new moodle_url('/local/learncommerce/index.php', $params);
 
 storefront::setup_page($url, get_string('shop', 'local_learncommerce'));
 
 $cart = cart::for_current_user();
-$result = catalogue::search($categoryid, $search, $sort, $page, $perpage);
-$state = catalogue::get_user_state(array_keys($result['records']), $cart);
+$filtered = $categoryid || $search !== '';
 
+// Add-ons (e.g. bundles) can show their own section on the shop page, and add their own
+// value(s) to the "Type" filter below. When the filter picks one of those values, course
+// results are skipped entirely; the add-on's section is the whole page.
+$extrahook = new catalogue_cards($type, $filtered, $page);
+hooks::dispatch($extrahook);
+
+$showcourses = $type === '' || $type === 'course';
 $cards = [];
+$result = ['records' => [], 'total' => 0];
 
-foreach ($result['records'] as $record) {
-    [$course, $product] = catalogue::split_record($record);
-    $cards[] = catalogue::export_card($course, $product, $state[$course->id]);
+if ($showcourses) {
+    $result = catalogue::search($categoryid, $search, $sort, $page, $perpage);
+    $state = catalogue::get_user_state(array_keys($result['records']), $cart);
+
+    foreach ($result['records'] as $record) {
+        [$course, $product] = catalogue::split_record($record);
+        $cards[] = catalogue::export_card($course, $product, $state[$course->id]);
+    }
 }
 
 $categories = [];
@@ -82,7 +99,15 @@ foreach (catalogue::SORTS as $option) {
     ];
 }
 
-$filtered = $categoryid || $search !== '';
+$typeoptions = [
+    ['value' => '', 'label' => get_string('alltypes', 'local_learncommerce'), 'selected' => $type === ''],
+    ['value' => 'course', 'label' => get_string('courses'), 'selected' => $type === 'course'],
+];
+
+foreach ($extrahook->get_type_options() as $option) {
+    $typeoptions[] = $option + ['selected' => $option['value'] === $type];
+}
+
 $returnurl = $url->out_as_local_url(false);
 
 $context = storefront::base_context('shop', $cart) + [
@@ -90,18 +115,22 @@ $context = storefront::base_context('shop', $cart) + [
     'search' => $search,
     'categoryid' => $categoryid,
     'categories' => $categories,
-    'hascategories' => count($categories) > 1,
+    'hascategories' => $showcourses && count($categories) > 1,
     'allurl' => $allurl->out(false),
     'allactive' => !$categoryid,
     'sorts' => $sorts,
+    'hastypes' => count($typeoptions) > 2,
+    'typeoptions' => $typeoptions,
+    'showcourses' => $showcourses,
     'cards' => $cards,
+    'extrasection' => $extrahook->get_html(),
     'hascards' => !empty($cards),
     'total' => $result['total'],
     'resultcount' => catalogue::count_label($result['total'], 'coursecount'),
     'filtered' => $filtered,
     'clearurl' => (new moodle_url('/local/learncommerce/index.php'))->out(false),
     'returnurl' => $returnurl,
-    'pager' => $OUTPUT->paging_bar($result['total'], $page, $perpage, $url),
+    'pager' => $showcourses ? $OUTPUT->paging_bar($result['total'], $page, $perpage, $url) : '',
 ];
 
 echo $OUTPUT->header();

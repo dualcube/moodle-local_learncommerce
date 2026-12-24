@@ -25,9 +25,8 @@
 
 defined('MOODLE_INTERNAL') || die;
 
-use local_learncommerce\local\notifier;
-use local_learncommerce\local\settings_menus;
-use local_learncommerce\local\store;
+use local_learncommerce\local\order\notifier;
+use local_learncommerce\local\store\store;
 
 // Core only creates "Local plugins" for users with site config, so store staff get the pages under "Plugins".
 $ADMIN->add(
@@ -40,7 +39,7 @@ $ADMIN->add(
 // hidden here; the page is still registered so admin_externalpage_setup() finds it.
 $pages = [
     'setup_wizard' => ['setupwizard', '/local/learncommerce/setup_wizard.php', 'moodle/site:config', false],
-    'products' => ['products', '/local/learncommerce/admin/products.php', 'local/learncommerce:manageproducts', true],
+    'products' => ['products', '/local/learncommerce/manageproducts.php', 'local/learncommerce:manageproducts', true],
 ];
 
 foreach ($pages as $name => [$string, $path, $capability, $hidden]) {
@@ -53,8 +52,22 @@ foreach ($pages as $name => [$string, $path, $capability, $hidden]) {
     ));
 }
 
+if (!get_config('local_learncommerce_pro', 'version')) {
+    $ADMIN->add('local_learncommerce', new admin_externalpage(
+        'local_learncommerce_settings_panel',
+        get_string('catsettings', 'local_learncommerce'),
+        new moodle_url('/local/learncommerce/classes/pages/settings_panel.php'),
+        'moodle/site:config'
+    ));
+}
+
 // General.
-$settings = new admin_settingpage('local_learncommerce_general', get_string('settings_general', 'local_learncommerce'));
+$settings = new admin_settingpage(
+    'local_learncommerce_general',
+    get_string('settings_general', 'local_learncommerce'),
+    'moodle/site:config',
+    true
+);
 
 if ($ADMIN->fulltree) {
     $settings->add(
@@ -87,7 +100,7 @@ if ($ADMIN->fulltree) {
         get_string('currency', 'local_learncommerce'),
         get_string('currency_desc', 'local_learncommerce'),
         'USD',
-        settings_menus::get_currency_choices()
+        store::get_currency_choices()
     ));
 
     $settings->add(new admin_setting_configtextarea(
@@ -138,16 +151,123 @@ if ($ADMIN->fulltree) {
 
 $ADMIN->add('local_learncommerce', $settings);
 
-// Checkout and payments.
-$settings = new admin_settingpage('local_learncommerce_payments', get_string('settings_payments', 'local_learncommerce'));
+// Payments.
+$settings = new admin_settingpage(
+    'local_learncommerce_payments',
+    get_string('settings_payments', 'local_learncommerce'),
+    'moodle/site:config',
+    true
+);
 
 if ($ADMIN->fulltree) {
+    // What this whole page covers, read top to bottom: which payment methods are live,
+    // whether this store takes one-time or recurring payment, how checkout behaves for
+    // buyers, and - if LearnCommerce Pro is installed - how instructors are paid out.
+    $settings->add(new admin_setting_heading(
+        'local_learncommerce/paymentsintro',
+        '',
+        get_string('paymentsintro', 'local_learncommerce')
+    ));
+
+    // Payment mode gates the two settings below: Payment type and Payment account only
+    // make sense once this store takes online payment at all. Uses core's own admin
+    // setting dependency mechanism (admin_settingpage::hide_if()) - the same show/hide-on-
+    // another-field's-value JS every core settings page with conditional fields uses.
+    $settings->add(new admin_setting_configselect(
+        'local_learncommerce/paymentmode',
+        get_string('paymentmode', 'local_learncommerce'),
+        get_string('paymentmode_desc', 'local_learncommerce'),
+        'offline',
+        [
+            'online' => get_string('paymentmode_online', 'local_learncommerce'),
+            'offline' => get_string('paymentmode_offline', 'local_learncommerce'),
+        ]
+    ));
+
+    $settings->add(new admin_setting_configselect(
+        'local_learncommerce/paymenttype',
+        get_string('paymenttype', 'local_learncommerce'),
+        get_string('paymenttype_desc', 'local_learncommerce'),
+        'onetime',
+        [
+            'onetime' => get_string('paymenttype_onetime', 'local_learncommerce'),
+            'recurring' => get_string('paymenttype_recurring', 'local_learncommerce'),
+        ]
+    ));
+
+    // Same "Payment accounts" link the description already carries, plus "Manage payment
+    // gateway plugins" alongside it for site admins - the two links the old Payment
+    // methods status table offered, now folded into this one setting's description.
+    $paymentaccountdesc = get_string(
+        'paymentaccount_desc',
+        'local_learncommerce',
+        (new moodle_url('/payment/accounts.php'))->out()
+    );
+
+    if (has_capability('moodle/site:config', \core\context\system::instance())) {
+        $paymentaccountdesc .= ' ' . html_writer::link(
+            new moodle_url('/admin/settings.php', ['section' => 'managepaymentgateways']),
+            get_string('managepaymentgateways', 'local_learncommerce')
+        );
+    }
+
     $settings->add(new admin_setting_configselect(
         'local_learncommerce/paymentaccount',
         get_string('paymentaccount', 'local_learncommerce'),
-        get_string('paymentaccount_desc', 'local_learncommerce', (new moodle_url('/payment/accounts.php'))->out()),
+        $paymentaccountdesc,
         0,
-        settings_menus::get_payment_account_choices()
+        store::get_payment_account_choices()
+    ));
+
+    $settings->hide_if('local_learncommerce/paymenttype', 'local_learncommerce/paymentmode', 'eq', 'offline');
+    $settings->hide_if('local_learncommerce/paymentaccount', 'local_learncommerce/paymentmode', 'eq', 'offline');
+
+    // Recurring (subscription) payment needs a gateway plugin that can charge a buyer on a
+    // schedule, not just once - core's own Stripe/PayPal gateways can't. Always show where
+    // that stands once "Recurring payment" is chosen: which plugin is active, or that one
+    // needs installing.
+    if (get_config('local_learncommerce', 'paymenttype') === 'recurring') {
+        $recurringgateways = [
+            'paygw_stripe_pro' => 'Stripe (Pro)',
+            'paygw_paypal_pro' => 'PayPal (Pro)',
+            'paygw_stripesubscription' => 'Stripe Subscription',
+            'paygw_paypalsubscription' => 'PayPal Subscription',
+        ];
+        $activerecurringgateways = [];
+
+        foreach ($recurringgateways as $component => $displayname) {
+            if (get_config($component, 'version')) {
+                $activerecurringgateways[] = $displayname;
+            }
+        }
+
+        if ($activerecurringgateways) {
+            $settings->add(new admin_setting_description(
+                'local_learncommerce/paymenttypenotice',
+                '',
+                $OUTPUT->notification(
+                    get_string('paymenttyperecurring_active', 'local_learncommerce', implode(', ', $activerecurringgateways)),
+                    'success'
+                )
+            ));
+        } else {
+            $settings->add(new admin_setting_description(
+                'local_learncommerce/paymenttypenotice',
+                '',
+                $OUTPUT->notification(get_string('paymenttyperecurring_notice', 'local_learncommerce'), 'warning')
+            ));
+        }
+
+        // Hidden along with Payment type itself when this store is Offline only.
+        $settings->hide_if('local_learncommerce/paymenttypenotice', 'local_learncommerce/paymentmode', 'eq', 'offline');
+    }
+
+    // Checkout options: separate from the payment-methods status above, since these are
+    // what buyers see and experience at checkout, not which gateways are wired up.
+    $settings->add(new admin_setting_heading(
+        'local_learncommerce/checkoutoptionsheading',
+        get_string('checkoutoptionsheading', 'local_learncommerce'),
+        get_string('checkoutoptionsheading_desc', 'local_learncommerce')
     ));
 
     $settings->add(new admin_setting_configcheckbox(
@@ -186,12 +306,88 @@ if ($ADMIN->fulltree) {
         7,
         PARAM_INT
     ));
+
+    // Instructor payouts: the other direction money moves, through LearnCommerce Pro.
+    // Shown here, on the same Payments page, only when Pro is installed; these settings
+    // still belong to and are read via the local_learncommerce_pro component, same as
+    // every other Pro setting - this page just also offers them for editing in place.
+    if (get_config('local_learncommerce_pro', 'version')) {
+        $settings->add(new admin_setting_heading(
+            'local_learncommerce/instructorpayoutsheading',
+            get_string('instructorpayoutsheading', 'local_learncommerce'),
+            '<strong>Stripe Connect.</strong> ' . get_string('stripeconnectsetting_desc', 'local_learncommerce_pro')
+        ));
+        $settings->add(new admin_setting_configcheckbox(
+            'local_learncommerce_pro/stripeconnect',
+            get_string('stripeconnectsetting', 'local_learncommerce_pro'),
+            '',
+            0
+        ));
+        $settings->add(new admin_setting_configpasswordunmask(
+            'local_learncommerce_pro/stripesecret',
+            get_string('stripesecret', 'local_learncommerce_pro'),
+            get_string('stripesecret_desc', 'local_learncommerce_pro'),
+            ''
+        ));
+        $stripereturnurl = new moodle_url('/local/learncommerce_pro/earnings.php', ['stripe' => 'return']);
+        $settings->add(new admin_setting_configtext(
+            'local_learncommerce_pro/stripeconnectclientid',
+            get_string('stripeconnectclientid', 'local_learncommerce_pro'),
+            get_string('stripeconnectclientid_desc', 'local_learncommerce_pro') . '<br>' .
+                get_string('stripeconnectredirecturi_desc', 'local_learncommerce_pro', html_writer::tag(
+                    'code',
+                    $stripereturnurl->out(false)
+                )),
+            '',
+            PARAM_RAW_TRIMMED
+        ));
+
+        $settings->add(new admin_setting_heading(
+            'local_learncommerce/paypalpayoutsheading',
+            'PayPal Payouts',
+            get_string('paypalpayoutssetting_desc', 'local_learncommerce_pro')
+        ));
+        $settings->add(new admin_setting_configcheckbox(
+            'local_learncommerce_pro/paypalpayouts',
+            get_string('paypalpayoutssetting', 'local_learncommerce_pro'),
+            '',
+            0
+        ));
+        $settings->add(new admin_setting_configselect(
+            'local_learncommerce_pro/paypalenvironment',
+            get_string('paypalenvironment', 'local_learncommerce_pro'),
+            '',
+            'sandbox',
+            [
+                'sandbox' => get_string('paypalenvironment_sandbox', 'local_learncommerce_pro'),
+                'live' => get_string('paypalenvironment_live', 'local_learncommerce_pro'),
+            ]
+        ));
+        $settings->add(new admin_setting_configtext(
+            'local_learncommerce_pro/paypalclientid',
+            get_string('paypalclientid', 'local_learncommerce_pro'),
+            get_string('paypalclientid_desc', 'local_learncommerce_pro'),
+            '',
+            PARAM_RAW_TRIMMED
+        ));
+        $settings->add(new admin_setting_configpasswordunmask(
+            'local_learncommerce_pro/paypalsecret',
+            get_string('paypalsecret', 'local_learncommerce_pro'),
+            get_string('paypalsecret_desc', 'local_learncommerce_pro'),
+            ''
+        ));
+    }
 }
 
 $ADMIN->add('local_learncommerce', $settings);
 
 // Email templates.
-$settings = new admin_settingpage('local_learncommerce_emails', get_string('settings_emails', 'local_learncommerce'));
+$settings = new admin_settingpage(
+    'local_learncommerce_emails',
+    get_string('settings_emails', 'local_learncommerce'),
+    'moodle/site:config',
+    true
+);
 
 if ($ADMIN->fulltree) {
     $settings->add(new admin_setting_heading(

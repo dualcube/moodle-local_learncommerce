@@ -27,9 +27,10 @@
 // phpcs:ignore moodle.Files.RequireLogin.Missing
 require(__DIR__ . '/../../config.php');
 
-use local_learncommerce\local\cart;
-use local_learncommerce\local\cart_view;
-use local_learncommerce\local\storefront;
+use local_learncommerce\local\order\cart;
+use local_learncommerce\local\order\checkout;
+use local_learncommerce\local\order\order_manager;
+use local_learncommerce\local\store\storefront;
 
 if (!empty($CFG->forcelogin)) {
     require_login();
@@ -61,6 +62,13 @@ if ($action !== '' && confirm_sesskey()) {
 
             case 'buynow':
                 $cart->add($courseid);
+
+                // Nothing to pay and nothing to ask: enrol now instead of showing a one-button checkout.
+                if (isloggedin() && !isguestuser() && $cart->get_summary()['totals']['total'] <= 0) {
+                    $order = checkout::place_order($cart, order_manager::METHOD_ONLINE);
+                    redirect(new moodle_url('/local/learncommerce/order.php', ['id' => $order->id, 'paid' => 1]));
+                }
+
                 redirect(new moodle_url('/local/learncommerce/checkout.php'));
                 break;
 
@@ -87,10 +95,11 @@ foreach ($summary['removed'] as $name) {
     echo $OUTPUT->notification(get_string('removedfromcart', 'local_learncommerce', $name), 'info');
 }
 
-$context = storefront::base_context('cart', $cart) + cart_view::export($summary) + [
+$context = storefront::base_context('cart', $cart) + cart::export($summary) + [
     'checkouturl' => (new moodle_url('/local/learncommerce/checkout.php'))->out(false),
     'shopurl' => (new moodle_url('/local/learncommerce/index.php'))->out(false),
     'removable' => true,
+    'stepcart' => true,
     'showcoupon' => false,
     'mainextrahtml' => storefront::extra_html('cart', 'main'),
     'summaryextrahtml' => storefront::extra_html('cart', 'summary'),

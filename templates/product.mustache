@@ -30,6 +30,7 @@
     * instructors - array of {name, role, picture}; hasinstructors.
     * startdate - formatted start date for courses that haven't started, or empty.
     * isdraft, canmanage, editurl - store manager preview.
+    * buytophtml, buyextrahtml, mainextrahtml - add-on HTML above and below the buy buttons, and under the details.
 
     Example context (json):
     {
@@ -95,8 +96,11 @@
                     <div class="lc-price lc-price-lg">
                         <span class="lc-price-now {{#pricing.isfree}}lc-price-free{{/pricing.isfree}}">{{pricing.price}}</span>
                         {{#pricing.onsale}}<span class="lc-price-was">{{pricing.regularprice}}</span>{{/pricing.onsale}}
+                        {{#pricing.note}}<span class="lc-price-note">{{pricing.note}}</span>{{/pricing.note}}
                     </div>
                     {{#pricing.saleends}}<p class="lc-note warn">{{#str}} saleends, local_learncommerce, {{pricing.saleends}} {{/str}}</p>{{/pricing.saleends}}
+
+                    {{{buytophtml}}}
 
                     {{#enrolled}}
                     <p class="lc-note success">{{#pix}} i/checked, core {{/pix}} {{#str}} alreadyenrolled, local_learncommerce {{/str}}</p>
@@ -112,7 +116,7 @@
                     <a class="lc-btn lc-btn-primary lc-btn-block" href="{{carturl}}">{{#str}} viewcart, local_learncommerce {{/str}}</a>
                     {{/incart}}
                     {{^incart}}
-                    <form method="post" action="{{carturl}}">
+                    <form class="lc-buy-cta" method="post" action="{{carturl}}">
                         <input type="hidden" name="sesskey" value="{{sesskey}}">
                         <input type="hidden" name="courseid" value="{{courseid}}">
                         <input type="hidden" name="action" value="buynow">
@@ -122,7 +126,7 @@
                         </button>
                     </form>
                     <div class="lc-buy-actions">
-                        <form method="post" action="{{carturl}}">
+                        <form class="lc-buy-cta" method="post" action="{{carturl}}">
                             <input type="hidden" name="sesskey" value="{{sesskey}}">
                             <input type="hidden" name="courseid" value="{{courseid}}">
                             <input type="hidden" name="action" value="add">

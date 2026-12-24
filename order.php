@@ -25,12 +25,13 @@
 
 require(__DIR__ . '/../../config.php');
 
-use local_learncommerce\local\order_manager;
-use local_learncommerce\local\store;
-use local_learncommerce\local\storefront;
+use local_learncommerce\local\order\order_manager;
+use local_learncommerce\local\store\store;
+use local_learncommerce\local\store\storefront;
 
 $id = required_param('id', PARAM_INT);
 $justpaid = optional_param('paid', 0, PARAM_BOOL);
+$autopay = optional_param('pay', 0, PARAM_BOOL);
 
 require_login(null, false);
 
@@ -83,7 +84,7 @@ if (in_array($action, ['approve', 'cancel'], true)) {
     redirect($url, $message, null, \core\output\notification::NOTIFY_SUCCESS);
 }
 
-$data = order_manager::export_order($order);
+$data = order_manager::get_order_details($order);
 $adminurl = store::addon_url('adminorder', ['orderid' => (int) $order->id]);
 $canpay = $isowner && $order->status === order_manager::STATUS_PENDING && store::has_online_payments($order->currency);
 
@@ -97,6 +98,8 @@ $context = storefront::base_context('purchases') + [
     'justpaid' => $justpaid && $data['iscompleted'],
     'processing' => $justpaid && !$data['iscompleted'] && $order->status === order_manager::STATUS_PENDING,
     'canpay' => $canpay,
+    'autopay' => $canpay && $autopay,
+    'stepdone' => $isowner && ($justpaid || $autopay),
     'canapprove' => $canapprove,
     'cancancel' => $isowner && !$canapprove
         && in_array($order->status, [order_manager::STATUS_PENDING, order_manager::STATUS_ONHOLD], true),

@@ -25,6 +25,9 @@
 
 namespace local_learncommerce\form;
 
+use local_learncommerce\hook\product_form\product_form_fields;
+use local_learncommerce\local\catalogue\product;
+use local_learncommerce\local\hooks;
 use moodleform;
 
 defined('MOODLE_INTERNAL') || die();
@@ -41,16 +44,32 @@ class product_form extends moodleform {
     public function definition() {
         $mform = $this->_form;
         $currency = $this->_customdata['currency'];
+        $courseid = (int) ($this->_customdata['courseid'] ?? 0);
 
         $mform->addElement('hidden', 'courseid');
         $mform->setType('courseid', PARAM_INT);
 
+        // A listener (e.g. subscriptions) can add more options to this element directly,
+        // since it gets the same $mform below.
         $mform->addElement(
-            'advcheckbox',
+            'select',
+            'paymenttype',
+            get_string('paymenttype', 'local_learncommerce'),
+            ['onetime' => get_string('paymenttype_onetime', 'local_learncommerce')]
+        );
+        $mform->addHelpButton('paymenttype', 'paymenttype', 'local_learncommerce');
+        $mform->setDefault('paymenttype', 'onetime');
+
+        $mform->addElement(
+            'select',
             'status',
             get_string('productstatus', 'local_learncommerce'),
-            get_string('productpublished', 'local_learncommerce')
+            [
+                product::STATUS_PUBLISHED => get_string('productpublished', 'local_learncommerce'),
+                product::STATUS_DRAFT => get_string('productdraft', 'local_learncommerce'),
+            ]
         );
+        $mform->setType('status', PARAM_INT);
         $mform->addHelpButton('status', 'productstatus', 'local_learncommerce');
 
         $mform->addElement('float', 'price', get_string('price', 'local_learncommerce', $currency));
@@ -73,7 +92,44 @@ class product_form extends moodleform {
         $mform->setDefault('durationdays', 0);
         $mform->addHelpButton('durationdays', 'durationdays', 'local_learncommerce');
 
-        $this->add_action_buttons();
+        // The "Show in store" field applies to every payment type; the rest only make sense
+        // for a one-time price. A listener adds its own fields and hides them the other way
+        // round (paymenttype eq 'onetime').
+        foreach (['price', 'saleheader', 'saleprice', 'salestart', 'saleend', 'accessheader', 'durationdays'] as $name) {
+            $mform->hideIf($name, 'paymenttype', 'neq', 'onetime');
+        }
+
+        // The hideIf() calls above only hide these visually - the inputs still submit and still get
+        // validated (e.g. "sale price must be below price"), so without also disabling
+        // them, switching to a non-one-time payment type could fail validation on a
+        // field the buyer can no longer even see. disabledIf has no effect on headers.
+        foreach (['price', 'saleprice', 'salestart', 'saleend', 'durationdays'] as $name) {
+            $mform->disabledIf($name, 'paymenttype', 'neq', 'onetime');
+        }
+
+        hooks::dispatch(new product_form_fields($courseid, $mform));
+
+        $removeurl = $this->_customdata['removeurl'] ?? null;
+
+        if ($removeurl) {
+            // On the same row as Save/Cancel, not a separate button below the form.
+            $buttons = [
+                $mform->createElement('submit', 'submitbutton', get_string('savechanges')),
+                $mform->createElement('cancel'),
+                $mform->createElement(
+                    'static',
+                    'removebutton',
+                    '',
+                    \html_writer::link($removeurl, get_string('removefromstore', 'local_learncommerce'), [
+                        'class' => 'btn btn-danger ms-2',
+                    ])
+                ),
+            ];
+            $mform->addGroup($buttons, 'buttonar', '', [' '], false);
+            $mform->closeHeaderBefore('buttonar');
+        } else {
+            $this->add_action_buttons();
+        }
     }
 
     /**
@@ -86,7 +142,13 @@ class product_form extends moodleform {
     public function validation($data, $files) {
         $errors = parent::validation($data, $files);
 
-        if ((float) $data['price'] < 0) {
+        if (($data['paymenttype'] ?? 'onetime') !== 'onetime') {
+            // These fields are disabled (so not even submitted) for any other payment type -
+            // a listener validates its own fields instead.
+            return $errors;
+        }
+
+        if ((float) ($data['price'] ?? 0) < 0) {
             $errors['price'] = get_string('errornegative', 'local_learncommerce');
         }
 
@@ -100,7 +162,7 @@ class product_form extends moodleform {
             $errors['saleend'] = get_string('errorsaleend', 'local_learncommerce');
         }
 
-        if ((int) $data['durationdays'] < 0) {
+        if ((int) ($data['durationdays'] ?? 0) < 0) {
             $errors['durationdays'] = get_string('errornegative', 'local_learncommerce');
         }
 

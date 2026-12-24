@@ -26,8 +26,8 @@
 namespace local_learncommerce\payment;
 
 use core_payment\local\entities\payable;
-use local_learncommerce\local\order_manager;
-use local_learncommerce\local\store;
+use local_learncommerce\local\order\order_manager;
+use local_learncommerce\local\store\store;
 
 /**
  * Core payment subsystem callbacks for store orders.

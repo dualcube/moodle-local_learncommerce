@@ -57,7 +57,7 @@ Internal keys, not on any settings page:
 | `local_learncommerce_payments` | settings page | site config |
 | `local_learncommerce_emails` | settings page | site config |
 
-`local_learncommerce_products` is hidden from the settings tree (it no longer shows under Local plugins) but stays registered so `admin/product.php` and `admin/products.php`'s `admin_externalpage_setup()` calls keep validating; the actual entry point for store staff is the **Products** link `hook_listener::primary_extend()` adds to the primary navigation, beside **Shop**.
+`local_learncommerce_products` is hidden from the settings tree (it no longer shows under Local plugins) but stays registered so `manageproducts.php` and `manageproducts.php`'s `admin_externalpage_setup()` calls keep validating; the actual entry point for store staff is the **Products** link `hook_listener::primary_extend()` adds to the primary navigation, beside **Shop**.
 
 There is no Tax settings page, Orders page, Coupons page, Reports page or Import page in the free plugin — those all moved to LearnCommerce Pro's own `settings.php`/`db/access.php`.
 
