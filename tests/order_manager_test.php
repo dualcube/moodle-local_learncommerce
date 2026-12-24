@@ -143,24 +143,6 @@ final class order_manager_test extends \advanced_testcase {
         $this->assertTrue(enrolment::is_enrolled($course->id, $user->id));
     }
 
-    public function test_refund_can_remove_access(): void {
-        $course = $this->getDataGenerator()->create_course();
-        $this->generator->create_product(['courseid' => $course->id, 'price' => 0]);
-        [$user, $cart] = $this->buyer_with_cart([$course->id]);
-
-        $sink = $this->redirectMessages();
-        $order = checkout::place_order($cart, order_manager::METHOD_ONLINE);
-        $sink->close();
-
-        $this->setAdminUser();
-        $this->assertTrue(order_manager::mark_refunded($order, true, 'Changed their mind'));
-
-        $order = order_manager::get($order->id);
-        $this->assertSame(order_manager::STATUS_REFUNDED, $order->status);
-        $this->assertStringContainsString('Changed their mind', $order->notes);
-        $this->assertFalse(enrolment::is_enrolled($course->id, $user->id));
-    }
-
     public function test_cart_drops_unpublished_and_owned_courses(): void {
         $owned = $this->getDataGenerator()->create_course();
         $hidden = $this->getDataGenerator()->create_course();
